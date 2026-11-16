@@ -1,0 +1,27 @@
+---
+title: "Notas de Crédito-Débito"
+subtitle: "Elige el ajuste que necesitas y conserva su relación con la factura original."
+description: "Elige el ajuste que necesitas y conserva su relación con la factura original."
+hide-toc: true
+---
+
+Una nota de ajuste referencia una factura existente. Antes de emitirla, identifica el documento original y confirma que pertenece a la **misma empresa y al mismo cliente**.
+
+<CardGroup cols={2}>
+  <Card title="Nota de Crédito-Débito" icon="file-circle-minus" href="/sectores/notas/credito-debito">Sector 24. Ajuste con factura de referencia y formato de documento explícito.</Card>
+  <Card title="Nota de Crédito-Débito por descuentos" icon="tag" href="/sectores/notas/descuentos">Sector 47. Descuento posterior relacionado con una factura original.</Card>
+</CardGroup>
+
+## Antes de emitir una nota
+
+1. Consulta la factura original y guarda su `id`.
+2. Revisa los productos, cantidades y valores que vas a ajustar.
+3. Usa `invoiceType: "credit_note"` y el `sector` que corresponda.
+4. Envía el ID original en `referenceInvoiceId`.
+5. Para el sector 24, elige también el `layout` indicado en su guía.
+
+El código del sector no es la posición del documento en esta lista. Los códigos **24** y **47** se conservan tal como los utiliza la API.
+
+<Callout intent="info">
+  Practica primero en [Sandbox](/sandbox). El perfil de cada sector define los campos y reglas de su ajuste.
+</Callout>
