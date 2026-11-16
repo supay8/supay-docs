@@ -1,0 +1,44 @@
+---
+title: "Lista de pruebas del sandbox"
+subtitle: "Verifica el recorrido de tu integración con casos concretos en PILOTO."
+description: "Verifica el recorrido de tu integración con casos concretos en PILOTO."
+---
+
+Antes de comenzar, confirma que la empresa está en **PILOTO** y que el [setup está completo](/docs/empezar/onboarding). Ejecuta estos casos en tu instancia de pruebas.
+
+## 1. Acceso y configuración
+
+- [ ] `GET /v1/health` responde HTTP `200`.
+- [ ] Una solicitud de negocio con tu `X-API-Key` permite acceder a tu empresa.
+- [ ] La misma solicitud sin una credencial válida no permite acceder a los datos.
+- [ ] El punto de venta pertenece a la empresa de tu clave.
+- [ ] El setup no informa errores pendientes y `readiness.ready` es `true`.
+
+## 2. Emisión del documento
+
+- [ ] Envías una factura válida del sector que utilizarás.
+- [ ] Guardas su `id`, `status` y `cuf` cuando esté disponible.
+- [ ] Omites un campo obligatorio y tu sistema muestra el error de forma comprensible.
+- [ ] Corriges el campo y vuelves a probar con una solicitud nueva cuando corresponda.
+- [ ] Los códigos de actividad, producto y unidad coinciden con los catálogos.
+
+## 3. Consulta y archivos
+
+- [ ] Consultas la factura por su ID y reconoces el estado recibido.
+- [ ] Descargas el XML y el PDF cuando estén disponibles.
+- [ ] Tu aplicación informa los estados pendientes, observados y rechazados sin marcarlos como aceptados.
+- [ ] Ante una respuesta incierta, consultas las facturas existentes antes de repetir la emisión.
+
+## 4. Ajustes, si los utilizas
+
+- [ ] Creas una [Nota de Crédito-Débito](/sectores/notas/credito-debito) con la factura de referencia correcta y el `layout` explícito.
+- [ ] Pruebas una [nota por descuentos](/sectores/notas/descuentos) con los datos del perfil 47.
+- [ ] Conservas la relación entre el ajuste y la factura original.
+
+## Si una prueba falla
+
+Guarda el método y la ruta de la solicitud, el estado HTTP, `error.code`, `error.field` cuando exista y el ID de la factura. Consulta [Errores y soluciones](/docs/referencia/errores). Al compartir un diagnóstico, oculta tu clave y los datos personales.
+
+<Callout intent="success">
+  Tu recorrido está listo cuando puedes emitir, interpretar la respuesta y recuperar el mismo documento por su ID. La aceptación en PILOTO sigue siendo un resultado de prueba.
+</Callout>

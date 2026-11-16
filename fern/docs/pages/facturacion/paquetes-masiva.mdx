@@ -1,90 +1,40 @@
-# Paquetes y masiva
+---
+title: "Enviar paquetes"
+subtitle: "Recupera el flujo de las facturas OFFLINE y consulta el resultado de cada documento."
+description: "Recupera el flujo de las facturas OFFLINE y consulta el resultado de cada documento."
+---
 
-Lotes para contingencia y alto volumen. Firman offline (`codigoEmision=2`) y
-reservan numeración antes de enviar. `SENT` **solo** existe en flujo de lote (la
-emisión individual nunca lo produce).
+Un paquete agrupa facturas existentes para enviarlas al SIAT. Esta guía se enfoca en recuperar las emisiones que quedaron en contingencia.
 
-**En esta página aprenderás:** enviar paquetes de contingencia y emisión masiva, validar lotes y leer sus estados · **Prerrequisitos:** facturas `OFFLINE` o sector 30 · **Tiempo:** ~10 min.
+## Antes de enviar
 
-## Paquete (contingencia)
+Necesitas un punto de venta configurado, el evento de contingencia correspondiente y los IDs de las facturas `OFFLINE` que vas a incluir. Revisa primero [Si se pierde la conexión](/docs/facturacion/contingencia).
 
-| Campo | Tipo | Obligatorio | Descripción |
-|---|---|---|---|
-| `invoiceIds` | uuid[] | No | Ausente = auto (facturas `OFFLINE` pendientes). `null`, duplicados o string → `400` |
+## Envía las facturas existentes
 
-Validar antes de enviar: `POST /siat/packages/{batchId}/validate {}`.
+Con `BASE`, `KEY` y `POS` de [Configurar tu empresa](/docs/empezar/onboarding):
 
-## Masiva
+```bash
+curl --fail-with-body -X POST "$BASE/v1/siat/packages/$POS" \
+  -H "X-API-Key: $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"invoiceIds":["<ID_DE_LA_FACTURA_OFFLINE>"]}'
+```
 
-Única vía del sector 30 (boleto aéreo): `sector:"30"` en individual → `400`.
-El 30 admite borrador sin `items` (con `total` + pasajero y cabecera).
+Envía IDs de la misma empresa y punto de venta. Evita valores nulos o repetidos. Si omites `invoiceIds`, el flujo puede seleccionar las facturas pendientes automáticamente; utiliza IDs explícitos cuando necesites controlar qué incluye el envío.
 
-<Tabs>
-  <Tab title="SDK TypeScript" language="typescript">
-    ```typescript
-    // Paquete: sin invoiceIds toma las OFFLINE pendientes (auto)
-    const pack = await supay.siat.sendPackage({
-      posId: pos.id,
-      invoiceIds: [inv.id],
-    });
+## Consulta la validación del paquete
 
-    // Validar el lote antes de enviar
-    await supay.siat.validatePackage({ batchId: pack.batchId });
+Guarda `batchId` de la respuesta y utilízalo para consultar la validación:
 
-    // Masiva: única vía del sector 30 (boleto aéreo)
-    const bulk = await supay.siat.sendBulk({
-      companyId: company.id,
-      posId: pos.id,
-      ...lote,
-    });
+```bash
+export BATCH="<BATCH_ID_RECIBIDO>"
+curl --fail-with-body -X POST "$BASE/v1/siat/packages/$BATCH/validate" \
+  -H "X-API-Key: $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
 
-    // Validar el lote masivo (batchId sale del envío)
-    await supay.siat.validateBulk({ batchId: bulk.batchId });
-    ```
-  </Tab>
-  <Tab title="REST API" language="curl">
-    ```bash
-    # Paquete con facturas explícitas
-    curl -s -X POST "$BASE/v1/siat/packages/$POS" \
-      -H "X-API-Key: $KEY" \
-      -H "Content-Type: application/json" \
-      -d "{
-        \"invoiceIds\": [\"$ID1\", \"$ID2\"]
-      }"
+`SENT` indica que el documento pasó al flujo de lote, pero no sustituye el resultado final de cada factura. Consulta los documentos por su ID y revisa `ACCEPTED`, `OBSERVED` o `REJECTED` según la respuesta.
 
-    # Validar el lote
-    curl -s -X POST "$BASE/v1/siat/packages/$BATCH/validate" \
-      -H "X-API-Key: $KEY" \
-      -H "Content-Type: application/json" \
-      -d '{}'
-
-    # Masiva (sector 30 solo por aquí)
-    curl -s -X POST "$BASE/v1/siat/bulk/$CID/$POS" \
-      -H "X-API-Key: $KEY" \
-      -H "Content-Type: application/json" \
-      -d "$LOTE"
-
-    # Validar el lote masivo
-    curl -s -X POST "$BASE/v1/siat/bulk/$BATCH/validate" \
-      -H "X-API-Key: $KEY" \
-      -H "Content-Type: application/json" \
-      -d '{}'
-    ```
-  </Tab>
-</Tabs>
-
-## Estados del lote
-
-| Transición | Significado |
-|---|---|
-| `SENDING → SENT` | Lote reservado con `CodigoRecepcion` del SIAT |
-| `SENT → ACCEPTED / OBSERVED / REJECTED` | Resultado por factura del lote |
-| `OFFLINE → SENT` | Factura offline incorporada a un paquete aceptado |
-
-<Callout intent="info">
-  El XML de cada factura usa el mismo pipeline de la emisión individual. La firma
-  se recalcula sobre el XML del lote: el hash difiere por definición; lo que se
-  concilia es el contenido, no el hash.
-</Callout>
-
-Siguiente: [Contingencia](./contingencia.mdx) · [Operaciones SIAT](../operaciones-siat/cuis-cufd.mdx).
+Continúa con [Consultar y descargar](/docs/facturacion/consultar-descargar) o [Errores y soluciones](/docs/referencia/errores).

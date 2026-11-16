@@ -1,90 +1,149 @@
-# 24 · Nota de Crédito-Débito
+---
+title: "Nota de Crédito-Débito"
+subtitle: "Sector 24 · Ajustes vinculados a una factura original."
+description: "Para emitir un ajuste asociado a una factura original. Debes indicar la factura de referencia y elegir explícitamente el formato del documento."
+---
 
-Ajustes con crédito fiscal por DocumentoAjuste. **Dos layouts**: el clásico
-(`nota_credito_debito`) y el fiscal (`nota_fiscal_credito_debito`), elegidos con
-`layout`. Exige `referenceInvoiceId` del mismo tenant y cliente. Ver también:
-[47 · Descuentos](./47-nota-descuentos.mdx) · [29 · Conciliación](./29-conciliacion.mdx).
+<div className="supay-sector-meta"><span>Sector 24</span><span>API v1</span><span>Ejemplo para PILOTO</span></div>
 
-## Cabecera (`data`)
+Para emitir un ajuste asociado a una factura original. Debes indicar la factura de referencia y elegir explícitamente el formato del documento.
 
-| Campo | Tipo | Obligatorio | Qué significa |
-|---|---|---|---|
-| `monto_descuento_credito_debito` | number | Ver perfil | Descuento del ajuste |
-| `monto_total_devuelto` | number | Ver perfil | Total devuelto |
-| `monto_efectivo_credito_debito` | number | No | Override del crédito calculado |
-| `numero_nota_credito_debito` | string/int | Ver perfil | Número del documento |
+## Cuándo usar este documento
 
-## Detalle (`items[].data`)
+Se registra un ajuste sobre un producto de una factura ya emitida, conservando la referencia al documento original.
 
-Líneas estándar (sin campos sectoriales propios).
+## Antes de empezar
+
+Necesitas una empresa y un punto de venta configurados, tu API key y los códigos de tus productos o servicios. Si todavía no los tienes, sigue [Configurar tu empresa](/docs/empezar/onboarding) y [Sandbox](/sandbox).
+
+El **código del sector es `24`**. Envíalo como texto en `sector: "24"`. Los nombres de los campos deben escribirse tal como aparecen en los ejemplos.
+
+Para las notas, usa una factura original de la misma empresa y copia su cliente y los SKU que vas a ajustar. `referenceInvoiceId` debe contener el ID real de esa factura; el UUID del ejemplo es ilustrativo. Las descripciones y los códigos deben corresponder a sus productos originales.
+
+### Elige el formato de la nota
+
+`layout` selecciona el formato del documento. El sector 24 admite `nota_credito_debito` y `nota_fiscal_credito_debito`. El ejemplo utiliza el segundo. Consulta el perfil del formato que corresponda a tu operación y envíalo explícitamente.
+
+## Datos específicos de tu sector
+
+`data` contiene los datos generales del documento. `items[].data` contiene los datos adicionales de cada producto o servicio. Supay completa los datos fiscales comunes según tu configuración.
+
+### Datos generales: `data`
+
+| Dato | Tipo | ¿Se necesita? | Qué debes enviar |
+| --- | --- | --- | --- |
+| `monto_descuento_credito_debito` | Número | Según perfil | Importe de descuento del ajuste. |
+| `monto_total_devuelto` | Número | Según perfil | Importe total devuelto. |
+| `monto_efectivo_credito_debito` | Número | Opcional | Importe del crédito utilizado en el ajuste, si corresponde enviarlo. |
+| `numero_nota_credito_debito` | Texto o entero | Según perfil | Número de la nota, según el formato seleccionado. |
+
+No hay campos sectoriales adicionales por producto o servicio. Completa los campos habituales de cada línea: descripción, códigos, cantidad y precio.
+
+<Accordion title="¿Qué significa «Según perfil» y cómo consultarlo?">
+
+El perfil describe los campos aceptados y cuáles son obligatorios en tu instalación. Consulta `GET /v1/invoices/sectors` y busca el código de esta guía. Revisa `camposDatosSector`, `camposDatosSectorDetalle` y la propiedad `requerido` de cada campo; para la nota 24, verifica también `layout`.
+
+```bash
+curl --fail-with-body "$BASE/v1/invoices/sectors" \
+  -H "X-API-Key: $KEY"
+```
+
+No agregues campos que no aparecen en el perfil. Si falta uno requerido, complétalo antes de emitir.
+
+</Accordion>
+
+## Ejemplo explicado
+
+Usa los ejemplos como plantilla. Sustituye el punto de venta, el cliente y los códigos de actividad, producto y unidad por los de tus [catálogos](/docs/operaciones-siat/sincronizacion-catalogos). Los códigos e importes que aparecen aquí son ilustrativos, no una configuración fiscal universal.
 
 <Tabs>
-  <Tab title="SDK TypeScript" language="typescript">
-    ```typescript
-    const nota = await supay.invoices.emit({
-      posId: pos.id,
-      customer: {
-        documentType: "CI",
-        documentNumber: "9971522",
-        name: "Ramiro",
-      },
+  <Tab title="API REST">
 
-      // Ajuste con layout explícito
-      invoiceType: "credit_note",
-      sector: "24",
-      layout: "nota_fiscal_credito_debito",
-      referenceInvoiceId: "b61d67ed-7962-4989-958f-8ccc01979d64",
+Guarda este contenido como `factura.json`:
 
-      // SKU de la factura ORIGINAL
-      items: [
-        {
-          sku: "PROD-001",
-          quantity: 1,
-          price: 1250,
-          discount: 0,
-        },
-      ],
+```json
+{
+  "posId": "<ID_DEL_PUNTO_DE_VENTA>",
+  "sector": "24",
+  "invoiceType": "credit_note",
+  "layout": "nota_fiscal_credito_debito",
+  "referenceInvoiceId": "b61d67ed-7962-4989-958f-8ccc01979d64",
+  "customer": {
+    "documentType": "ci",
+    "documentNumber": "1234567",
+    "name": "Cliente de prueba"
+  },
+  "items": [
+    {
+      "sku": "PRODUCTO-001",
+      "description": "Producto de la factura original",
+      "codigoActividad": "101010",
+      "codigoProductoSin": 5113100,
+      "unidadMedida": 58,
+      "quantity": 1,
+      "price": 150
+    }
+  ]
+}
+```
 
-    });
-    ```
+Envíalo usando `BASE` y `KEY` de [Tu primera factura](/docs/empezar/quickstart):
+
+```bash
+curl --fail-with-body -X POST "$BASE/v1/invoices/emit" \
+  -H "X-API-Key: $KEY" \
+  -H "Content-Type: application/json" \
+  --data-binary @factura.json
+```
+
   </Tab>
-  <Tab title="REST API" language="curl">
-    ```bash
-    curl -s -X POST "$BASE/v1/invoices/emit" \
-      -H "X-API-Key: $KEY" \
-      -H "Content-Type: application/json" \
-      -d '{
-        "posId": "'$POS'",
-        "customer": {
-          "documentType": "CI",
-          "documentNumber": "9971522",
-          "name": "Ramiro"
-        },
-        "invoiceType": "credit_note",
-        "sector": "24",
-        "layout": "nota_fiscal_credito_debito",
-        "referenceInvoiceId": "b61d67ed-7962-4989-958f-8ccc01979d64",
-        "items": [
-          {
-            "sku": "PROD-001",
-            "quantity": 1,
-            "price": 1250,
-            "discount": 0
-          }
-        ]
-      }' | jq '{id, status}'
-    ```
+  <Tab title="TypeScript">
+
+Primero [prepara el SDK](/sdk/typescript) y configura `SUPAY_BASE_URL`, `SUPAY_API_KEY` y `SUPAY_POS_ID` en el servidor de tu aplicación.
+
+```typescript
+import { Supay } from "@supay/sdk";
+
+const supay = new Supay({
+  baseUrl: process.env.SUPAY_BASE_URL!,
+  apiKey: process.env.SUPAY_API_KEY!,
+});
+
+const factura = await supay.invoices.emit({
+  posId: process.env.SUPAY_POS_ID!,
+  sector: "24",
+  invoiceType: "credit_note",
+  layout: "nota_fiscal_credito_debito",
+  referenceInvoiceId: "b61d67ed-7962-4989-958f-8ccc01979d64",
+  customer: {
+    documentType: "ci",
+    documentNumber: "1234567",
+    name: "Cliente de prueba"
+  },
+  items: [
+    {
+      sku: "PRODUCTO-001",
+      description: "Producto de la factura original",
+      codigoActividad: "101010",
+      codigoProductoSin: 5113100,
+      unidadMedida: 58,
+      quantity: 1,
+      price: 150
+    }
+  ]
+}, { maxRetries: 0 });
+
+console.log(factura.id, factura.status, factura.cuf);
+```
+
   </Tab>
 </Tabs>
 
-## Errores típicos
+## Qué revisar al recibir la respuesta
 
-| Situación | Respuesta |
-|---|---|
-| Sin `referenceInvoiceId` | `400 VALIDATION_ERROR` |
-| Sin `layout` (ambigüedad) | `400` — elige uno de los dos |
+1. Guarda `id`, `status` y `cuf` cuando esté disponible.
+2. Si `status` es `ACCEPTED`, el documento fue aceptado en el ambiente configurado; en PILOTO sigue siendo una prueba.
+3. Si hay observaciones o un rechazo, revisa los mensajes antes de continuar.
+4. Si la respuesta es incierta, consulta la factura existente antes de emitir otra.
 
-<Callout intent="warning">
-  `POST /siat/adjustments/{pos}` está **deprecado**: emite siempre las notas
-  por invoices (esta página), nunca directo al SIAT.
-</Callout>
+Sigue con [Consultar y descargar](/docs/facturacion/consultar-descargar) o [Errores y soluciones](/docs/referencia/errores).

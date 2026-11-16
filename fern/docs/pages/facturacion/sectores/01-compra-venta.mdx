@@ -1,99 +1,143 @@
-# 1 · Compra y Venta
+---
+title: "Factura Compra-Venta"
+subtitle: "Sector 1 · Ventas locales de productos y servicios."
+description: "Para documentar ventas locales de productos y servicios. Es el ejemplo más sencillo para empezar a usar Supay."
+---
 
-La factura ordinaria con derecho a crédito fiscal. Fachada `compra_venta`.
-Si solo facturas ventas locales, quédate aquí: es el sector de referencia del MVP.
+<div className="supay-sector-meta"><span>Sector 1</span><span>API v1</span><span>Ejemplo para PILOTO</span></div>
 
-## Cabecera (`data`)
+Para documentar ventas locales de productos y servicios. Es el ejemplo más sencillo para empezar a usar Supay.
 
-No pide ningún campo sectorial: `data: {}`. Los campos fiscales comunes los
-completa Supay.
+## Cuándo usar este documento
 
-## Detalle (`items[].data`)
+Una tienda vende un producto. Envía el cliente, el producto, la cantidad y el precio.
 
-| Campo | Tipo | Obligatorio | Para qué sirve |
-|---|---|---|---|
-| `numero_serie` | string | No | Serie física del producto (trazabilidad) |
-| `numero_imei` | string | No | IMEI del equipo (celulares, tablets) |
+## Antes de empezar
+
+Necesitas una empresa y un punto de venta configurados, tu API key y los códigos de tus productos o servicios. Si todavía no los tienes, sigue [Configurar tu empresa](/docs/empezar/onboarding) y [Sandbox](/sandbox).
+
+El **código del sector es `1`**. Envíalo como texto en `sector: "1"`. Los nombres de los campos deben escribirse tal como aparecen en los ejemplos.
+
+## Datos específicos de tu sector
+
+`data` contiene los datos generales del documento. `items[].data` contiene los datos adicionales de cada producto o servicio. Supay completa los datos fiscales comunes según tu configuración.
+
+Este sector no requiere datos generales adicionales en `data`. Puedes omitirlo.
+
+### Datos por producto o servicio: `items[].data`
+
+| Dato | Tipo | ¿Se necesita? | Qué debes enviar |
+| --- | --- | --- | --- |
+| `numero_serie` | Texto | Opcional | Número de serie físico del producto. |
+| `numero_imei` | Texto | Opcional | IMEI del equipo, cuando corresponda. |
+
+<Accordion title="¿Qué significa «Según perfil» y cómo consultarlo?">
+
+El perfil describe los campos aceptados y cuáles son obligatorios en tu instalación. Consulta `GET /v1/invoices/sectors` y busca el código de esta guía. Revisa `camposDatosSector`, `camposDatosSectorDetalle` y la propiedad `requerido` de cada campo; para la nota 24, verifica también `layout`.
+
+```bash
+curl --fail-with-body "$BASE/v1/invoices/sectors" \
+  -H "X-API-Key: $KEY"
+```
+
+No agregues campos que no aparecen en el perfil. Si falta uno requerido, complétalo antes de emitir.
+
+</Accordion>
+
+## Ejemplo explicado
+
+Usa los ejemplos como plantilla. Sustituye el punto de venta, el cliente y los códigos de actividad, producto y unidad por los de tus [catálogos](/docs/operaciones-siat/sincronizacion-catalogos). Los códigos e importes que aparecen aquí son ilustrativos, no una configuración fiscal universal.
 
 <Tabs>
-  <Tab title="SDK TypeScript" language="typescript">
-    ```typescript
-    const factura = await supay.invoices.emit({
-      posId: pos.id,
+  <Tab title="API REST">
 
-      // Receptor con crédito fiscal: usa NIT
-      customer: {
-        documentType: "nit",
-        documentNumber: "123456789",
-        name: "Empresa SAC",
-        email: "cobros@empresa.bo",
-      },
+Guarda este contenido como `factura.json`:
 
-      items: [
-        // Línea con trazabilidad (serie + IMEI)
-        {
-          sku: "CEL-001",
-          description: "Celular",
-          codigoProductoSin: 5113100,
-          unidadMedida: 58,
-          quantity: 1,
-          price: 2500,
-          data: {
-            numero_serie: "SN-001",
-            numero_imei: "355000000000001",
-          },
-        },
-        // Línea simple
-        {
-          sku: "PLAN-PRO",
-          description: "Plan profesional",
-          codigoProductoSin: 5113100,
-          unidadMedida: 58,
-          quantity: 2,
-          price: 150,
-        },
-      ],
+```json
+{
+  "posId": "<ID_DEL_PUNTO_DE_VENTA>",
+  "sector": "1",
+  "customer": {
+    "documentType": "ci",
+    "documentNumber": "1234567",
+    "name": "Cliente de prueba"
+  },
+  "items": [
+    {
+      "sku": "CEL-001",
+      "description": "Celular de prueba",
+      "codigoActividad": "101010",
+      "codigoProductoSin": 5113100,
+      "unidadMedida": 58,
+      "quantity": 1,
+      "price": 2500,
+      "data": {
+        "numero_serie": "SN-001",
+        "numero_imei": "355000000000001"
+      }
+    }
+  ]
+}
+```
 
-      sector: "1",
-    });
-    // ACCEPTED → guardar factura.id + factura.cuf
-    ```
+Envíalo usando `BASE` y `KEY` de [Tu primera factura](/docs/empezar/quickstart):
+
+```bash
+curl --fail-with-body -X POST "$BASE/v1/invoices/emit" \
+  -H "X-API-Key: $KEY" \
+  -H "Content-Type: application/json" \
+  --data-binary @factura.json
+```
+
   </Tab>
-  <Tab title="REST API" language="curl">
-    ```bash
-    curl -s -X POST "$BASE/v1/invoices/emit" \
-      -H "X-API-Key: $KEY" \
-      -H "Content-Type: application/json" \
-      -d '{
-        "posId": "'$POS'",
-        "customer": {
-          "documentType": "nit",
-          "documentNumber": "123456789",
-          "name": "Empresa SAC"
-        },
-        "items": [
-          {
-            "sku": "CEL-001",
-            "description": "Celular",
-            "codigoProductoSin": 5113100,
-            "unidadMedida": 58,
-            "quantity": 1,
-            "price": 2500,
-            "data": {
-              "numero_serie": "SN-001",
-              "numero_imei": "355000000000001"
-            }
-          }
-        ],
-        "sector": "1"
-      }' | jq '{id, status, cuf}'
-    ```
+  <Tab title="TypeScript">
+
+Primero [prepara el SDK](/sdk/typescript) y configura `SUPAY_BASE_URL`, `SUPAY_API_KEY` y `SUPAY_POS_ID` en el servidor de tu aplicación.
+
+```typescript
+import { Supay } from "@supay/sdk";
+
+const supay = new Supay({
+  baseUrl: process.env.SUPAY_BASE_URL!,
+  apiKey: process.env.SUPAY_API_KEY!,
+});
+
+const factura = await supay.invoices.emit({
+  posId: process.env.SUPAY_POS_ID!,
+  sector: "1",
+  customer: {
+    documentType: "ci",
+    documentNumber: "1234567",
+    name: "Cliente de prueba"
+  },
+  items: [
+    {
+      sku: "CEL-001",
+      description: "Celular de prueba",
+      codigoActividad: "101010",
+      codigoProductoSin: 5113100,
+      unidadMedida: 58,
+      quantity: 1,
+      price: 2500,
+      data: {
+        numero_serie: "SN-001",
+        numero_imei: "355000000000001"
+      }
+    }
+  ]
+}, { maxRetries: 0 });
+
+console.log(factura.id, factura.status, factura.cuf);
+```
+
   </Tab>
 </Tabs>
 
-## Errores típicos
+## Qué revisar al recibir la respuesta
 
-| Situación | Respuesta |
-|---|---|
-| Solo `sku` sin snapshot | `400 "items[0].description es obligatorio"` |
-| Clave inventada en `data` | `400 "json: unknown field ..."` |
+1. Guarda `id`, `status` y `cuf` cuando esté disponible.
+2. Si `status` es `ACCEPTED`, el documento fue aceptado en el ambiente configurado; en PILOTO sigue siendo una prueba.
+3. Si hay observaciones o un rechazo, revisa los mensajes antes de continuar.
+4. Si la respuesta es incierta, consulta la factura existente antes de emitir otra.
+
+Sigue con [Consultar y descargar](/docs/facturacion/consultar-descargar) o [Errores y soluciones](/docs/referencia/errores).

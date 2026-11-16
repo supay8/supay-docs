@@ -1,103 +1,162 @@
-# 16 · Hoteles
+---
+title: "Factura de Hoteles"
+subtitle: "Sector 16 · Estadía, habitaciones y huéspedes."
+description: "Para registrar una estadía en un hotel. Indica la fecha de ingreso y los datos de ocupación que correspondan al hospedaje."
+---
 
-Hoteles con crédito fiscal. La cabecera describe la **estadía** y el detalle
-identifica **habitación y huésped por línea**. Versión sin crédito:
-[6 · Turismo](./06-turismo.mdx).
+<div className="supay-sector-meta"><span>Sector 16</span><span>API v1</span><span>Ejemplo para PILOTO</span></div>
 
-## Cabecera (`data`)
+Para registrar una estadía en un hotel. Indica la fecha de ingreso y los datos de ocupación que correspondan al hospedaje.
 
-| Campo | Tipo | Obligatorio | Qué significa |
-|---|---|---|---|
-| `fecha_ingreso_hospedaje` | fecha | Requerido | Fecha de ingreso del huésped |
-| `cantidad_habitaciones` | int | No | Habitaciones ocupadas |
-| `cantidad_huespedes` | int | No | Total de huéspedes |
-| `cantidad_mayores` / `cantidad_menores` | int | No | Desglose adultos/menores |
+## Cuándo usar este documento
 
-<Callout intent="warning">
-  Sin fecha de ingreso el XML sale con el nodo vacío e inválido. Siempre envíala.
-</Callout>
+Un hotel registra tres noches en una habitación doble para dos personas.
 
-## Detalle (`items[].data`)
+## Antes de empezar
 
-| Campo | Tipo | Obligatorio | Para qué sirve |
-|---|---|---|---|
-| `codigo_tipo_habitacion` | int | Ver perfil | Tipo de habitación de la línea |
-| `detalle_huespedes` | JSON | No | Huéspedes de la línea |
+Necesitas una empresa y un punto de venta configurados, tu API key y los códigos de tus productos o servicios. Si todavía no los tienes, sigue [Configurar tu empresa](/docs/empezar/onboarding) y [Sandbox](/sandbox).
+
+El **código del sector es `16`**. Envíalo como texto en `sector: "16"`. Los nombres de los campos deben escribirse tal como aparecen en los ejemplos.
+
+## Datos específicos de tu sector
+
+`data` contiene los datos generales del documento. `items[].data` contiene los datos adicionales de cada producto o servicio. Supay completa los datos fiscales comunes según tu configuración.
+
+### Datos generales: `data`
+
+| Dato | Tipo | ¿Se necesita? | Qué debes enviar |
+| --- | --- | --- | --- |
+| `fecha_ingreso_hospedaje` | Fecha | Sí | Fecha de ingreso en formato AAAA-MM-DD. |
+| `cantidad_habitaciones` | Entero | Opcional | Cantidad de habitaciones ocupadas. |
+| `cantidad_huespedes` | Entero | Opcional | Cantidad total de huéspedes. |
+| `cantidad_mayores / cantidad_menores` | Entero | Opcional | Cantidad de adultos y menores. |
+
+### Datos por producto o servicio: `items[].data`
+
+| Dato | Tipo | ¿Se necesita? | Qué debes enviar |
+| --- | --- | --- | --- |
+| `codigo_tipo_habitacion` | Entero | Según perfil | Tipo de habitación del catálogo correspondiente. |
+| `detalle_huespedes` | Objeto JSON | Opcional | Detalle de huéspedes con la estructura admitida por el perfil. |
+
+<Accordion title="¿Qué significa «Según perfil» y cómo consultarlo?">
+
+El perfil describe los campos aceptados y cuáles son obligatorios en tu instalación. Consulta `GET /v1/invoices/sectors` y busca el código de esta guía. Revisa `camposDatosSector`, `camposDatosSectorDetalle` y la propiedad `requerido` de cada campo; para la nota 24, verifica también `layout`.
+
+```bash
+curl --fail-with-body "$BASE/v1/invoices/sectors" \
+  -H "X-API-Key: $KEY"
+```
+
+No agregues campos que no aparecen en el perfil. Si falta uno requerido, complétalo antes de emitir.
+
+</Accordion>
+
+## Ejemplo explicado
+
+Usa los ejemplos como plantilla. Sustituye el punto de venta, el cliente y los códigos de actividad, producto y unidad por los de tus [catálogos](/docs/operaciones-siat/sincronizacion-catalogos). Los códigos e importes que aparecen aquí son ilustrativos, no una configuración fiscal universal.
 
 <Tabs>
-  <Tab title="SDK TypeScript" language="typescript">
-    ```typescript
-    const factura = await supay.invoices.emit({
-      posId: pos.id,
-      customer: {
-        documentType: "ci",
-        documentNumber: "7654321",
-        name: "Huésped Ejemplo",
-      },
+  <Tab title="API REST">
 
-      // Una línea por habitación/estadía, con su huésped
-      items: [
-        {
-          sku: "HAB-DOBLE",
-          description: "Habitación doble, 3 noches",
-          codigoProductoSin: 5412100,
-          unidadMedida: 58,
-          quantity: 3,
-          price: 400,
-          data: {
-            codigo_tipo_habitacion: 1,
-            detalle_huespedes: {
-              huespedes: ["Juan", "María"],
-            },
-          },
-        },
-      ],
+Guarda este contenido como `factura.json`:
 
-      sector: "16",
+```json
+{
+  "posId": "<ID_DEL_PUNTO_DE_VENTA>",
+  "sector": "16",
+  "customer": {
+    "documentType": "ci",
+    "documentNumber": "1234567",
+    "name": "Cliente de prueba"
+  },
+  "items": [
+    {
+      "sku": "HAB-DOBLE",
+      "description": "Habitación doble por noche",
+      "codigoActividad": "101010",
+      "codigoProductoSin": 5113100,
+      "unidadMedida": 58,
+      "quantity": 3,
+      "price": 400,
+      "data": {
+        "codigo_tipo_habitacion": 1
+      }
+    }
+  ],
+  "data": {
+    "fecha_ingreso_hospedaje": "2026-10-01",
+    "cantidad_habitaciones": 1,
+    "cantidad_huespedes": 2,
+    "cantidad_mayores": 2,
+    "cantidad_menores": 0
+  }
+}
+```
 
-      // La estadía: ingreso obligatorio + ocupación
-      data: {
-        fecha_ingreso_hospedaje: "2026-10-01",
-        cantidad_habitaciones: 1,
-        cantidad_huespedes: 2,
-        cantidad_mayores: 2,
-        cantidad_menores: 0,
-      },
-    });
-    ```
+Envíalo usando `BASE` y `KEY` de [Tu primera factura](/docs/empezar/quickstart):
+
+```bash
+curl --fail-with-body -X POST "$BASE/v1/invoices/emit" \
+  -H "X-API-Key: $KEY" \
+  -H "Content-Type: application/json" \
+  --data-binary @factura.json
+```
+
   </Tab>
-  <Tab title="REST API" language="curl">
-    ```bash
-    curl -s -X POST "$BASE/v1/invoices/emit" \
-      -H "X-API-Key: $KEY" \
-      -H "Content-Type: application/json" \
-      -d '{
-        "posId": "'$POS'",
-        "customer": {
-          "documentType": "ci",
-          "documentNumber": "7654321",
-          "name": "Huésped Ejemplo"
-        },
-        "items": [
-          {
-            "sku": "HAB-DOBLE",
-            "description": "Habitación doble, 3 noches",
-            "codigoProductoSin": 5412100,
-            "unidadMedida": 58,
-            "quantity": 3,
-            "price": 400,
-            "data": {
-              "codigo_tipo_habitacion": 1
-            }
-          }
-        ],
-        "sector": "16",
-        "data": {
-          "fecha_ingreso_hospedaje": "2026-10-01",
-          "cantidad_habitaciones": 1,
-          "cantidad_huespedes": 2
-        }
-      }' | jq '{id, status}'
-    ```
+  <Tab title="TypeScript">
+
+Primero [prepara el SDK](/sdk/typescript) y configura `SUPAY_BASE_URL`, `SUPAY_API_KEY` y `SUPAY_POS_ID` en el servidor de tu aplicación.
+
+```typescript
+import { Supay } from "@supay/sdk";
+
+const supay = new Supay({
+  baseUrl: process.env.SUPAY_BASE_URL!,
+  apiKey: process.env.SUPAY_API_KEY!,
+});
+
+const factura = await supay.invoices.emit({
+  posId: process.env.SUPAY_POS_ID!,
+  sector: "16",
+  customer: {
+    documentType: "ci",
+    documentNumber: "1234567",
+    name: "Cliente de prueba"
+  },
+  items: [
+    {
+      sku: "HAB-DOBLE",
+      description: "Habitación doble por noche",
+      codigoActividad: "101010",
+      codigoProductoSin: 5113100,
+      unidadMedida: 58,
+      quantity: 3,
+      price: 400,
+      data: {
+        codigo_tipo_habitacion: 1
+      }
+    }
+  ],
+  data: {
+    fecha_ingreso_hospedaje: "2026-10-01",
+    cantidad_habitaciones: 1,
+    cantidad_huespedes: 2,
+    cantidad_mayores: 2,
+    cantidad_menores: 0
+  }
+}, { maxRetries: 0 });
+
+console.log(factura.id, factura.status, factura.cuf);
+```
+
   </Tab>
 </Tabs>
+
+## Qué revisar al recibir la respuesta
+
+1. Guarda `id`, `status` y `cuf` cuando esté disponible.
+2. Si `status` es `ACCEPTED`, el documento fue aceptado en el ambiente configurado; en PILOTO sigue siendo una prueba.
+3. Si hay observaciones o un rechazo, revisa los mensajes antes de continuar.
+4. Si la respuesta es incierta, consulta la factura existente antes de emitir otra.
+
+Sigue con [Consultar y descargar](/docs/facturacion/consultar-descargar) o [Errores y soluciones](/docs/referencia/errores).

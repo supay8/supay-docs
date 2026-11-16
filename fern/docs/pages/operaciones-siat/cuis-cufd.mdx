@@ -1,65 +1,39 @@
-# CUIS y CUFD
+---
+title: "CUIS y CUFD"
+subtitle: "Los códigos que preparan tu punto de venta para emitir."
+description: "Los códigos que preparan tu punto de venta para emitir."
+---
 
-Códigos que habilitan a tu punto de venta ante el SIAT. Sin CUIS no hay CUFD;
-sin CUFD vigente no se emite. Se renuevan automáticamente (job cada hora), pero
-estas rutas sirven para forzarlos y verificar vigencia.
+**CUIS** es el Código Único de Inicio de Sistema y **CUFD** es el Código Único de Facturación Diaria. Forman parte de la habilitación SIAT de tu punto de venta.
 
-**En esta página aprenderás:** setup idempotente, forzar CUIS/CUFD y leer vigencia · **Prerrequisitos:** POS creado ([Onboarding](../empezar/onboarding.mdx)) · **Tiempo:** ~5 min · ¿Términos nuevos? [Glosario](../general/glosario.mdx).
+La forma recomendada de preparar el punto de venta es el **setup**: solicita CUIS, sincroniza catálogos y solicita CUFD en una operación.
 
-| Código | Qué es | Vigencia típica |
-|---|---|---|
-| **CUIS** | Habilita el punto de venta | Larga (renovación automática) |
-| **CUFD** | Habilita emitir cada día | Diaria (renovación automática ~4h antes de vencer) |
+## Ejecuta el setup
 
-<Callout intent="info">
-  La vía recomendada es el setup idempotente (CUIS + CUFD + readiness de una
-  vez). Estas rutas granulares son para forzar o diagnosticar.
-</Callout>
+Con las variables de [Configurar tu empresa](/docs/empezar/onboarding):
 
-<Tabs>
-  <Tab title="SDK TypeScript" language="typescript">
-    ```typescript
-    // Setup idempotente: CUIS + CUFD + readiness (recomendado)
-    const setup = await supay.siat.setup({ posId: pos.id });
-    // setup.readiness.ready === true
+```bash
+curl --fail-with-body -X POST "$BASE/v1/setup" \
+  -H "X-API-Key: $KEY" \
+  -H "Content-Type: application/json" \
+  -d "{\"posId\":\"$POS\"}"
+```
 
-    // Granular: forzar CUIS y luego CUFD (requiere CUIS previo)
-    const cuis = await supay.siat.requestCuis({ posId: pos.id });
-    // cuis.cuis, cuis.fecha_vigencia
+## Cómo saber si está listo
 
-    const cufd = await supay.siat.requestCufd({ posId: pos.id });
-    // cufd.data.cufd, cufd.data.fecha_vigencia, cufd.data.codigo_control
-    ```
-  </Tab>
-  <Tab title="REST API" language="curl">
-    ```bash
-    # Setup idempotente (recomendado)
-    curl -s -X POST "$BASE/v1/siat/setup/$POS" \
-      -H "X-API-Key: $KEY" \
-      -H "Content-Type: application/json" \
-      -d "{
-        \"posId\": \"$POS\"
-      }" | jq '.readiness'
+1. Revisa los resultados de `cuis`, `cufd` y `operations`.
+2. Comprueba que no haya errores pendientes en `errors`.
+3. Revisa `readiness.ready`. Si es `false`, consulta `missing` y corrige la preparación.
 
-    # Granular
-    curl -s -X POST "$BASE/v1/siat/cuis/$POS" \
-      -H "X-API-Key: $KEY" \
-      -H "Content-Type: application/json" \
-      -d '{}' | jq '{cuis, fecha_vigencia}'
+Un setup incompleto no se resuelve repitiendo la emisión. Revisa las credenciales, el certificado que corresponda, el punto de venta y los [catálogos](/docs/operaciones-siat/sincronizacion-catalogos).
 
-    curl -s -X POST "$BASE/v1/siat/cufd/$POS" \
-      -H "X-API-Key: $KEY" \
-      -H "Content-Type: application/json" \
-      -d '{}' | jq '.data'
-    ```
-  </Tab>
-</Tabs>
+## Operaciones específicas
 
-## Errores típicos
+Para diagnosticar o solicitar los códigos por separado, el contrato incluye:
 
-| Situación | Respuesta |
-|---|---|
-| CUFD sin CUIS previo | `409 CONFLICT` |
-| SIAT caído | `503 SIAT_UNAVAILABLE` — reintentar, no duplicar |
+- `POST /v1/siat/cuis/{posId}`: solicitar CUIS.
+- `POST /v1/siat/cufd/{posId}`: solicitar CUFD; requiere CUIS previo.
 
-Siguiente: [Sincronización de catálogos](./sincronizacion-catalogos.mdx).
+Usa la API key de la empresa y un cuerpo JSON `{}` cuando corresponda. Revisa la vigencia que devuelve el servicio; no asumas que un código antiguo sigue vigente.
+
+Continúa con [Tu primera factura](/docs/empezar/quickstart).

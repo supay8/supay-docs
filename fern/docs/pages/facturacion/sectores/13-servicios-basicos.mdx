@@ -1,103 +1,174 @@
-# 13 · Servicios Básicos
+---
+title: "Factura de Servicios Básicos"
+subtitle: "Sector 13 · Suministro, consumo y periodo facturado."
+description: "Para registrar un servicio básico, su suministro y el periodo de consumo. Reúne los datos del abonado y del medidor antes de emitir."
+---
 
-Luz, agua y servicios regulados con crédito fiscal. Van por **fachada propia**
-de servicio básico. La cabecera lleva el **suministro y el periodo** (medidor,
-domicilio, consumo) más **ajustes y beneficios**.
+<div className="supay-sector-meta"><span>Sector 13</span><span>API v1</span><span>Ejemplo para PILOTO</span></div>
 
-## Cabecera (`data`)
+Para registrar un servicio básico, su suministro y el periodo de consumo. Reúne los datos del abonado y del medidor antes de emitir.
 
-| Campo | Tipo | Obligatorio | Qué significa |
-|---|---|---|---|
-| `numero_medidor` | string | Ver perfil | Medidor del suministro |
-| `domicilio_cliente` | string | Ver perfil | Domicilio del suministro |
-| `ciudad` / `zona` | string | Ver perfil | Ciudad y zona |
-| `mes` / `gestion` | string | Ver perfil | Periodo del consumo |
-| `consumo_periodo` | number | Ver perfil | Consumo del periodo |
+## Cuándo usar este documento
 
-<AccordionGroup>
-  <Accordion title="Ver el resto de campos (beneficios, ajustes, tasas)">
-    | Campo | Tipo | Obligatorio | Qué significa |
-    |---|---|---|---|
-    | `beneficiario_ley_1886` | string | Ver perfil | Beneficiario Ley 1886 |
-    | `monto_descuento_ley_1886` | number | Ver perfil | Descuento Ley 1886 |
-    | `monto_descuento_tarifa_dignidad` | number | Ver perfil | Descuento tarifa dignidad |
-    | `ajuste_sujeto_iva` / `ajuste_no_sujeto_iva` | number | Ver perfil | Ajustes con/sin IVA |
-    | `detalle_ajuste_sujeto_iva` / `detalle_ajuste_no_sujeto_iva` | string | Ver perfil | Detalle de los ajustes |
-    | `tasa_alumbrado` / `tasa_aseo` / `otras_tasas` | number | Ver perfil | Tasas municipales |
-    | `otros_pagos_no_sujeto_iva` | number | Ver perfil | Otros pagos sin IVA (+ su `detalle_...`) |
-  </Accordion>
-</AccordionGroup>
+Una empresa registra el suministro de un mes con su consumo y las tasas que correspondan.
 
-## Detalle (`items[].data`)
+## Antes de empezar
 
-Sin campos sectoriales: la línea describe el servicio y periodo.
+Necesitas una empresa y un punto de venta configurados, tu API key y los códigos de tus productos o servicios. Si todavía no los tienes, sigue [Configurar tu empresa](/docs/empezar/onboarding) y [Sandbox](/sandbox).
+
+El **código del sector es `13`**. Envíalo como texto en `sector: "13"`. Los nombres de los campos deben escribirse tal como aparecen en los ejemplos.
+
+## Datos específicos de tu sector
+
+`data` contiene los datos generales del documento. `items[].data` contiene los datos adicionales de cada producto o servicio. Supay completa los datos fiscales comunes según tu configuración.
+
+### Datos generales: `data`
+
+| Dato | Tipo | ¿Se necesita? | Qué debes enviar |
+| --- | --- | --- | --- |
+| `numero_medidor` | Texto | Según perfil | Identificador del medidor del suministro. |
+| `domicilio_cliente` | Texto | Según perfil | Dirección donde se presta el servicio. |
+| `ciudad / zona` | Texto | Según perfil | Ubicación del suministro. |
+| `mes / gestion` | Texto | Según perfil | Mes y año del consumo; por ejemplo, "10" y "2026". |
+| `consumo_periodo` | Número | Según perfil | Consumo registrado en el periodo. |
+
+<Accordion title="Otros datos: beneficios, ajustes y tasas">
+
+| Dato | Tipo | ¿Se necesita? | Qué debes enviar |
+| --- | --- | --- | --- |
+| `beneficiario_ley_1886` | Texto | Según perfil | Identificación del beneficiario, si aplica. |
+| `monto_descuento_ley_1886` | Número | Según perfil | Importe del descuento de la Ley 1886. |
+| `monto_descuento_tarifa_dignidad` | Número | Según perfil | Importe del beneficio de tarifa dignidad. |
+| `ajuste_sujeto_iva / ajuste_no_sujeto_iva` | Número | Según perfil | Importes de ajustes con y sin afectación al IVA. |
+| `detalle_ajuste_sujeto_iva / detalle_ajuste_no_sujeto_iva` | Texto | Según perfil | Descripción de cada ajuste. |
+| `tasa_alumbrado / tasa_aseo / otras_tasas` | Número | Según perfil | Tasas aplicables al suministro. |
+| `otros_pagos_no_sujeto_iva` | Número | Según perfil | Otros pagos no sujetos al IVA. |
+
+</Accordion>
+
+No hay campos sectoriales adicionales por producto o servicio. Completa los campos habituales de cada línea: descripción, códigos, cantidad y precio.
+
+<Accordion title="¿Qué significa «Según perfil» y cómo consultarlo?">
+
+El perfil describe los campos aceptados y cuáles son obligatorios en tu instalación. Consulta `GET /v1/invoices/sectors` y busca el código de esta guía. Revisa `camposDatosSector`, `camposDatosSectorDetalle` y la propiedad `requerido` de cada campo; para la nota 24, verifica también `layout`.
+
+```bash
+curl --fail-with-body "$BASE/v1/invoices/sectors" \
+  -H "X-API-Key: $KEY"
+```
+
+No agregues campos que no aparecen en el perfil. Si falta uno requerido, complétalo antes de emitir.
+
+</Accordion>
+
+## Ejemplo explicado
+
+Usa los ejemplos como plantilla. Sustituye el punto de venta, el cliente y los códigos de actividad, producto y unidad por los de tus [catálogos](/docs/operaciones-siat/sincronizacion-catalogos). Los códigos e importes que aparecen aquí son ilustrativos, no una configuración fiscal universal.
 
 <Tabs>
-  <Tab title="SDK TypeScript" language="typescript">
-    ```typescript
-    const factura = await supay.invoices.emit({
-      posId: pos.id,
-      customer: {
-        documentType: "ci",
-        documentNumber: "1122334",
-        name: "Abonado Ejemplo",
-      },
-      items: [
-        {
-          sku: "LUZ-SEP",
-          description: "Energía eléctrica septiembre 2026",
-          codigoProductoSin: 5412100,
-          unidadMedida: 58,
-          quantity: 1,
-          price: 180,
-        },
-      ],
-      sector: "13",
+  <Tab title="API REST">
 
-      // Suministro + periodo + consumo + tasas
-      data: {
-        numero_medidor: "M-88412",
-        domicilio_cliente: "Calle Falsa 123",
-        ciudad: "La Paz",
-        mes: "09",
-        gestion: "2026",
-        consumo_periodo: 220,
-        tasa_alumbrado: 12,
-        tasa_aseo: 8,
-      },
-    });
-    ```
+Guarda este contenido como `factura.json`:
+
+```json
+{
+  "posId": "<ID_DEL_PUNTO_DE_VENTA>",
+  "sector": "13",
+  "customer": {
+    "documentType": "ci",
+    "documentNumber": "1234567",
+    "name": "Cliente de prueba"
+  },
+  "items": [
+    {
+      "sku": "SERV-OCT",
+      "description": "Servicio básico octubre 2026",
+      "codigoActividad": "101010",
+      "codigoProductoSin": 5113100,
+      "unidadMedida": 58,
+      "quantity": 1,
+      "price": 180
+    }
+  ],
+  "data": {
+    "numero_medidor": "M-88412",
+    "domicilio_cliente": "Calle de prueba 123",
+    "ciudad": "La Paz",
+    "zona": "Centro",
+    "mes": "10",
+    "gestion": "2026",
+    "consumo_periodo": 220,
+    "tasa_alumbrado": 12,
+    "tasa_aseo": 8
+  }
+}
+```
+
+Envíalo usando `BASE` y `KEY` de [Tu primera factura](/docs/empezar/quickstart):
+
+```bash
+curl --fail-with-body -X POST "$BASE/v1/invoices/emit" \
+  -H "X-API-Key: $KEY" \
+  -H "Content-Type: application/json" \
+  --data-binary @factura.json
+```
+
   </Tab>
-  <Tab title="REST API" language="curl">
-    ```bash
-    curl -s -X POST "$BASE/v1/invoices/emit" \
-      -H "X-API-Key: $KEY" \
-      -H "Content-Type: application/json" \
-      -d '{
-        "posId": "'$POS'",
-        "customer": {
-          "documentType": "ci",
-          "documentNumber": "1122334",
-          "name": "Abonado Ejemplo"
-        },
-        "items": [
-          {
-            "sku": "LUZ-SEP",
-            "description": "Energía eléctrica septiembre 2026",
-            "codigoProductoSin": 5412100,
-            "unidadMedida": 58,
-            "quantity": 1,
-            "price": 180
-          }
-        ],
-        "sector": "13",
-        "data": {
-          "numero_medidor": "M-88412",
-          "mes": "09",
-          "gestion": "2026",
-          "consumo_periodo": 220
-        }
-      }' | jq '{id, status}'
-    ```
+  <Tab title="TypeScript">
+
+Primero [prepara el SDK](/sdk/typescript) y configura `SUPAY_BASE_URL`, `SUPAY_API_KEY` y `SUPAY_POS_ID` en el servidor de tu aplicación.
+
+```typescript
+import { Supay } from "@supay/sdk";
+
+const supay = new Supay({
+  baseUrl: process.env.SUPAY_BASE_URL!,
+  apiKey: process.env.SUPAY_API_KEY!,
+});
+
+const factura = await supay.invoices.emit({
+  posId: process.env.SUPAY_POS_ID!,
+  sector: "13",
+  customer: {
+    documentType: "ci",
+    documentNumber: "1234567",
+    name: "Cliente de prueba"
+  },
+  items: [
+    {
+      sku: "SERV-OCT",
+      description: "Servicio básico octubre 2026",
+      codigoActividad: "101010",
+      codigoProductoSin: 5113100,
+      unidadMedida: 58,
+      quantity: 1,
+      price: 180
+    }
+  ],
+  data: {
+    numero_medidor: "M-88412",
+    domicilio_cliente: "Calle de prueba 123",
+    ciudad: "La Paz",
+    zona: "Centro",
+    mes: "10",
+    gestion: "2026",
+    consumo_periodo: 220,
+    tasa_alumbrado: 12,
+    tasa_aseo: 8
+  }
+}, { maxRetries: 0 });
+
+console.log(factura.id, factura.status, factura.cuf);
+```
+
   </Tab>
 </Tabs>
+
+## Qué revisar al recibir la respuesta
+
+1. Guarda `id`, `status` y `cuf` cuando esté disponible.
+2. Si `status` es `ACCEPTED`, el documento fue aceptado en el ambiente configurado; en PILOTO sigue siendo una prueba.
+3. Si hay observaciones o un rechazo, revisa los mensajes antes de continuar.
+4. Si la respuesta es incierta, consulta la factura existente antes de emitir otra.
+
+Sigue con [Consultar y descargar](/docs/facturacion/consultar-descargar) o [Errores y soluciones](/docs/referencia/errores).

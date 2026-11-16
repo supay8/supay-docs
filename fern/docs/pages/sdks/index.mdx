@@ -1,60 +1,26 @@
 ---
-title: SDKs de Supay
-subtitle: Clientes generados desde el OpenAPI. Reflejo 1:1 de la API.
-description: SDKs oficiales de Supay. TypeScript disponible, generados desde el contrato OpenAPI canónico.
-keywords: SDK, TypeScript, cliente, OpenAPI
-layout: page
+title: "SDK TypeScript"
+subtitle: "Una opción para equipos que integran Supay desde TypeScript."
+description: "Una opción para equipos que integran Supay desde TypeScript."
 hide-toc: true
 ---
 
-# SDKs de Supay
+El SDK es un cliente que permite llamar a la API desde TypeScript con métodos como `supay.invoices.emit(...)`. Utiliza los mismos campos de los ejemplos REST.
 
-Los SDKs de Supay se generan desde el mismo OpenAPI que documenta la API
-(`supay-v1.openapi.yml`): **son un reflejo 1:1** — mismos endpoints, mismos
-nombres (`x-fern-sdk-method-name`), mismos campos en camelCase. Si un ejemplo de
-la documentación y el SDK difieren, manda el SDK regenerado.
-
-## Estado actual
-
-| SDK | Estado | Instalación |
-|---|---|---|
-| **TypeScript** (`@supay/sdk`) | Disponible (generado local, aún no publicado en npm) | Ruta local — ver [Instalación y uso](./typescript.mdx) |
-| Python | En roadmap | — |
-| Go | En roadmap | — |
-| REST directo | Siempre disponible | `POST /v1/...` con `X-API-Key` |
+<Callout intent="info">
+  Este repositorio contiene el código generado del SDK, pero todavía no incluye un paquete listo para instalar desde npm. Para comenzar ahora, utiliza la [guía con API REST](/docs/empezar/quickstart). Los ejemplos de `@supay/sdk` suponen que tu equipo ya preparó el paquete.
+</Callout>
 
 <CardGroup cols={2}>
-  <Card
-    title="Instalación y uso (TypeScript)"
-    icon="solid cube"
-    href="/sdk/typescript"
-  >
-    Instala, configura el cliente por tenant y emite tu primera factura
-    en 5 minutos.
-  </Card>
-  <Card
-    title="Quickstart sin SDK"
-    icon="solid bolt"
-    href="/docs/empezar/quickstart"
-  >
-    Prefieres REST puro: health → preview → emit con `curl` o tu cliente HTTP.
-  </Card>
+  <Card title="Uso desde TypeScript" icon="code" href="/sdk/typescript">Estado de instalación, configuración del cliente y emisión.</Card>
+  <Card title="Empezar con API REST" icon="arrow-right" href="/docs/empezar/quickstart">Un ejemplo completo sin depender de la instalación del SDK.</Card>
 </CardGroup>
 
-## Cómo se versionan
+## Qué comparte con la API
 
-- El contrato canónico es `supay-v1.openapi.yml` en este repo.
-- Tras cada cambio del OpenAPI, regenera el SDK y compílalo antes de publicar.
-- El SDK nunca se edita a mano: todo cambio entra por el OpenAPI.
+- El acceso con `X-API-Key` de tu empresa.
+- Los datos de cada documento y los códigos de sector.
+- Los estados que devuelve la emisión.
+- La necesidad de conservar el ID y comprobar el resultado antes de repetir.
 
-```bash
-# Desde la raíz de supay-docs
-fern generate --local --group local --force
-(cd sdks/typescript && npm run build)
-```
-
-## Qué sigue
-
-Cuando se sumen nuevos lenguajes, cada uno tendrá su página en este tab
-con instalación, autenticación y ejemplos propios. La referencia de
-endpoints vive en el tab Docs; aquí vive **cómo consumirlos desde código**.
+Consulta [tu sector](/sectores) para ver ejemplos en API REST y TypeScript.

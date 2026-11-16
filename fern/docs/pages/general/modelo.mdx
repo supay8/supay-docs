@@ -1,38 +1,41 @@
 ---
-title: Modelo de datos
-subtitle: Empresa, sucursal, punto de venta, certificado, CUIS/CUFD, cliente y factura. Una jerarquía, un tenant.
-description: Jerarquía de objetos de Supay y reglas del modelo. Todo pertenece a un tenant y nunca se mezcla entre empresas.
-keywords: modelo de datos, tenant, sucursal, punto de venta, CUIS, CUFD, factura
+title: "Cómo se organiza tu empresa"
+subtitle: "Empresa, sucursal y punto de venta: cada dato tiene su lugar."
+description: "Empresa, sucursal y punto de venta: cada dato tiene su lugar."
 ---
 
-# Modelo de datos
+Piensa en una tienda: la **empresa** es el negocio, la **sucursal** es un local y el **punto de venta** es la caja o terminal que emite la factura.
 
-Jerarquía de objetos en Supay, de arriba hacia abajo. Cada nivel pertenece al
-anterior y hereda su tenant: nunca se mezclan datos entre empresas.
+## La estructura básica
 
-## Jerarquía
+<Steps>
+  <Step title="Empresa">
+    Identifica al negocio con su NIT y razón social. Tiene un ambiente SIAT, como `PILOTO`, y sus propias claves de acceso. A veces verás el término técnico **tenant**: en estas guías significa empresa.
+  </Step>
+  <Step title="Sucursal">
+    Es la casa matriz o un local de la empresa. Al crearla, envías el `companyId`. El código `0` identifica la casa matriz en la configuración SIAT.
+  </Step>
+  <Step title="Punto de venta">
+    Es la caja o terminal desde la que se factura. Pertenece a una sucursal (`branchId`). Su identificador de Supay se envía como `posId` al emitir.
+  </Step>
+  <Step title="Factura">
+    Contiene el cliente, los productos o servicios, el sector y los importes. Después de emitir, tiene un `id` para consultarla y un `status` para conocer su resultado.
+  </Step>
+</Steps>
 
-| Nivel | Qué es | Claves |
-|---|---|---|
-| **Tenant / Empresa** | Tu empresa (NIT + razón social). Dueña de una o más API keys | `nit`, `businessName`, `ambiente`, `modalidad` |
-| **Sucursal** | Casa matriz o sucursales (`codigo_sucursal`, `0` = matriz) | `companyId`, `name` |
-| **Punto de venta** | Caja o terminal que emite (`codigo_punto_venta` auto) | `branchId`, `name`, `description` |
-| **Certificado P12** | Firma digital ante el SIAT (≤ 5 MB, alertas a 30/15/7 días) | `p12_file`, `p12_password` |
-| **CUIS / CUFD** | Códigos SIAT del POS (se renuevan automáticamente) | Vía `siat.setup` |
-| **Cliente** | Receptor (se crea desde el snapshot de cada factura) | `documentNumber` + `name` |
-| **Factura** | Documento fiscal (`id`, `cuf`, `invoiceNumber`, `status`) | `posId`, `customer`, `items` |
-| **Evento de contingencia** | Respaldo oficial cuando cae la red SIAT | `contingencyEventId` |
+## Configuración que acompaña a la emisión
 
-## Reglas del modelo
+- **Credenciales SIAT:** permiten utilizar la configuración fiscal de la empresa.
+- **Certificado digital:** permite firmar cuando la modalidad requiere firma.
+- **CUIS y CUFD:** códigos necesarios para habilitar al punto de venta y la emisión.
+- **Catálogos:** listas de códigos válidos para actividades, productos, unidades y otros datos.
 
-- `companyId` se hereda: sucursal → POS → factura. Un ID de otro tenant responde
-  `404` (enmascarado por seguridad, nunca `403`).
-- `codigo_punto_venta` se asigna solo (`MAX+1`); no lo inventes.
-- El cliente **no** se da de alta antes: viaja como snapshot en cada factura
-  (`customer.id` está prohibido).
-- Cada `POST` de creación inicia **otra** factura (sin idempotencia): guarda `id` +
-  `cuf` y concilia por ID.
-- Estados de factura: `PENDING → SENDING → ACCEPTED | OBSERVED | REJECTED`,
-  más `OFFLINE` (contingencia), `SENT` (solo lotes) y `CANCELLED` (anulación).
+El [setup](/docs/operaciones-siat/cuis-cufd) reúne la preparación del punto de venta. Si falta algo, revisa la configuración antes de emitir.
 
-Alta paso a paso: [Onboarding](../empezar/onboarding.mdx).
+## Tres reglas para tu integración
+
+1. **Usa IDs de la misma empresa.** La clave de una empresa no da acceso a los recursos de otra.
+2. **Envía el cliente con cada factura.** Incluye nombre y documento en `customer`; no envíes `customer.id`.
+3. **Conserva el ID de cada emisión.** Volver a emitir crea otro documento. Para ver el resultado, consulta el ID existente.
+
+Continúa con [Configurar tu empresa](/docs/empezar/onboarding) o el [glosario](/docs/general/glosario).

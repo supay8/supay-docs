@@ -1,32 +1,62 @@
 ---
-title: Supay Docs
-subtitle: Facturación electrónica para Bolivia, en una llamada.
-description: Documentación oficial de Supay. API y SDK TypeScript para emitir facturas válidas ante el SIAT sin integrar SOAP.
-keywords: supay, docs, SIAT, facturación electrónica, Bolivia
+title: "La facturación empieza aquí."
+subtitle: "Aprende, prueba e integra Supay a tu ritmo. Todo lo que necesitas para conectar tu sistema con la facturación electrónica en Bolivia."
+description: "Aprende, prueba e integra Supay a tu ritmo. Todo lo que necesitas para conectar tu sistema con la facturación electrónica en Bolivia."
 layout: page
 hide-toc: true
-availability: beta
+hide-feedback: true
 ---
 
-
+<div className="supay-home">
+  <div className="supay-eyebrow"><span className="supay-status-dot" /> DOCUMENTACIÓN SUPAY <span className="supay-tag">API v1</span></div>
+  <div className="supay-hero">
+    <div className="supay-hero-copy">
+      <h1>De tu primera prueba<br />a tu próxima factura.</h1>
+      <p>Una ruta clara para cada paso. Entiende los conceptos, elige tu sector y envía tu primera factura de prueba.</p>
+      <div className="supay-actions">
+        <a className="supay-button supay-button-primary" href="/docs/empezar/quickstart">Crear mi primera factura <span aria-hidden="true">→</span></a>
+        <a className="supay-button supay-button-secondary" href="/sandbox">Explorar el sandbox</a>
+      </div>
+    </div>
+    <div className="supay-flow" aria-label="Flujo de una factura de prueba">
+      <div className="supay-flow-top"><span>UNA INTEGRACIÓN, PASO A PASO</span><span className="supay-pilot">PILOTO</span></div>
+      <div className="supay-flow-step"><span className="supay-flow-number">01</span><div><strong>Tu sistema</strong><span>Envía los datos de la venta</span></div></div>
+      <div className="supay-flow-line" />
+      <div className="supay-flow-step"><span className="supay-flow-number">02</span><div><strong>Supay</strong><span>Prepara y envía el documento</span></div></div>
+      <div className="supay-flow-line" />
+      <div className="supay-flow-step"><span className="supay-flow-number">03</span><div><strong>SIAT de pruebas</strong><span>Devuelve el resultado de la emisión</span></div></div>
+      <div className="supay-flow-bottom"><span className="supay-status-dot" /> Practica en el ambiente PILOTO</div>
+    </div>
+  </div>
+  <div className="supay-section-heading"><span>01 / EMPIEZA CON CONFIANZA</span><h2>Un buen lugar para comenzar.</h2><p>Elige la guía que mejor se adapta a lo que necesitas hacer hoy.</p></div>
+</div>
 
 <CardGroup cols={3}>
-  <Card title="Quickstart · 5 min" icon="solid bolt" href="/docs/empezar/quickstart">
-    Tu primer `ACCEPTED` hoy.
+  <Card title="Entender Supay" icon="book-open" href="/docs/empezar/introduccion">
+    Qué hace, cómo funciona y qué necesitas antes de comenzar.
   </Card>
-  <Card title="SDK TypeScript" icon="solid cube" href="/sdk">
-    Instalación y referencia del cliente.
+  <Card title="Probar en sandbox" icon="flask" href="/sandbox">
+    Prepara el ambiente PILOTO y comprueba tu integración paso a paso.
   </Card>
-  <Card title="52 sectores" icon="solid grid" href="/docs/sectores">
-    Cada documento fiscal, con ejemplos.
+  <Card title="Emitir una factura" icon="file-invoice" href="/docs/facturacion/emitir-factura">
+    Aprende qué datos enviar y cómo leer la respuesta.
   </Card>
 </CardGroup>
 
-<CardGroup cols={2}>
-  <Card title="Qué es Supay" icon="solid book" href="/docs/general">
-    Arquitectura, capacidades y límites.
-  </Card>
-  <Card title="Licencia" icon="solid scale-balanced" href="/licencia/licencia">
-    SupayAPI License v1.0.
-  </Card>
+<div className="supay-section-heading"><span>02 / ELIGE TU DOCUMENTO</span><h2>Tu sector, explicado con ejemplos.</h2><p>Nueve grupos de documentos. Abre el tuyo y encuentra los datos que necesitas.</p></div>
+
+<CardGroup cols={3}>
+  <Card title="Compra-Venta" icon="cart-shopping" href="/sectores/compra-venta">Ventas de productos y servicios locales.</Card>
+  <Card title="Servicios Básicos" icon="lightbulb" href="/sectores/servicios-basicos">Suministro, consumo y periodo facturado.</Card>
+  <Card title="Alquiler de Bienes Inmuebles" icon="building" href="/sectores/alquiler">Alquileres y periodo del cobro.</Card>
+  <Card title="Seguros" icon="shield-halved" href="/sectores/seguros">Pólizas y datos propios del seguro.</Card>
+  <Card title="Hospitales y Clínicas" icon="heart-pulse" href="/sectores/hospitales-clinicas">Atención médica y detalle del servicio.</Card>
+  <Card title="Exportación de Servicios" icon="globe" href="/sectores/exportacion-servicios">Servicios para clientes del exterior.</Card>
+  <Card title="Hoteles" icon="bed" href="/sectores/hoteles">Estadía, habitaciones y huéspedes.</Card>
+  <Card title="Sectores Educativos" icon="graduation-cap" href="/sectores/educacion">Estudiante y periodo facturado.</Card>
+  <Card title="Notas de Crédito-Débito" icon="file-circle-minus" href="/sectores/notas">Ajustes y notas por descuentos.</Card>
 </CardGroup>
+
+<div className="supay-help-strip"><div><strong>¿Una palabra que no conoces?</strong><p>Consulta el glosario o encuentra la solución a un error.</p></div><a href="/docs/general/glosario">Abrir glosario →</a><a href="/docs/referencia/errores">Resolver un error →</a></div>
+
+[Licencia de Supay](/licencia/licencia)

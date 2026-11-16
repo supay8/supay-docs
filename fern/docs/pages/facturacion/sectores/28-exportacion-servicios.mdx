@@ -1,82 +1,155 @@
-# 28 · Comercial de Exportación de Servicios
+---
+title: "Factura Comercial de Exportación de Servicios"
+subtitle: "Sector 28 · Servicios prestados a clientes del exterior."
+description: "Para documentar servicios prestados a un cliente del exterior. Reúne la identificación del comprador, su dirección y el destino del servicio."
+---
 
-Exportación de servicios sin crédito fiscal. Versión liviana de la
-[3 · Exportación](./03-exportacion.mdx): comprador, destino e info adicional,
-sin campos de mercadería.
+<div className="supay-sector-meta"><span>Sector 28</span><span>API v1</span><span>Ejemplo para PILOTO</span></div>
 
-## Cabecera (`data`)
+Para documentar servicios prestados a un cliente del exterior. Reúne la identificación del comprador, su dirección y el destino del servicio.
 
-| Campo | Tipo | Obligatorio | Qué significa |
-|---|---|---|---|
-| `nim` | string | Ver perfil | Identificación del exportador |
-| `direccion_comprador` | string | Ver perfil | Dirección del comprador externo |
-| `lugar_destino` | string | Ver perfil | Lugar de destino |
-| `pais_destino` | string | Ver perfil | País de destino |
-| `incoterm` | string | Ver perfil | Término comercial |
-| `informacion_adicional` | string | No | Info libre |
+## Cuándo usar este documento
 
-## Detalle (`items[].data`)
+Una empresa registra un servicio de desarrollo de software para un cliente en el exterior.
 
-Sin campos sectoriales.
+## Antes de empezar
+
+Necesitas una empresa y un punto de venta configurados, tu API key y los códigos de tus productos o servicios. Si todavía no los tienes, sigue [Configurar tu empresa](/docs/empezar/onboarding) y [Sandbox](/sandbox).
+
+El **código del sector es `28`**. Envíalo como texto en `sector: "28"`. Los nombres de los campos deben escribirse tal como aparecen en los ejemplos.
+
+## Datos específicos de tu sector
+
+`data` contiene los datos generales del documento. `items[].data` contiene los datos adicionales de cada producto o servicio. Supay completa los datos fiscales comunes según tu configuración.
+
+### Datos generales: `data`
+
+| Dato | Tipo | ¿Se necesita? | Qué debes enviar |
+| --- | --- | --- | --- |
+| `nim` | Texto | Según perfil | Identificación del exportador. |
+| `direccion_comprador` | Texto | Según perfil | Dirección del comprador en el exterior. |
+| `lugar_destino` | Texto | Según perfil | Lugar de destino del servicio. |
+| `pais_destino` | Texto | Según perfil | País de destino. |
+| `incoterm` | Texto | Según perfil | Término comercial admitido para la operación. |
+| `informacion_adicional` | Texto | Opcional | Descripción adicional del servicio. |
+
+No hay campos sectoriales adicionales por producto o servicio. Completa los campos habituales de cada línea: descripción, códigos, cantidad y precio.
+
+<Accordion title="¿Qué significa «Según perfil» y cómo consultarlo?">
+
+El perfil describe los campos aceptados y cuáles son obligatorios en tu instalación. Consulta `GET /v1/invoices/sectors` y busca el código de esta guía. Revisa `camposDatosSector`, `camposDatosSectorDetalle` y la propiedad `requerido` de cada campo; para la nota 24, verifica también `layout`.
+
+```bash
+curl --fail-with-body "$BASE/v1/invoices/sectors" \
+  -H "X-API-Key: $KEY"
+```
+
+No agregues campos que no aparecen en el perfil. Si falta uno requerido, complétalo antes de emitir.
+
+</Accordion>
+
+## Ejemplo explicado
+
+Usa los ejemplos como plantilla. Sustituye el punto de venta, el cliente y los códigos de actividad, producto y unidad por los de tus [catálogos](/docs/operaciones-siat/sincronizacion-catalogos). Los códigos e importes que aparecen aquí son ilustrativos, no una configuración fiscal universal.
 
 <Tabs>
-  <Tab title="SDK TypeScript" language="typescript">
-    ```typescript
-    const factura = await supay.invoices.emit({
-      posId: pos.id,
-      customer: {
-        documentType: "nit",
-        documentNumber: "80013826",
-        name: "Cliente Exterior SA",
-      },
-      items: [
-        {
-          sku: "DEV-MES",
-          description: "Desarrollo software octubre",
-          codigoProductoSin: 5412100,
-          unidadMedida: 58,
-          quantity: 1,
-          price: 4000,
-        },
-      ],
-      sector: "28",
-      data: {
-        nim: "12345",
-        pais_destino: "Chile",
-        lugar_destino: "Santiago",
-        incoterm: "N/A",
-      },
-    });
-    ```
+  <Tab title="API REST">
+
+Guarda este contenido como `factura.json`:
+
+```json
+{
+  "posId": "<ID_DEL_PUNTO_DE_VENTA>",
+  "sector": "28",
+  "customer": {
+    "documentType": "ci",
+    "documentNumber": "1234567",
+    "name": "Cliente de prueba"
+  },
+  "items": [
+    {
+      "sku": "DEV-OCT",
+      "description": "Desarrollo de software, octubre 2026",
+      "codigoActividad": "101010",
+      "codigoProductoSin": 5113100,
+      "unidadMedida": 58,
+      "quantity": 1,
+      "price": 4000
+    }
+  ],
+  "data": {
+    "nim": "12345",
+    "direccion_comprador": "Dirección de prueba del comprador",
+    "pais_destino": "Chile",
+    "lugar_destino": "Santiago",
+    "incoterm": "N/A",
+    "informacion_adicional": "Servicio de desarrollo de software"
+  }
+}
+```
+
+Envíalo usando `BASE` y `KEY` de [Tu primera factura](/docs/empezar/quickstart):
+
+```bash
+curl --fail-with-body -X POST "$BASE/v1/invoices/emit" \
+  -H "X-API-Key: $KEY" \
+  -H "Content-Type: application/json" \
+  --data-binary @factura.json
+```
+
   </Tab>
-  <Tab title="REST API" language="curl">
-    ```bash
-    curl -s -X POST "$BASE/v1/invoices/emit" \
-      -H "X-API-Key: $KEY" \
-      -H "Content-Type: application/json" \
-      -d '{
-        "posId": "'$POS'",
-        "customer": {
-          "documentType": "nit",
-          "documentNumber": "80013826",
-          "name": "Cliente Exterior SA"
-        },
-        "items": [
-          {
-            "sku": "DEV-MES",
-            "description": "Desarrollo software octubre",
-            "codigoProductoSin": 5412100,
-            "unidadMedida": 58,
-            "quantity": 1,
-            "price": 4000
-          }
-        ],
-        "sector": "28",
-        "data": {
-          "nim": "12345",
-          "pais_destino": "Chile"
-        }
-      }' | jq '{id, status}'
-    ```
+  <Tab title="TypeScript">
+
+Primero [prepara el SDK](/sdk/typescript) y configura `SUPAY_BASE_URL`, `SUPAY_API_KEY` y `SUPAY_POS_ID` en el servidor de tu aplicación.
+
+```typescript
+import { Supay } from "@supay/sdk";
+
+const supay = new Supay({
+  baseUrl: process.env.SUPAY_BASE_URL!,
+  apiKey: process.env.SUPAY_API_KEY!,
+});
+
+const factura = await supay.invoices.emit({
+  posId: process.env.SUPAY_POS_ID!,
+  sector: "28",
+  customer: {
+    documentType: "ci",
+    documentNumber: "1234567",
+    name: "Cliente de prueba"
+  },
+  items: [
+    {
+      sku: "DEV-OCT",
+      description: "Desarrollo de software, octubre 2026",
+      codigoActividad: "101010",
+      codigoProductoSin: 5113100,
+      unidadMedida: 58,
+      quantity: 1,
+      price: 4000
+    }
+  ],
+  data: {
+    nim: "12345",
+    direccion_comprador: "Dirección de prueba del comprador",
+    pais_destino: "Chile",
+    lugar_destino: "Santiago",
+    incoterm: "N/A",
+    informacion_adicional: "Servicio de desarrollo de software"
+  }
+}, { maxRetries: 0 });
+
+console.log(factura.id, factura.status, factura.cuf);
+```
+
   </Tab>
 </Tabs>
+
+## Qué revisar al recibir la respuesta
+
+1. Guarda `id`, `status` y `cuf` cuando esté disponible.
+2. Si `status` es `ACCEPTED`, el documento fue aceptado en el ambiente configurado; en PILOTO sigue siendo una prueba.
+3. Si hay observaciones o un rechazo, revisa los mensajes antes de continuar.
+4. Si la respuesta es incierta, consulta la factura existente antes de emitir otra.
+
+Sigue con [Consultar y descargar](/docs/facturacion/consultar-descargar) o [Errores y soluciones](/docs/referencia/errores).

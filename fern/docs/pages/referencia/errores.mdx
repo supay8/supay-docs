@@ -1,72 +1,60 @@
 ---
-title: Errores accionables
-subtitle: Programa contra error.code, nunca contra message.
-description: Referencia de códigos de error de Supay con causa típica y acción correctiva para cada uno.
-keywords: errores, códigos de error, VALIDATION_ERROR, troubleshooting
+title: "Errores y soluciones"
+subtitle: "Encuentra qué ocurrió y qué revisar antes de volver a intentarlo."
+description: "Encuentra qué ocurrió y qué revisar antes de volver a intentarlo."
 ---
 
-# Errores accionables
-
-Programa contra `error.code`, nunca contra `message`:
+Cuando una solicitud falla, revisa el **estado HTTP** y los datos del error. Supay suele devolver un objeto `error` con un código y un mensaje; cuando puede identificar el dato, incluye `field`.
 
 ```json
 {
   "error": {
     "code": "VALIDATION_ERROR",
-    "message": "...",
-    "field": "items[0].description",
-    "sugerencias": ["..."],
-    "accion": "Corrija el payload y vuelva a enviarlo."
+    "message": "items[0].description es obligatorio",
+    "field": "items[0].description"
   }
 }
 ```
 
-Sin envelope: `401` del bootstrap interno (texto plano) y `404` del PDF sin archivo.
+En este ejemplo falta la descripción del primer producto. `items[0]` significa «primer elemento de la lista».
 
-| code | HTTP | Causa típica | Acción |
-|---|---|---|---|
-| `VALIDATION_ERROR` | 400 | Payload inválido; incluye `DisallowUnknownFields` (typo → `unknown field`). Frecuentes: `posId es obligatorio`, `customer.id no está permitido`, `items[0].description es obligatorio`, `payment requiere...`. Solo modo JWT: `falta el header X-Company-ID`. | Corregir (`field` indica dónde). |
-| `UNAUTHORIZED` | 401 | Falta `X-API-Key`, key inválida/inactiva, JWT expirado. | Re-emitir credencial. |
-| `FORBIDDEN` | 403 | JWT sin membresía, o empresa de la ruta ≠ credencial. | Revisar `X-Company-ID` / membresía. |
-| `NOT_FOUND` | 404 | ID inexistente **o de otra empresa** (enmascarado por seguridad). | Verificar IDs y tenant. |
-| `CONFLICT` | 409 | POS inactivo, sin CUIS/CUFD, catálogos no listos, NIT duplicado. | `siat.setup`; revisar precondiciones. |
-| `SIAT_REJECTED` | 422 | Rechazo SIAT + `details[]`. | Corregir y **crear factura nueva**. |
-| `SIAT_UNAVAILABLE` | 502/503 | Timeout/red SIAT. En `emit` puede llegar `OFFLINE` en vez de error. | No duplicar: `siat-status` y reintentar sobre el ID. |
-| `RATE_LIMITED` | 429 | Demasiadas peticiones. | Respetar `Retry-After`. |
-| `INTERNAL` | 500 | Detalle solo en log con `X-Request-ID`. | Backoff; reportar con el request ID. |
+## Busca el problema que recibiste
 
-<Tabs>
-  <Tab title="SDK TypeScript" language="typescript">
-    ```typescript
-    import { SupayError } from "@supay/sdk";
+<AccordionGroup>
+  <Accordion title="400 · Los datos enviados necesitan una corrección">
+    Revisa `error.field` y `error.message`. Puede faltar `posId`, un dato del cliente o una descripción. También puede haber un nombre de campo mal escrito. Compara tu solicitud con el ejemplo de [tu sector](/sectores). Usa `VALIDATION_ERROR` para identificar este caso en tu código.
+  </Accordion>
+  <Accordion title="401 · No se pudo validar el acceso">
+    Comprueba la cabecera `X-API-Key` y que la clave esté activa. Si usas una sesión de usuario, comprueba que el token siga vigente. Código habitual: `UNAUTHORIZED`.
+  </Accordion>
+  <Accordion title="403 · El acceso no corresponde a la empresa">
+    Revisa los permisos del usuario y la empresa seleccionada. Si usas Bearer en una ruta de negocio, revisa `X-Company-ID`. Código habitual: `FORBIDDEN`.
+  </Accordion>
+  <Accordion title="404 · No se encontró el recurso">
+    Comprueba el ID y que pertenezca a la empresa de tu clave. Un recurso de otra empresa puede responder como no encontrado. Si ocurre al descargar un PDF, revisa que el archivo ya esté disponible. Código habitual: `NOT_FOUND`.
+  </Accordion>
+  <Accordion title="409 · Falta una condición para continuar">
+    Revisa el punto de venta, la vigencia de CUIS y CUFD y los catálogos. Ejecuta el [setup](/docs/operaciones-siat/cuis-cufd) cuando corresponda y comprueba la respuesta. Código habitual: `CONFLICT`.
+  </Accordion>
+  <Accordion title="422 · El SIAT rechazó el documento">
+    Revisa `details` y los mensajes devueltos, además de los datos y códigos de la factura. Confirma el rechazo antes de corregir y crear un documento nuevo. Código habitual: `SIAT_REJECTED`.
+  </Accordion>
+  <Accordion title="429 · Se enviaron demasiadas solicitudes">
+    Reduce la frecuencia y respeta `Retry-After` si está presente. Código habitual: `RATE_LIMITED`. Si la solicitud era de emisión, verifica el resultado antes de repetirla.
+  </Accordion>
+  <Accordion title="500, 502 o 503 · Error del servicio o de conexión">
+    Conserva el ID de la factura si lo recibiste y consulta su estado antes de repetir una emisión. Revisa `X-Request-ID` si está disponible para comunicar el incidente. Los códigos pueden ser `INTERNAL` o `SIAT_UNAVAILABLE`. La emisión también puede devolver `OFFLINE`: sigue la [guía de contingencia](/docs/facturacion/contingencia).
+  </Accordion>
+</AccordionGroup>
 
-    try {
-      await supay.invoices.emit(req);
-    } catch (e) {
-      // El body trae el envelope: programa contra code
-      if (e instanceof SupayError) {
-        const err = (e as any).body?.error;
+## Para quien desarrolla la integración
 
-        if (err?.code === "VALIDATION_ERROR") {
-          console.log("Corregir:", err.field);
-        }
+Programa las acciones con **`error.code`**. El texto de `message` ayuda a la persona que revisa el problema y puede cambiar. No todas las respuestas tienen el mismo formato; contempla también el estado HTTP y cuerpos sin `error`.
 
-        if (err?.code === "SIAT_REJECTED") {
-          // Crear factura nueva, nunca re-emitir el ID
-          console.log("Details SIAT:", err.details);
-        }
-      }
-    }
-    ```
-  </Tab>
-  <Tab title="REST API" language="curl">
-    ```bash
-    curl -s -X POST "$BASE/v1/invoices/emit" \
-      -H "X-API-Key: $KEY" \
-      -H "Content-Type: application/json" \
-      -d "$PAYLOAD" | jq '.error.code, .error.field'
-    ```
-  </Tab>
-</Tabs>
+Con el SDK, `SupayError` expone `statusCode`, `body` y `requestId`. Los datos del error de la API están dentro de `body`, no como propiedades directas `code` o `field` del objeto `SupayError`.
 
-Siguiente: [Emitir factura](../facturacion/emitir-factura.mdx) · [SDK](/sdk).
+<Callout intent="warning">
+  Repetir una emisión puede crear otra factura. Un error de red no confirma por sí solo que la factura no se creó. Consulta los documentos existentes antes de intentar nuevamente.
+</Callout>
+
+Sigue con [Consultar y descargar](/docs/facturacion/consultar-descargar) o [la lista de pruebas](/sandbox/pruebas).

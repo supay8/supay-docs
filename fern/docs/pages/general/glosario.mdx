@@ -1,35 +1,52 @@
 ---
-title: Glosario SIAT
-subtitle: El vocabulario fiscal boliviano que usa esta documentación.
-description: Glosario de términos del SIAT e Impuestos Nacionales de Bolivia usados en Supay.
-keywords: glosario, SIAT, NIT, CUIS, CUFD, CUF, impuestos Bolivia
+title: "Glosario en palabras simples"
+subtitle: "Los términos de esta documentación, explicados sin dar conocimientos por hechos."
+description: "Los términos de esta documentación, explicados sin dar conocimientos por hechos."
 ---
 
-# Glosario SIAT
+<AccordionGroup>
+  <Accordion title="API y solicitud">
+    Una **API** es una forma de comunicar dos sistemas. Tu aplicación envía una **solicitud** con datos y recibe una **respuesta**. Por ejemplo, envía una venta a Supay y recibe el ID y el estado de la factura.
+  </Accordion>
+  <Accordion title="API key y cabecera">
+    La **API key** es la clave de acceso de tu empresa. La **cabecera** es información que acompaña a la solicitud; `X-API-Key` es el nombre de la cabecera donde envías la clave.
+  </Accordion>
+  <Accordion title="JSON, campo y cuerpo de la solicitud">
+    **JSON** es el formato de los datos de los ejemplos. Un **campo** es un nombre y su valor, como `"quantity": 1`. El **cuerpo** es el conjunto de datos que envías para una operación.
+  </Accordion>
+  <Accordion title="Empresa o tenant">
+    Es el negocio al que pertenecen tus sucursales, puntos de venta, claves y facturas. En estas guías, **tenant** significa empresa.
+  </Accordion>
+  <Accordion title="Punto de venta, POS y posId">
+    Un **punto de venta** es la caja o terminal que emite. **POS** es su abreviatura. **posId** es el identificador de ese punto de venta dentro de Supay; no es el código numérico SIAT.
+  </Accordion>
+  <Accordion title="SIAT y NIT">
+    **SIAT** es el Sistema Integrado de Administración Tributaria de Impuestos Nacionales de Bolivia. **NIT** es el Número de Identificación Tributaria de la empresa.
+  </Accordion>
+  <Accordion title="CUIS, CUFD y CUF">
+    **CUIS** es el Código Único de Inicio de Sistema. **CUFD** es el Código Único de Facturación Diaria. Son parte de la habilitación para emitir. **CUF** es el Código Único de Facturación de un documento. El `id` de Supay y el CUF son identificadores distintos.
+  </Accordion>
+  <Accordion title="Sandbox y PILOTO">
+    **Sandbox** es el recorrido de pruebas de esta documentación. **PILOTO** es el ambiente SIAT que utiliza. Una aceptación en PILOTO es un resultado de prueba y no una emisión de producción.
+  </Accordion>
+  <Accordion title="Sector y perfil">
+    Un **sector** indica qué documento vas a emitir. Su **perfil** describe los campos aceptados y los obligatorios. El código del sector es el que utiliza la API, como `1` para Compra-Venta o `24` para una Nota de Crédito-Débito.
+  </Accordion>
+  <Accordion title="data e items[].data">
+    **data** contiene los datos adicionales del documento completo. **items[].data** contiene los datos adicionales de cada producto o servicio. Los corchetes indican que `items` es una lista.
+  </Accordion>
+  <Accordion title="Catálogo y SKU">
+    Un **catálogo SIAT** es una lista de códigos válidos, por ejemplo de productos o unidades. **SKU** es el código con el que identificas un producto o servicio en tu propio sistema.
+  </Accordion>
+  <Accordion title="XML y PDF">
+    **XML** es el archivo estructurado de la factura, utilizado para su procesamiento. **PDF** es su representación de lectura. Puedes descargarlos cuando estén disponibles.
+  </Accordion>
+  <Accordion title="Contingencia, OFFLINE y paquete">
+    Una **contingencia** es una interrupción que activa un flujo alternativo de emisión. **OFFLINE** indica que la factura quedó en ese flujo. Un **paquete** permite enviar un grupo de esas facturas al recuperar la conexión.
+  </Accordion>
+  <Accordion title="Factura de referencia y layout">
+    La **factura de referencia** es el documento original al que se vincula una nota. Se indica con `referenceInvoiceId`. **layout** selecciona el formato de una nota del sector 24.
+  </Accordion>
+</AccordionGroup>
 
-Términos fiscales bolivianos que usa esta documentación.
-
-| Término | Qué es |
-|---|---|
-| **SIAT** | Sistema Integrado de Administración Tributaria (Impuestos Nacionales de Bolivia) |
-| **NIT** | Número de Identificación Tributaria de la empresa |
-| **CUF** | Código Único de Facturación: identidad fiscal de cada factura |
-| **CUFD** | Código Único de Facturación Diaria: habilita emitir cada día (se renueva) |
-| **CUIS** | Código Único de Inicio de Sistema: habilita el punto de venta (se renueva) |
-| **PILOTO / PRODUCCIÓN** | Ambientes SIAT (`SIAT_AMBIENTE=2` piloto, `1` producción). Beta: solo piloto |
-| **Modalidad** | `1` electrónica en línea, `2` computarizada |
-| **Crédito fiscal** | Derecho del comprador a usar el IVA de la factura (sectores "Con" vs "Sin") |
-| **Sector / documento-sector** | Rubro normado (51 códigos): define fachada, XSD y campos `data` |
-| **Fachada** | Endpoint SOAP del SIAT por rubro (compra_venta, servicio_básico, etc.) |
-| **CAFC** | Código de Autorización de Facturas por Contingencia (emisión offline) |
-| **XAdES-BES** | Formato de firma digital del XML fiscal |
-| **Evento significativo** | Registro oficial de una contingencia (corte, caída) ante el SIAT |
-| **Paquete / Masiva** | Envíos por lote: contingencia offline y alto volumen (boleto aéreo) |
-| **NANDINA** | Nomenclatura arancelaria andina (mercadería de exportación/minería) |
-| **RUEX / NIM** | Registro Único de Exportadores / identificación del exportador |
-| **IEHD / ICE / IPJ** | Impuestos sectoriales (hidrocarburos, consumos específicos, juegos) |
-| **Ley 1886 / Tarifa dignidad** | Beneficios en servicios básicos (descuentos normados) |
-| **IATA** | Códigos de aerolínea/agencia (boleto aéreo) |
-
-Dudas de un término en un sector: cada página de [Sectores](../facturacion/sectores/index.mdx)
-explica sus campos en contexto.
+Vuelve a [Tu primera factura](/docs/empezar/quickstart), abre [Sandbox](/sandbox) o consulta [tu sector](/sectores).

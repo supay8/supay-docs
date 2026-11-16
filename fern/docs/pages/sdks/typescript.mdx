@@ -1,124 +1,76 @@
 ---
-title: Instalación y uso (TypeScript)
-subtitle: Instala @supay/sdk, configura un cliente por tenant y emite.
-description: Guía completa del SDK TypeScript de Supay. Instalación, grupos de métodos, reglas y manejo de errores.
-keywords: SDK TypeScript, instalación, Supay, emit, quickstart SDK
+title: "Usar Supay desde TypeScript"
+subtitle: "Configura el cliente, envía una factura y conserva su resultado."
+description: "Configura el cliente, envía una factura y conserva su resultado."
 ---
 
-# Instalación y uso (TypeScript)
+## Estado de la instalación
 
-SDK `@supay/sdk`: cliente TypeScript generado desde `supay-v1.openapi.yml`.
-**Reflejo 1:1 de la API** — mismos endpoints, mismos nombres
-(`x-fern-sdk-method-name`), mismos campos en camelCase.
+El código del SDK está en `sdks/typescript` dentro de este repositorio. Todavía no incluye el manifiesto de un paquete instalable ni una distribución publicada en npm. Antes de usar `import { Supay } from "@supay/sdk"`, tu equipo debe preparar y configurar ese paquete en la aplicación.
 
-<Callout intent="warn">
-  Aún no publicado en npm. Instalación temporal desde el repo hasta
-  la publicación.
-</Callout>
+Para seguir la documentación sin ese paso, usa los ejemplos de la pestaña **API REST** en [cada sector](/sectores) o [Tu primera factura](/docs/empezar/quickstart).
 
-## Instalación
+## Configura el cliente
 
-```bash
-# 1. Compilar el SDK desde supay-docs
-(cd sdks/typescript && npm run build)
+Una vez que tu equipo haya preparado `@supay/sdk`, configura estas variables en el servidor:
 
-# 2a. En tu proyecto (ruta local)
-npm i /ruta/a/supay-docs/sdks/typescript
-
-# 2b. O con pnpm workspace
-# "@supay/sdk": "workspace:*"
-```
-
-Regenerar tras cambios del OpenAPI (desde la raíz de `supay-docs`):
-
-```bash
-fern generate --local --group local --force
-```
-
-## Uso básico
+- `SUPAY_BASE_URL`: dirección de la API, sin `/v1` al final.
+- `SUPAY_API_KEY`: clave de acceso de la empresa.
+- `SUPAY_POS_ID`: ID del punto de venta configurado.
 
 ```typescript
 import { Supay } from "@supay/sdk";
 
-// Un cliente por tenant (solo X-API-Key)
 const supay = new Supay({
+  baseUrl: process.env.SUPAY_BASE_URL!,
   apiKey: process.env.SUPAY_API_KEY!,
-  baseUrl: "http://localhost:8081",
 });
 
 await supay.system.healthCheck();
 ```
 
+Para probar, confirma que la empresa esté en [PILOTO](/sandbox). La URL del cliente no selecciona el ambiente SIAT por sí sola.
+
+## Envía una factura
+
+Reemplaza cliente y códigos por los de tu empresa. El ejemplo usa Compra-Venta, sector `1`.
+
 ```typescript
-const invoice = await supay.invoices.emit({
+const factura = await supay.invoices.emit({
   posId: process.env.SUPAY_POS_ID!,
+  sector: "1",
   customer: {
     documentType: "ci",
     documentNumber: "1234567",
-    name: "Ada Lovelace",
+    name: "Cliente de prueba",
   },
-  items: [
-    {
-      sku: "PRO",
-      description: "Plan profesional",
-      codigoActividad: "101010",
-      codigoProductoSin: 5113100,
-      unidadMedida: 58,
-      quantity: 1,
-      price: 150,
-    },
-  ],
-});
-console.log(invoice.id, invoice.status, invoice.cuf);
+  items: [{
+    sku: "PRODUCTO-001",
+    description: "Producto de prueba",
+    codigoActividad: "101010",
+    codigoProductoSin: 5113100,
+    unidadMedida: 58,
+    quantity: 1,
+    price: 150,
+  }],
+}, { maxRetries: 0 });
+
+console.log(factura.id, factura.status, factura.cuf);
 ```
 
-## Grupos disponibles
+El ejemplo desactiva los reintentos automáticos de la emisión con `maxRetries: 0`. Cada emisión crea un documento nuevo. Conserva el ID y comprueba la factura existente si no recibes un resultado claro.
 
-| Grupo | Para qué |
-|---|---|
-| `system` | `healthCheck` y estado de la API |
-| `auth` | Autenticación y bootstrap |
-| `branches` | Sucursales de la empresa |
-| `pos` | Puntos de venta |
-| `certificates` | Certificados P12 |
-| `apiKeys` | Emisión y gestión de API keys |
-| `siat` | Setup, CUIS/CUFD, sincronización |
-| `catalogs` | Catálogos SIAT sincronizados |
-| `invoices` | Preview, emit, estado, XML/PDF, anulación |
-| `supay.fetch` | Escape hatch para rutas no cubiertas |
+## Consulta el documento existente
 
-## Reglas que debes programar
+```typescript
+const actual = await supay.invoices.get({ id: factura.id });
+console.log(actual.status);
+```
 
-- **Nombres en camelCase en el wire** (`posId`, `codigoProductoSin`).
-- **Sin idempotencia**: cada `emit` inicia otra factura — guarda `id` + `cuf`
-  y reconcilia con `get` / `getSiatStatus`.
-- **Solo `X-API-Key`**: el JWT es del dashboard, no del SDK.
-- **Cliente no se da de alta antes**: viaja como snapshot en cada factura
-  (`customer.id` está prohibido).
-- **Estados**: `PENDING → SENDING → ACCEPTED | OBSERVED | REJECTED`,
-  más `OFFLINE` (contingencia), `SENT` (lotes) y `CANCELLED` (anulación).
-
-## Ejemplos por caso de uso
-
-En el tab Docs, cada guía trae su ejemplo con SDK:
-
-- [Quickstart](/docs/empezar/quickstart) · [Onboarding](/docs/empezar/onboarding)
-- [Emitir factura](/docs/facturacion/emitir-factura) · [Anulación](/docs/facturacion/anulacion-venta)
-- [Nota crédito-débito](/docs/sectores/documentos-de-ajuste/nota-credito-debito)
-- [Errores accionables](/docs/referencia/errores): programa contra `error.code`, nunca contra `message`.
+Consulta el significado de los estados en [Consultar y descargar](/docs/facturacion/consultar-descargar).
 
 ## Manejo de errores
 
-```typescript
-import { SupayError } from "@supay/sdk";
+`SupayError` expone `statusCode`, `body` y `requestId`. Lee el código de la API dentro de `body.error` cuando el cuerpo tenga ese formato. No existe una propiedad directa `err.code` en esta clase.
 
-try {
-  await supay.invoices.emit({ ...payload });
-} catch (err) {
-  if (err instanceof SupayError) {
-    console.error(err.code, err.message); // ej. VALIDATION_ERROR
-    // err.field indica dónde corregir; reintenta solo tras corregir.
-  }
-  throw err;
-}
-```
+Si se trata de un error de validación, corrige el campo indicado. Si la respuesta de emisión es incierta, consulta los documentos existentes antes de repetir. [Ver errores y soluciones](/docs/referencia/errores).

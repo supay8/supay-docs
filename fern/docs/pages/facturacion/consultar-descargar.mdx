@@ -1,0 +1,63 @@
+---
+title: "Consultar y descargar"
+subtitle: "Recupera una factura por su ID, entiende su estado y descarga sus archivos."
+description: "Recupera una factura por su ID, entiende su estado y descarga sus archivos."
+---
+
+Después de emitir, conserva el `id` que devuelve Supay. Ese identificador te permite recuperar el mismo documento sin emitir uno nuevo.
+
+Los comandos usan `BASE` y `KEY` de la [guía inicial](/docs/empezar/quickstart). Define también el ID recibido:
+
+```bash
+export ID="<ID_DE_LA_FACTURA>"
+```
+
+## Consulta la factura
+
+```bash
+curl --fail-with-body "$BASE/v1/invoices/$ID" \
+  -H "X-API-Key: $KEY"
+```
+
+Si perdiste la respuesta de emisión y no tienes un ID, consulta `GET /v1/invoices` con los filtros disponibles, por ejemplo `posId`, y verifica los documentos existentes antes de repetir la solicitud.
+
+## Entiende el estado
+
+<AccordionGroup>
+  <Accordion title="ACCEPTED · Documento aceptado">
+    El SIAT aceptó el documento en el ambiente configurado. En PILOTO es un resultado de prueba. Guarda el ID y el CUF.
+  </Accordion>
+  <Accordion title="OBSERVED o REJECTED · Requiere revisión">
+    Revisa los mensajes del SIAT y los datos enviados. Una observación o un rechazo no debe mostrarse como una aceptación. Consulta [Errores y soluciones](/docs/referencia/errores).
+  </Accordion>
+  <Accordion title="PENDING, SENDING o SENT · Aún en proceso">
+    El resultado todavía no es definitivo. Consulta el mismo documento más adelante. `SENT` corresponde al flujo de paquetes.
+  </Accordion>
+  <Accordion title="OFFLINE · Pendiente por contingencia">
+    La factura quedó en el flujo de contingencia. Conserva el ID y sigue [Si se pierde la conexión](/docs/facturacion/contingencia).
+  </Accordion>
+  <Accordion title="CANCELLED · Documento anulado">
+    La factura fue anulada. Conserva el historial y la respuesta de la operación de anulación.
+  </Accordion>
+</AccordionGroup>
+
+Para consultar el estado ante el SIAT usa:
+
+```bash
+curl --fail-with-body "$BASE/v1/invoices/$ID/siat-status" \
+  -H "X-API-Key: $KEY"
+```
+
+## Descarga los archivos
+
+**XML** es el archivo estructurado de la factura. **PDF** es su representación para lectura.
+
+```bash
+curl --fail-with-body "$BASE/v1/invoices/$ID/xml" \
+  -H "X-API-Key: $KEY" -o factura.xml
+
+curl --fail-with-body "$BASE/v1/invoices/$ID/pdf" \
+  -H "X-API-Key: $KEY" -o factura.pdf
+```
+
+La disponibilidad depende del estado y de los archivos generados. Si no se puede descargar, revisa la respuesta HTTP y consulta la factura; no vuelvas a emitir para intentar obtener un archivo.

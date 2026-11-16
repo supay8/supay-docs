@@ -1,29 +1,89 @@
 ---
-title: Quickstart
-subtitle: Tu primer ACCEPTED en 5 minutos. Health, preview, emit.
-description: Emite tu primera factura con Supay en 5 minutos usando el SDK TypeScript o REST.
-keywords: quickstart, empezar, primera factura, emit, tutorial
-availability: beta
+title: "Tu primera factura"
+subtitle: "Una guía de principio a fin: prepara tus datos, envía una factura de prueba y entiende el resultado."
+description: "Una guía de principio a fin: prepara tus datos, envía una factura de prueba y entiende el resultado."
 ---
 
-# Quickstart
+Vas a enviar una factura de **Compra-Venta** en el ambiente de pruebas. Luego podrás adaptar el ejemplo al documento de tu sector.
 
-Una vez creada tu API key y configurado el POS, emitir requiere una llamada:
+## Antes de empezar
 
-```typescript
-import { Supay } from "@supay/sdk";
+Necesitas la dirección de tu API, una clave de acceso y el identificador de un punto de venta configurado en **PILOTO**. Si todavía no los tienes, sigue [Configurar tu empresa](/docs/empezar/onboarding).
 
-const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY! });
-const invoice = await supay.invoices.emit({
-  posId: process.env.SUPAY_POS_ID!,
-  customer: { documentType: "ci", documentNumber: "1234567", name: "Ada Lovelace" },
-  items: [{ sku: "PRO", description: "Plan profesional", codigoActividad: "101010",
-    codigoProductoSin: 5113100, unidadMedida: 58, quantity: 1, price: 150 }],
-});
-console.log(invoice.id, invoice.status, invoice.cuf);
-```
+<Steps>
+  <Step title="Prepara tu conexión">
+    En los ejemplos usamos tres nombres: `BASE` es la dirección de tu API, `KEY` tu clave y `POS` tu punto de venta. Sustituye los textos entre `<...>` por tus valores.
 
-[Configura la empresa y su POS](./onboarding.mdx) antes de emitir.
-[Consulta pagos, sectores y ajustes](../facturacion/emitir-factura.mdx).
-Cada emisión crea una factura nueva; conserva el ID para consultar estado,
-XML, PDF o anularla. `OFFLINE` se concilia por paquetes cuando vuelve la conexión.
+    ```bash
+    export BASE="<URL_DE_TU_API_SUPAY>"
+    export KEY="<TU_API_KEY>"
+    export POS="<ID_DEL_PUNTO_DE_VENTA>"
+    ```
+
+    Si ejecutas Supay en tu equipo, la dirección del contrato local es `http://localhost:8081`. La dirección de la API y el ambiente SIAT son configuraciones distintas: comprueba que la empresa esté en `PILOTO`.
+  </Step>
+  <Step title="Comprueba que la API responde">
+    ```bash
+    curl --fail-with-body "$BASE/v1/health"
+    ```
+
+    Una respuesta HTTP `200` indica que la API está disponible. Todavía no confirma que tu empresa esté lista para emitir.
+  </Step>
+  <Step title="Reúne los datos de tu factura">
+    Guarda el siguiente contenido en un archivo llamado `factura.json`. Cambia `posId` y los datos del cliente. Los códigos de actividad, producto y unidad son ilustrativos: usa los de los [catálogos de tu empresa](/docs/operaciones-siat/sincronizacion-catalogos).
+
+    ```json
+    {
+      "posId": "<ID_DEL_PUNTO_DE_VENTA>",
+      "sector": "1",
+      "customer": {
+        "documentType": "ci",
+        "documentNumber": "1234567",
+        "name": "Cliente de prueba"
+      },
+      "items": [{
+        "sku": "PRODUCTO-001",
+        "description": "Producto de prueba",
+        "codigoActividad": "101010",
+        "codigoProductoSin": 5113100,
+        "unidadMedida": 58,
+        "quantity": 1,
+        "price": 150
+      }]
+    }
+    ```
+
+    `customer` contiene los datos del cliente. `items` es la lista de productos o servicios. En este ejemplo, vendes una unidad a Bs 150.
+  </Step>
+  <Step title="Envía tu primera factura">
+    ```bash
+    curl --fail-with-body -X POST "$BASE/v1/invoices/emit" \
+      -H "X-API-Key: $KEY" \
+      -H "Content-Type: application/json" \
+      --data-binary @factura.json
+    ```
+
+    Puedes hacer la misma solicitud desde un cliente HTTP como Postman: método `POST`, la misma dirección y cabeceras, y el contenido de `factura.json` como cuerpo JSON.
+  </Step>
+  <Step title="Revisa y guarda el resultado">
+    Busca `id` (identificador de la factura), `status` (resultado) y `cuf` (código de la factura, cuando esté disponible).
+
+    - `ACCEPTED`: aceptada en el ambiente configurado. En PILOTO sigue siendo una prueba.
+    - `OBSERVED` o `REJECTED`: revisa las observaciones antes de continuar.
+    - `OFFLINE`: hay una contingencia; conserva el ID y sigue la [guía de conexión](/docs/facturacion/contingencia).
+    - `PENDING`, `SENDING` o `SENT`: el resultado aún no es definitivo; consulta el mismo ID.
+
+    Sigue con [Consultar y descargar](/docs/facturacion/consultar-descargar) para recuperar el resultado y los archivos.
+  </Step>
+</Steps>
+
+<Callout intent="warning">
+  Cada llamada a `emit` crea una factura nueva. Si la conexión se interrumpe, verifica si la factura se creó antes de volver a enviarla.
+</Callout>
+
+## Continúa con tu caso
+
+<CardGroup cols={2}>
+  <Card title="Elegir mi sector" icon="grid-2" href="/sectores">Adapta los datos al documento que necesitas emitir.</Card>
+  <Card title="Completar mis pruebas" icon="list-check" href="/sandbox/pruebas">Revisa acceso, emisión, estados y descargas.</Card>
+</CardGroup>

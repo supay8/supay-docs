@@ -1,86 +1,147 @@
-# 11 · Sectores Educativos
+---
+title: "Factura de Sectores Educativos"
+subtitle: "Sector 11 · Estudiante y periodo del servicio educativo."
+description: "Para registrar servicios educativos. El cliente es la persona a quien se factura; el nombre del estudiante y el periodo se envían por separado."
+---
 
-Colegios y universidades con crédito fiscal. La cabecera identifica al
-**estudiante** y al **periodo**; sin detalle sectorial. Usa
-`invoiceType: "education"`.
+<div className="supay-sector-meta"><span>Sector 11</span><span>API v1</span><span>Ejemplo para PILOTO</span></div>
 
-## Cabecera (`data`)
+Para registrar servicios educativos. El cliente es la persona a quien se factura; el nombre del estudiante y el periodo se envían por separado.
 
-| Campo | Tipo | Obligatorio | Qué significa |
-|---|---|---|---|
-| `nombre_estudiante` | string | Sí | Estudiante al que se factura |
-| `periodo_facturado` | string | Sí | Periodo, formato `2026-10` |
+## Cuándo usar este documento
 
-## Detalle (`items[].data`)
+Un colegio registra la pensión de un estudiante correspondiente a octubre de 2026.
 
-Sin campos sectoriales.
+## Antes de empezar
+
+Necesitas una empresa y un punto de venta configurados, tu API key y los códigos de tus productos o servicios. Si todavía no los tienes, sigue [Configurar tu empresa](/docs/empezar/onboarding) y [Sandbox](/sandbox).
+
+El **código del sector es `11`**. Envíalo como texto en `sector: "11"`. Los nombres de los campos deben escribirse tal como aparecen en los ejemplos.
+
+## Datos específicos de tu sector
+
+`data` contiene los datos generales del documento. `items[].data` contiene los datos adicionales de cada producto o servicio. Supay completa los datos fiscales comunes según tu configuración.
+
+### Datos generales: `data`
+
+| Dato | Tipo | ¿Se necesita? | Qué debes enviar |
+| --- | --- | --- | --- |
+| `nombre_estudiante` | Texto | Sí | Nombre del estudiante que recibe el servicio. |
+| `periodo_facturado` | Texto | Sí | Periodo del cobro, en formato AAAA-MM. |
+
+No hay campos sectoriales adicionales por producto o servicio. Completa los campos habituales de cada línea: descripción, códigos, cantidad y precio.
+
+<Accordion title="¿Qué significa «Según perfil» y cómo consultarlo?">
+
+El perfil describe los campos aceptados y cuáles son obligatorios en tu instalación. Consulta `GET /v1/invoices/sectors` y busca el código de esta guía. Revisa `camposDatosSector`, `camposDatosSectorDetalle` y la propiedad `requerido` de cada campo; para la nota 24, verifica también `layout`.
+
+```bash
+curl --fail-with-body "$BASE/v1/invoices/sectors" \
+  -H "X-API-Key: $KEY"
+```
+
+No agregues campos que no aparecen en el perfil. Si falta uno requerido, complétalo antes de emitir.
+
+</Accordion>
+
+Usa también `invoiceType: "education"`, como se muestra en el ejemplo.
+
+## Ejemplo explicado
+
+Usa los ejemplos como plantilla. Sustituye el punto de venta, el cliente y los códigos de actividad, producto y unidad por los de tus [catálogos](/docs/operaciones-siat/sincronizacion-catalogos). Los códigos e importes que aparecen aquí son ilustrativos, no una configuración fiscal universal.
 
 <Tabs>
-  <Tab title="SDK TypeScript" language="typescript">
-    ```typescript
-    const factura = await supay.invoices.emit({
-      posId: pos.id,
-      customer: {
-        documentType: "ci",
-        documentNumber: "9988776",
-        name: "Padre de Familia",
-      },
-      items: [
-        {
-          sku: "PENSION-OCT",
-          description: "Pensión escolar octubre",
-          codigoProductoSin: 5412100,
-          unidadMedida: 58,
-          quantity: 1,
-          price: 900,
-        },
-      ],
+  <Tab title="API REST">
 
-      // Educación: tipo + sector 11 con estudiante y periodo
-      invoiceType: "education",
-      sector: "11",
-      data: {
-        nombre_estudiante: "Juan Pérez",
-        periodo_facturado: "2026-10",
-      },
-    });
-    ```
+Guarda este contenido como `factura.json`:
+
+```json
+{
+  "posId": "<ID_DEL_PUNTO_DE_VENTA>",
+  "sector": "11",
+  "invoiceType": "education",
+  "customer": {
+    "documentType": "ci",
+    "documentNumber": "1234567",
+    "name": "Cliente de prueba"
+  },
+  "items": [
+    {
+      "sku": "PENSION-OCT",
+      "description": "Pensión escolar, octubre 2026",
+      "codigoActividad": "101010",
+      "codigoProductoSin": 5113100,
+      "unidadMedida": 58,
+      "quantity": 1,
+      "price": 900
+    }
+  ],
+  "data": {
+    "nombre_estudiante": "Estudiante de prueba",
+    "periodo_facturado": "2026-10"
+  }
+}
+```
+
+Envíalo usando `BASE` y `KEY` de [Tu primera factura](/docs/empezar/quickstart):
+
+```bash
+curl --fail-with-body -X POST "$BASE/v1/invoices/emit" \
+  -H "X-API-Key: $KEY" \
+  -H "Content-Type: application/json" \
+  --data-binary @factura.json
+```
+
   </Tab>
-  <Tab title="REST API" language="curl">
-    ```bash
-    curl -s -X POST "$BASE/v1/invoices/emit" \
-      -H "X-API-Key: $KEY" \
-      -H "Content-Type: application/json" \
-      -d '{
-        "posId": "'$POS'",
-        "customer": {
-          "documentType": "ci",
-          "documentNumber": "9988776",
-          "name": "Padre de Familia"
-        },
-        "items": [
-          {
-            "sku": "PENSION-OCT",
-            "description": "Pensión escolar octubre",
-            "codigoProductoSin": 5412100,
-            "unidadMedida": 58,
-            "quantity": 1,
-            "price": 900
-          }
-        ],
-        "invoiceType": "education",
-        "sector": "11",
-        "data": {
-          "nombre_estudiante": "Juan Pérez",
-          "periodo_facturado": "2026-10"
-        }
-      }' | jq '{id, status}'
-    ```
+  <Tab title="TypeScript">
+
+Primero [prepara el SDK](/sdk/typescript) y configura `SUPAY_BASE_URL`, `SUPAY_API_KEY` y `SUPAY_POS_ID` en el servidor de tu aplicación.
+
+```typescript
+import { Supay } from "@supay/sdk";
+
+const supay = new Supay({
+  baseUrl: process.env.SUPAY_BASE_URL!,
+  apiKey: process.env.SUPAY_API_KEY!,
+});
+
+const factura = await supay.invoices.emit({
+  posId: process.env.SUPAY_POS_ID!,
+  sector: "11",
+  invoiceType: "education",
+  customer: {
+    documentType: "ci",
+    documentNumber: "1234567",
+    name: "Cliente de prueba"
+  },
+  items: [
+    {
+      sku: "PENSION-OCT",
+      description: "Pensión escolar, octubre 2026",
+      codigoActividad: "101010",
+      codigoProductoSin: 5113100,
+      unidadMedida: 58,
+      quantity: 1,
+      price: 900
+    }
+  ],
+  data: {
+    nombre_estudiante: "Estudiante de prueba",
+    periodo_facturado: "2026-10"
+  }
+}, { maxRetries: 0 });
+
+console.log(factura.id, factura.status, factura.cuf);
+```
+
   </Tab>
 </Tabs>
 
-## Errores típicos
+## Qué revisar al recibir la respuesta
 
-| Situación | Respuesta |
-|---|---|
-| Sin `nombre_estudiante` / `periodo_facturado` | `400 VALIDATION_ERROR` |
+1. Guarda `id`, `status` y `cuf` cuando esté disponible.
+2. Si `status` es `ACCEPTED`, el documento fue aceptado en el ambiente configurado; en PILOTO sigue siendo una prueba.
+3. Si hay observaciones o un rechazo, revisa los mensajes antes de continuar.
+4. Si la respuesta es incierta, consulta la factura existente antes de emitir otra.
+
+Sigue con [Consultar y descargar](/docs/facturacion/consultar-descargar) o [Errores y soluciones](/docs/referencia/errores).

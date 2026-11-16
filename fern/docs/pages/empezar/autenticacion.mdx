@@ -1,27 +1,51 @@
 ---
-title: Autenticación
-subtitle: Una API key por tenant. El JWT es solo del dashboard.
-description: Cómo autenticarte en Supay con X-API-Key por empresa y cuándo se usa JWT.
-keywords: autenticación, API key, X-API-Key, JWT
+title: "Claves de acceso"
+subtitle: "Cómo identificar a tu empresa y dar acceso a tu integración."
+description: "Cómo identificar a tu empresa y dar acceso a tu integración."
 ---
 
-# Autenticación
+Una **API key** es una clave que identifica a tu empresa al usar Supay. Tu sistema la envía en la cabecera `X-API-Key` de cada solicitud de negocio.
 
-Las integraciones usan `X-API-Key`. Cada key pertenece a una empresa.
+```bash
+curl --fail-with-body "$BASE/v1/pos" \
+  -H "X-API-Key: $KEY"
+```
+
+`BASE` es la URL de tu API y `KEY` la clave que recibiste al [configurar la empresa](/docs/empezar/onboarding).
+
+## Dos accesos con propósitos distintos
+
+### Clave de integración: X-API-Key
+
+Úsala para emitir, consultar facturas y trabajar con los recursos de la empresa. Cada clave pertenece a una empresa; los identificadores que uses deben pertenecer a esa misma empresa.
+
+La clave se obtiene con `POST /v1/companies/{id}/api-keys`. El valor `apiKey` se muestra una sola vez al crearla. Guarda la clave en la configuración privada de tu servidor, fuera del código público y del navegador de tus clientes.
+
+### Sesión de usuario: Bearer token
+
+Úsala para administrar tu acceso: por ejemplo, crear una empresa o generar sus claves. La cabecera es `Authorization: Bearer <accessToken>`.
+
+En instalaciones con autenticación local, inicia sesión con `POST /v1/auth/login`. Si la instancia usa otro mecanismo de sesión, sigue el acceso configurado por su administrador.
+
+Al usar una sesión en rutas de negocio, añade `X-Company-ID` para elegir una empresa de la que seas miembro. Las rutas `/v1/companies/{id}/...` ya incluyen esa selección en la URL.
+
+## Si usas TypeScript
 
 ```typescript
 import { Supay } from "@supay/sdk";
-const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY! });
+
+const supay = new Supay({
+  baseUrl: process.env.SUPAY_BASE_URL!,
+  apiKey: process.env.SUPAY_API_KEY!,
+});
 ```
 
-Los usuarios usan `Authorization: Bearer <jwt>`. En rutas de negocio, añade
-`X-Company-ID` para seleccionar una empresa de la que seas miembro. En rutas
-`/companies/{id}/...`, la empresa ya está en la URL.
+Consulta [Instalación y uso](/sdk/typescript) antes de ejecutar los ejemplos del SDK.
 
-En self-hosted, registra una cuenta con `POST /v1/auth/signup` o inicia sesión
-con `POST /v1/auth/login`. En cloud, usa la sesión de Better Auth configurada.
-Crea una empresa con `POST /v1/auth/companies` y crea su API key con
-`POST /v1/companies/{id}/api-keys`, ambos con Bearer.
+## Si el acceso falla
 
-La creación devuelve `apiKey` una sola vez: consérvala para tu integración.
-No se requiere un secreto global del backend.
+- **HTTP 401:** revisa que la clave esté presente, activa y escrita completa, o que la sesión siga vigente.
+- **HTTP 403:** comprueba que tu usuario tenga acceso a la empresa seleccionada.
+- **HTTP 404 en un recurso:** comprueba el ID y la empresa de tu clave.
+
+Continúa con [Sandbox](/sandbox) o [Errores y soluciones](/docs/referencia/errores).

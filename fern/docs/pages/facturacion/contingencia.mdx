@@ -1,93 +1,48 @@
-# Contingencia OFFLINE
+---
+title: "Si se pierde la conexión"
+subtitle: "Qué significa OFFLINE y cómo continuar sin duplicar una factura."
+description: "Qué significa OFFLINE y cómo continuar sin duplicar una factura."
+---
 
-`emit` es síncrono: si el SIAT no responde por timeout/caída, la API **no falla**:
-devuelve `200` con `status: "OFFLINE"`, XML firmado local (`codigoEmision=2`) y
-`contingencyEventId`, vinculado a un evento significativo local.
-
-**En esta página aprenderás:** qué pasa cuando cae la red SIAT, registrar el evento y reenviar por paquete · **Prerrequisitos:** saber [emitir](../facturacion/emitir-factura.mdx) · **Tiempo:** ~10 min.
+Una interrupción de comunicación con el SIAT puede dejar una factura con `status: "OFFLINE"`. Esto indica que la emisión entró en el flujo de contingencia; todavía debes completar su envío y conciliación.
 
 <Callout intent="warning">
-  Un rechazo (`REJECTED`) se informa de inmediato y **no** abre contingencia. Solo
-  timeout/caída de red genera factura offline.
+  Una factura `REJECTED` no es una factura `OFFLINE`. Revisa sus mensajes: el rechazo y la pérdida de conexión requieren acciones distintas.
 </Callout>
 
-## Evento significativo
+## Qué debe hacer tu sistema
 
-| Campo | Tipo | Obligatorio | Descripción |
-|---|---|---|---|
-| `codigo_motivo_evento` | int | No, default corte de internet | Motivo SIAT del evento |
-| `descripcion` | string | No, default `"Corte del servicio de internet"` | Descripción |
-| `cufd_evento` | string | No, default CUFD vigente | CUFD del evento |
-| `fecha_hora_inicio_evento` | fecha | No | Default `now-10m` (clamp a vigencia CUFD) |
-| `fecha_hora_fin_evento` | fecha | No | Default `now+1h50m` (se completa al volver la red) |
+<Steps>
+  <Step title="Conserva la factura existente">
+    Guarda el `id`, el estado y `contingencyEventId` cuando se reciba. No emitas otra factura para sustituirla automáticamente.
+  </Step>
+  <Step title="Conserva sus archivos disponibles">
+    Consulta la factura y descarga el XML disponible con `GET /v1/invoices/{id}/xml`.
+  </Step>
+  <Step title="Revisa el evento de contingencia">
+    El envío por paquetes necesita la configuración y el evento de contingencia que correspondan. Quien administra la integración debe revisar el motivo y el periodo del evento antes de registrarlo ante el SIAT.
+  </Step>
+  <Step title="Al recuperar la conexión, envía el paquete">
+    Sigue [Enviar paquetes](/docs/facturacion/paquetes-masiva) con los IDs existentes. Después consulta el estado definitivo de cada factura.
+  </Step>
+</Steps>
 
-Requiere CUIS activo + CUFD vigente o responde `409`.
+## Registrar el evento
 
-<Tabs>
-  <Tab title="SDK TypeScript" language="typescript">
-    ```typescript
-    const inv = await supay.invoices.emit(payload);
+La ruta es `POST /v1/siat/events/{posId}`. Usa códigos del catálogo y fechas que correspondan al incidente. La siguiente estructura usa los nombres del contrato; sustituye los valores de ejemplo.
 
-    // Solo timeout/caída genera OFFLINE (un REJECTED no entra aquí)
-    if (inv.status === "OFFLINE") {
-      // Guarda el XML firmado local + el evento
-      const xml = await supay.invoices.downloadXml({ id: inv.id });
-      // persistir xml + inv.contingencyEventId
-    }
+```json
+{
+  "codigoMotivoEvento": 1,
+  "descripcion": "Descripción de la interrupción",
+  "cufdEvento": "<CUFD_DEL_EVENTO>",
+  "fechaHoraInicioEvento": "2026-10-01T10:00:00-04:00",
+  "fechaHoraFinEvento": "2026-10-01T10:30:00-04:00"
+}
+```
 
-    // Registrar el evento significativo (usa defaults si omites campos)
-    const ev = await supay.siat.registerSignificantEvent({
-      posId: pos.id,
-      codigo_motivo_evento: 1,
-      descripcion: "Corte del servicio de internet",
-    });
-    // ev.codigo_recepcion
+La configuración del punto de venta debe tener CUIS y CUFD válidos. Si no se cumplen las condiciones, revisa el [setup](/docs/operaciones-siat/cuis-cufd) y la respuesta del servicio.
 
-    // Al volver la red: enviar por paquete y conciliar
-    await supay.siat.sendPackage({
-      posId: pos.id,
-      invoiceIds: [inv.id],
-    });
-    // OFFLINE → SENT → ACCEPTED / OBSERVED / REJECTED
-    ```
-  </Tab>
-  <Tab title="REST API" language="curl">
-    ```bash
-    # 1. Emitir: puede devolver OFFLINE en vez de error
-    curl -s -X POST "$BASE/v1/invoices/emit" \
-      -H "X-API-Key: $KEY" \
-      -H "Content-Type: application/json" \
-      -d "$PAYLOAD" | jq '{id, status, contingencyEventId}'
+## Si no recibiste un ID
 
-    # 2. Guardar el XML firmado local
-    curl -s "$BASE/v1/invoices/$ID/xml" \
-      -H "X-API-Key: $KEY" -o offline.xml
-
-    # 3. Registrar el evento significativo
-    curl -s -X POST "$BASE/v1/siat/events/$POS" \
-      -H "X-API-Key: $KEY" \
-      -H "Content-Type: application/json" \
-      -d '{
-        "codigo_motivo_evento": 1,
-        "descripcion": "Corte del servicio de internet"
-      }'
-
-    # 4. Al volver la red: enviar por paquete
-    curl -s -X POST "$BASE/v1/siat/packages/$POS" \
-      -H "X-API-Key: $KEY" \
-      -H "Content-Type: application/json" \
-      -d "{
-        \"invoiceIds\": [\"$ID\"]
-      }"
-    ```
-  </Tab>
-</Tabs>
-
-## Reglas operativas
-
-| Regla | Detalle |
-|---|---|
-| Renovación | CUFD/CUIS se renuevan automáticamente; antes de emitir se valida CUFD vigente |
-| Beta | `REJECTED` no se reencola — corregir y crear factura nueva, conservando ID/CUF |
-
-Relacionado: [Paquetes y masiva](./paquetes-masiva.mdx) · [Errores](../referencia/errores.mdx).
+Consulta las facturas de tu punto de venta antes de repetir la solicitud. Una conexión interrumpida no permite concluir si el documento llegó a crearse.

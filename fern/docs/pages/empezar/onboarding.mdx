@@ -1,23 +1,117 @@
 ---
-title: Onboarding del tenant
-subtitle: De empresa nueva a POS listo para emitir en 20 minutos.
-description: Alta operativa de un tenant en Supay. Empresa, sucursal, POS, certificado P12, setup SIAT y catálogos.
-keywords: onboarding, tenant, empresa, sucursal, POS, certificado P12, setup SIAT
-availability: beta
+title: "Configurar tu empresa"
+subtitle: "Prepara la empresa, la sucursal y el punto de venta antes de enviar una factura."
+description: "Prepara la empresa, la sucursal y el punto de venta antes de enviar una factura."
 ---
 
-# Configurar empresa y punto de venta
+Esta configuración se hace al iniciar la integración. Si alguien ya la completó, pídele la **URL de la API**, tu **API key** y el **ID del punto de venta** y continúa con [Tu primera factura](/docs/empezar/quickstart).
 
-1. Inicia sesión y conserva tu Bearer token.
-2. Crea una empresa con `POST /v1/auth/companies` y un cuerpo como
-   `{"nit":"123456789","businessName":"Mi Empresa SRL","ambiente":"PILOTO"}`.
-3. Crea una API key con `POST /v1/companies/{id}/api-keys` y
-   `{"name":"integración"}`. Usa `apiKey` como `X-API-Key` en los siguientes pasos.
-4. Crea una sucursal con `POST /v1/branches` enviando `companyId`, `name` y
-   `codigoSucursal`. Crea el POS con `POST /v1/pos` enviando `branchId` y `name`.
-5. Configura las credenciales y el certificado de la empresa, y ejecuta
-   `POST /v1/setup` con `{"posId":"<id-del-pos>"}` para CUIS, catálogos y CUFD.
-6. Emite con `POST /v1/invoices/emit`.
+## Antes de comenzar
 
-El tenant se obtiene de la credencial. Las operaciones SIAT reciben `posId`
-y las validaciones de paquetes reciben `batchId`.
+Reúne el NIT y la razón social de tu empresa, el acceso a Supay y las credenciales SIAT de pruebas. Según la modalidad configurada, también necesitarás el certificado digital correspondiente.
+
+Los comandos de esta guía usan una terminal con `curl`. Define `BASE` con la URL de tu API, sin `/v1` al final:
+
+```bash
+export BASE="<URL_DE_TU_API_SUPAY>"
+```
+
+<Steps>
+  <Step title="Inicia sesión">
+    Obtén el token de tu sesión con el mecanismo habilitado en tu instancia. En una instalación propia con autenticación local, `POST /v1/auth/login` recibe tu `email` y `password`; `POST /v1/auth/signup` crea una cuenta con `name`, `email` y `password`.
+
+    Guarda el `accessToken` de la respuesta para los pasos de administración:
+
+    ```bash
+    export TOKEN="<ACCESS_TOKEN_DE_TU_SESION>"
+    ```
+
+    Si tu instalación usa una sesión de la plataforma, utiliza el acceso configurado por su administrador. [Conoce las claves de acceso](/docs/empezar/autenticacion).
+  </Step>
+  <Step title="Crea la empresa en PILOTO">
+    ```bash
+    curl --fail-with-body -X POST "$BASE/v1/auth/companies" \
+      -H "Authorization: Bearer $TOKEN" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "nit": "<NIT_DE_TU_EMPRESA>",
+        "businessName": "Mi Empresa SRL",
+        "ambiente": "PILOTO"
+      }'
+    ```
+
+    Copia el `id` de la respuesta. Si tu empresa ya existe, consúltala con `GET /v1/auth/companies` y revisa su ambiente en lugar de crearla otra vez.
+
+    ```bash
+    export CID="<ID_DE_LA_EMPRESA>"
+    ```
+  </Step>
+  <Step title="Crea la clave para tu integración">
+    ```bash
+    curl --fail-with-body -X POST "$BASE/v1/companies/$CID/api-keys" \
+      -H "Authorization: Bearer $TOKEN" \
+      -H "Content-Type: application/json" \
+      -d '{"name":"integracion-piloto"}'
+    ```
+
+    Guarda `apiKey`: se muestra una sola vez. La usarás como `X-API-Key` en las operaciones de tu empresa.
+
+    ```bash
+    export KEY="<API_KEY_RECIBIDA>"
+    ```
+  </Step>
+  <Step title="Crea la sucursal y el punto de venta">
+    Primero, crea la sucursal. El código `0` identifica la casa matriz; utiliza el código que corresponda a tu registro.
+
+    ```bash
+    curl --fail-with-body -X POST "$BASE/v1/branches" \
+      -H "X-API-Key: $KEY" \
+      -H "Content-Type: application/json" \
+      -d "{\"companyId\":\"$CID\",\"name\":\"Casa matriz\",\"codigoSucursal\":0}"
+    ```
+
+    Copia su `id` y úsalo como `branchId` para crear el punto de venta:
+
+    ```bash
+    export BRANCH="<ID_DE_LA_SUCURSAL>"
+    curl --fail-with-body -X POST "$BASE/v1/pos" \
+      -H "X-API-Key: $KEY" \
+      -H "Content-Type: application/json" \
+      -d "{\"branchId\":\"$BRANCH\",\"name\":\"Caja de pruebas\",\"description\":\"Integracion en PILOTO\"}"
+    export POS="<ID_DEL_PUNTO_DE_VENTA_RECIBIDO>"
+    ```
+
+    `POS` es un identificador de Supay; no es el código numérico de punto de venta del SIAT.
+  </Step>
+  <Step title="Completa las credenciales SIAT y el certificado">
+    Quien administra la instancia debe configurar el acceso SIAT de la empresa para PILOTO. Un NIT y una API key por sí solos no completan ese acceso.
+
+    Si tu modalidad requiere firma digital, sube el archivo `.p12` o `.pfx` de la empresa:
+
+    ```bash
+    curl --fail-with-body -X POST "$BASE/v1/companies/$CID/certificates" \
+      -H "X-API-Key: $KEY" \
+      -F "p12_file=@/ruta/a/certificado.p12" \
+      -F "p12Password=<CLAVE_DEL_CERTIFICADO>" \
+      -F "name=Certificado de pruebas"
+    ```
+
+    Usa las credenciales y el certificado correspondientes a tu configuración; no hay una credencial de prueba universal incluida en la documentación.
+  </Step>
+  <Step title="Prepara el punto de venta">
+    El setup solicita los códigos CUIS y CUFD y sincroniza catálogos.
+
+    ```bash
+    curl --fail-with-body -X POST "$BASE/v1/setup" \
+      -H "X-API-Key: $KEY" \
+      -H "Content-Type: application/json" \
+      -d "{\"posId\":\"$POS\"}"
+    ```
+
+    Revisa `errors` y `readiness`. Si `readiness.ready` es `false`, consulta `missing` y resuelve la configuración o los [catálogos pendientes](/docs/operaciones-siat/sincronizacion-catalogos).
+  </Step>
+</Steps>
+
+## Listo para la primera prueba
+
+Conserva `BASE`, `KEY`, `CID` y `POS` para los ejemplos. Continúa con [Tu primera factura](/docs/empezar/quickstart) o con la [guía de tu sector](/sectores).

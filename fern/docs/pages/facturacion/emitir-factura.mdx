@@ -1,56 +1,75 @@
 ---
-title: Emitir factura
-subtitle: Valida con preview, crea y emite con emit. Una llamada, un ACCEPTED.
-description: Cómo emitir una factura electrónica con Supay. Preview, emit, estados, XML y PDF.
-keywords: emitir factura, preview, emit, ACCEPTED, XML, PDF
+title: "Emitir una factura"
+subtitle: "Entiende qué datos enviar, qué completa Supay y qué hacer después."
+description: "Entiende qué datos enviar, qué completa Supay y qué hacer después."
 ---
 
-# Emitir factura
+Para emitir, envía una solicitud a **`POST /v1/invoices/emit`**. Esta operación valida los datos, crea el documento y gestiona su emisión. No requiere crear un borrador ni llamar a un preview antes.
 
-`POST /v1/invoices/emit` valida, crea y emite una factura en una llamada.
-Necesitas una API key y un POS configurado con CUIS y CUFD.
+## Qué debes tener preparado
 
-```typescript
-const invoice = await supay.invoices.emit({
-  posId: pos.id,
-  customer: {
-    documentType: "ci",
-    documentNumber: "1234567",
-    name: "Ada Lovelace",
-    email: "ada@example.com",
+Una API key, un punto de venta configurado y los catálogos listos. Para aprender, utiliza [Sandbox](/sandbox). Si es tu primera vez, comienza con el [ejemplo completo](/docs/empezar/quickstart).
+
+## Cómo se organiza la solicitud
+
+- **`posId`:** el ID del punto de venta que emite la factura.
+- **`customer`:** nombre y documento del cliente. Envíalos en cada factura; no envíes `customer.id`.
+- **`items`:** productos o servicios, con descripción, códigos, cantidades y precios.
+- **`sector`:** el código del documento como texto, por ejemplo `"1"` para Compra-Venta.
+- **`data`:** información adicional que exige el sector para la factura completa.
+- **`items[].data`:** información adicional de un producto o servicio, cuando corresponda.
+
+Supay completa los datos fiscales comunes según la configuración y la emisión, como el emisor, la numeración, el CUF y los totales. Elige tu documento en [Sectores](/sectores) para ver los datos específicos.
+
+## Ejemplo de Compra-Venta
+
+El siguiente ejemplo muestra una unidad de un producto a Bs 150. Cambia el punto de venta, el cliente y los códigos por los de tu empresa. Los códigos del ejemplo son ilustrativos.
+
+```json
+{
+  "posId": "<ID_DEL_PUNTO_DE_VENTA>",
+  "sector": "1",
+  "customer": {
+    "documentType": "ci",
+    "documentNumber": "1234567",
+    "name": "Cliente de prueba"
   },
-  items: [{
-    sku: "PLAN-PRO",
-    description: "Plan profesional",
-    codigoActividad: "101010",
-    codigoProductoSin: 5113100,
-    unidadMedida: 58,
-    quantity: 1,
-    price: 150,
-  }],
-});
+  "items": [{
+    "sku": "PRODUCTO-001",
+    "description": "Producto de prueba",
+    "codigoActividad": "101010",
+    "codigoProductoSin": 5113100,
+    "unidadMedida": 58,
+    "quantity": 1,
+    "price": 150
+  }]
+}
 ```
 
-Para listar, usa `supay.invoices.list({ posId: pos.id })`. Consulta una factura
-por su ID y descarga sus comprobantes desde `/v1/invoices/{id}/xml` y
-`/v1/invoices/{id}/pdf`.
+Guárdalo como `factura.json` y envíalo con las variables de la [guía inicial](/docs/empezar/quickstart):
 
-Cada llamada de emisión crea una factura nueva. Si el resultado es incierto,
-consulta la factura existente y su estado SIAT antes de repetir la emisión.
-`OFFLINE` indica contingencia: conserva el ID y concilia por paquetes.
+```bash
+curl --fail-with-body -X POST "$BASE/v1/invoices/emit" \
+  -H "X-API-Key: $KEY" \
+  -H "Content-Type: application/json" \
+  --data-binary @factura.json
+```
 
-Los errores incluyen `error.code`, `error.message` y, cuando se identifica,
-`error.field`. Corrige el payload indicado. Los campos desconocidos se rechazan.
-No se necesita una llamada de preview ni un borrador previo.
+## Opciones de pago y ajustes
 
-## Opciones
+Si envías `payment`, incluye sus tres campos: `methodCode`, `currencyCode` y `exchangeRate`. Los códigos deben salir de los catálogos correspondientes a tu empresa.
 
-`invoiceType` usa `sale` por defecto y `sector` usa `auto`. Para sectores
-especializados, envía `data` e `items[].data` con los nombres fiscales del perfil.
-Consulta los perfiles en `GET /v1/invoices/sectors`.
+`invoiceType` usa `sale` de forma predeterminada. Educación utiliza `education`. Las [notas de ajuste](/sectores/notas) utilizan `credit_note` y `referenceInvoiceId`; el sector 24 también exige `layout`.
 
-Para pagos, `payment` contiene `methodCode`, `currencyCode` y `exchangeRate`.
-En ajustes, `referenceInvoiceId` identifica la factura original; el sector 24
-requiere `layout`. El cliente se envía como snapshot: no incluyas `customer.id`.
+## Después de enviar
 
-El sector 30 usa la operación masiva `/v1/siat/bulk/{posId}`.
+Guarda `id`, `status` y `cuf` cuando esté disponible. Un HTTP `200` indica que la API respondió, pero debes leer `status` para conocer el resultado del documento.
+
+<Callout intent="warning">
+  Cada emisión crea una factura nueva. Si no recibes una respuesta clara, busca la factura existente antes de repetir. Si ya tienes su ID, consulta ese mismo documento.
+</Callout>
+
+<CardGroup cols={2}>
+  <Card title="Consultar y descargar" icon="download" href="/docs/facturacion/consultar-descargar">Lee los estados y recupera el XML o PDF disponible.</Card>
+  <Card title="Ver mi sector" icon="grid-2" href="/sectores">Encuentra el ejemplo específico para tu documento.</Card>
+</CardGroup>

@@ -1,41 +1,172 @@
-/* ==========================================================================
-   Scrollbars minimalistas estilo Vercel / Stripe
-   ========================================================================== */
-
-/* Ancho general para navegadores WebKit (Chrome, Edge, Safari) */
-::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+/* Supay docs: shared, responsive presentation for Fern and custom MDX. */
+:root {
+  --supay-ink: #192230;
+  --supay-muted: #576273;
+  --supay-line: #e5e7eb;
+  --supay-surface: #f8fafc;
+  --supay-rose: #a80f3d;
+  --supay-rose-soft: #fff1f5;
+  --supay-success: #18724f;
+}
+.dark {
+  --supay-ink: #edf1f7;
+  --supay-muted: #b1bbca;
+  --supay-line: #282e39;
+  --supay-surface: #131a25;
+  --supay-rose: #ff91ad;
+  --supay-rose-soft: #2b1721;
+  --supay-success: #80d9b1;
+}
+html { scroll-padding-top: 100px; }
+body { -webkit-font-smoothing: antialiased; }
+::selection { background: var(--supay-rose-soft); color: var(--supay-rose); }
+.fern-prose { line-height: 1.8; }
+.fern-prose :where(h1, h2, h3) { letter-spacing: -0.025em; text-wrap: balance; }
+.fern-prose h2 { margin-top: 2.5rem; }
+.fern-prose :where(p, li) { overflow-wrap: break-word; }
+.fern-prose :where(pre, table) { max-width: 100%; }
+.fern-card {
+  border: 1px solid var(--supay-line);
+  border-radius: 12px;
+  box-shadow: none;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+.fern-card.interactive:hover {
+  border-color: var(--supay-rose);
+  background: var(--supay-surface);
+  box-shadow: none;
+  transform: translateY(-2px);
+}
+.fern-callout { border-radius: 10px; }
+.fern-prose :where(a, button):focus-visible,
+#fern-header :where(a, button):focus-visible {
+  outline: 3px solid var(--supay-rose);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.supay-home { margin-top: 1rem; }
+.supay-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--supay-muted);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+}
+.supay-status-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  background: var(--supay-success);
+  border-radius: 50%;
+}
+.supay-tag {
+  padding: 2px 7px;
+  border: 1px solid var(--supay-line);
+  border-radius: 5px;
+  font-size: 10px;
+  letter-spacing: 0;
+}
+.supay-hero {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 42px;
+  align-items: center;
+  padding: 30px 0 40px;
+  border-bottom: 1px solid var(--supay-line);
+}
+.fern-prose .supay-hero h1 {
+  margin: 0 0 18px;
+  font-size: clamp(30px, 3.4vw, 46px);
+  line-height: 1.13;
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  color: var(--supay-ink);
+}
+.fern-prose .supay-hero-copy > p {
+  margin: 0;
+  max-width: 440px;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--supay-muted);
+}
+.supay-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 25px; }
+.fern-prose a.supay-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 42px;
+  padding: 10px 15px;
+  border: 1px solid var(--supay-line);
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: none;
+  transition: opacity 160ms ease;
+}
+.fern-prose a.supay-button-primary { background: var(--supay-rose); border-color: var(--supay-rose); color: #fff; }
+.dark .fern-prose a.supay-button-primary { color: #201018; }
+.fern-prose a.supay-button-secondary { background: transparent; color: var(--supay-ink); }
+.fern-prose a.supay-button:hover { opacity: 0.82; }
+.supay-flow { padding: 22px; background: var(--supay-surface); border: 1px solid var(--supay-line); border-radius: 12px; }
+.supay-flow-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 23px; font-size: 10px; font-weight: 600; color: var(--supay-muted); letter-spacing: 0.05em; }
+.supay-pilot { display: inline-block; width: fit-content; padding: 3px 7px; background: var(--supay-rose-soft); color: var(--supay-rose); border: 1px solid var(--supay-rose); border-radius: 5px; font-size: 9px; line-height: 1.6; font-weight: 650; letter-spacing: 0.06em; }
+.supay-flow-step { display: flex; align-items: center; gap: 13px; }
+.supay-flow-number { display: flex; align-items: center; justify-content: center; width: 31px; height: 31px; flex: 0 0 31px; color: var(--supay-muted); background: var(--background); border: 1px solid var(--supay-line); border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 10px; }
+.supay-flow-step strong { display: block; font-size: 15px; line-height: 1.5; font-weight: 600; color: var(--supay-ink); }
+.supay-flow-step div > span { display: block; margin-top: 2px; font-size: 12px; line-height: 1.5; color: var(--supay-muted); }
+.supay-flow-line { height: 18px; margin: 4px 0 4px 15px; border-left: 1px dashed var(--supay-line); }
+.supay-flow-bottom { display: flex; align-items: center; gap: 8px; padding-top: 17px; margin-top: 22px; border-top: 1px solid var(--supay-line); font-size: 12px; color: var(--supay-muted); }
+.supay-section-heading { margin: 36px 0 20px; }
+.supay-section-heading > span { color: var(--supay-muted); font-size: 9px; font-weight: 650; letter-spacing: 0.12em; }
+.fern-prose .supay-section-heading h2 { margin: 7px 0; color: var(--supay-ink); font-size: 24px; line-height: 1.3; font-weight: 600; letter-spacing: -0.035em; }
+.fern-prose .supay-section-heading p { margin: 0; color: var(--supay-muted); font-size: 13px; line-height: 1.7; }
+.supay-help-strip { display: flex; align-items: center; gap: 24px; margin: 32px 0; padding: 22px 24px; border: 1px solid var(--supay-line); border-radius: 10px; background: var(--supay-surface); }
+.supay-help-strip strong { font-size: 13px; color: var(--supay-ink); }
+.fern-prose .supay-help-strip p { margin: 3px 0 0; color: var(--supay-muted); font-size: 12px; }
+.supay-help-strip > div { flex: 1; }
+.fern-prose .supay-help-strip > a { font-size: 12px; white-space: nowrap; }
+.supay-sandbox-banner { margin: 24px 0 32px; padding: 30px; border: 1px solid var(--supay-line); border-radius: 12px; background: var(--supay-surface); }
+.fern-prose .supay-sandbox-banner h2 { margin: 18px 0 12px; font-size: 30px; line-height: 1.2; letter-spacing: -0.035em; }
+.fern-prose .supay-sandbox-banner p { margin: 0; max-width: 550px; color: var(--supay-muted); font-size: 14px; }
+.supay-sector-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 24px; }
+.supay-sector-meta span { padding: 4px 10px; border: 1px solid var(--supay-line); border-radius: 6px; background: var(--supay-surface); color: var(--supay-muted); font-size: 12px; }
+* { scrollbar-width: thin; scrollbar-color: #929aaa60 transparent; }
+@media (max-width: 900px) {
+  .supay-hero { gap: 24px; }
+  .supay-help-strip { flex-wrap: wrap; gap: 12px 24px; }
+  .supay-help-strip > div { flex-basis: 100%; }
+}
+@media (max-width: 640px) {
+  .supay-hero { grid-template-columns: minmax(0, 1fr); gap: 26px; padding-top: 24px; }
+  .fern-prose .supay-hero h1 { font-size: 35px; }
+  .supay-flow { padding: 20px; }
+  .supay-flow-top { font-size: 9px; }
+  .supay-flow-step div > span, .supay-flow-bottom { font-size: 12px; }
+  .supay-section-heading { margin-top: 30px; }
+  .supay-sandbox-banner { padding: 22px; }
+  .fern-prose .supay-sandbox-banner h2 { font-size: 26px; }
+  .supay-help-strip { padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fern-card, .fern-prose a.supay-button { transition: none; }
+  .fern-card.interactive:hover { transform: none; }
 }
 
-/* El riel (fondo) se mantiene completamente transparente */
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-/* La barra deslizante (thumb) con bordes redondeados y sutiles */
-::-webkit-scrollbar-thumb {
-  background: rgba(150, 150, 150, 0.25);
-  border-radius: 9999px;
-  transition: background 0.2s ease;
-}
-
-/* Al pasar el cursor sobre la barra, se hace un poco más visible */
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(150, 150, 150, 0.5);
-}
-
-/* Adaptación automática para el Modo Oscuro profundo (#000000) */
-@media (prefers-color-scheme: dark) {
-  * {
-    scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+/* The landing hero provides its own accessible heading. */
+article:has(.supay-home) > header { display: none; }
+article:has(.supay-home) .supay-home { margin-top: 3rem; }
+.dark .fern-button.filled.primary { color: #201018; }
+@media (max-width: 1023px) {
+  /* Let the search wrapper shrink so the mobile menu remains reachable. */
+  #fern-header div:has(> div > #fern-search-button) {
+    min-width: 0;
+    flex: 1 1 0%;
   }
-  
-  ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.15);
-  }
-  
-  ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.35);
-  }
+  #fern-search-button { min-width: 0; text-overflow: ellipsis; }
+  #fern-search-button .fern-kbd { display: none; }
 }
