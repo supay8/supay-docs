@@ -1,0 +1,2172 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Supay</name>
+    </assembly>
+    <members>
+        <member name="M:Supay.BranchesClient.ListAsync(Supay.ListBranchesRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Branches.ListAsync(new ListBranchesRequest());
+            </code></example>
+        </member>
+        <member name="M:Supay.BranchesClient.CreateAsync(Supay.CreateBranchRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Branches.CreateAsync(
+                new CreateBranchRequest { CompanyId = "companyId", Name = "name" }
+            );
+            </code></example>
+        </member>
+        <member name="M:Supay.BranchesClient.GetAsync(Supay.GetBranchesRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Branches.GetAsync(new GetBranchesRequest { Id = "id" });
+            </code></example>
+        </member>
+        <member name="M:Supay.BranchesClient.UpdateAsync(Supay.UpdateBranchRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Branches.UpdateAsync(new UpdateBranchRequest { Id = "id" });
+            </code></example>
+        </member>
+        <member name="M:Supay.BranchesClient.DeleteAsync(Supay.DeleteBranchesRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Branches.DeleteAsync(new DeleteBranchesRequest { Id = "id" });
+            </code></example>
+        </member>
+        <member name="M:Supay.CreateBranchRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.DeleteBranchesRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.GetBranchesRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.ListBranchesRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.UpdateBranchRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.CatalogsClient.GetReadinessAsync(Supay.GetReadinessCatalogsRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Catalogs.GetReadinessAsync(new GetReadinessCatalogsRequest { Id = "id" });
+            </code></example>
+        </member>
+        <member name="M:Supay.CatalogsClient.ListProductosSinAsync(Supay.ListProductosSinCatalogsRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Catalogs.ListProductosSinAsync(new ListProductosSinCatalogsRequest { Id = "id" });
+            </code></example>
+        </member>
+        <member name="M:Supay.CatalogsClient.GetEmisionBootstrapAsync(Supay.GetEmisionBootstrapCatalogsRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Catalogs.GetEmisionBootstrapAsync(
+                new GetEmisionBootstrapCatalogsRequest { Id = "id" }
+            );
+            </code></example>
+        </member>
+        <member name="M:Supay.GetEmisionBootstrapCatalogsRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.GetReadinessCatalogsRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.ListProductosSinCatalogsRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="T:Supay.Core.ApiResponse">
+            <summary>
+            The response object returned from the API.
+            </summary>
+        </member>
+        <member name="P:Supay.Core.BaseRequest.QueryString">
+            <summary>
+            The query string for this request (including the leading '?' if non-empty).
+            </summary>
+        </member>
+        <member name="T:Supay.Core.CollectionItemSerializer`2">
+            <summary>
+            Json collection converter.
+            </summary>
+            <typeparam name="TDatatype">Type of item to convert.</typeparam>
+            <typeparam name="TConverterType">Converter to use for individual items.</typeparam>
+        </member>
+        <member name="M:Supay.Core.CollectionItemSerializer`2.Read(System.Text.Json.Utf8JsonReader@,System.Type,System.Text.Json.JsonSerializerOptions)">
+            <summary>
+            Reads a json string and deserializes it into an object.
+            </summary>
+            <param name="reader">Json reader.</param>
+            <param name="typeToConvert">Type to convert.</param>
+            <param name="options">Serializer options.</param>
+            <returns>Created object.</returns>
+        </member>
+        <member name="M:Supay.Core.CollectionItemSerializer`2.Write(System.Text.Json.Utf8JsonWriter,System.Collections.Generic.IEnumerable{`0},System.Text.Json.JsonSerializerOptions)">
+            <summary>
+            Writes a json string.
+            </summary>
+            <param name="writer">Json writer.</param>
+            <param name="value">Value to write.</param>
+            <param name="options">Serializer options.</param>
+        </member>
+        <member name="T:Supay.Core.DefaultHttpClientFactory">
+            <summary>
+            Creates the default <see cref="T:System.Net.Http.HttpClient"/> used by the SDK, with automatic
+            response decompression enabled so that gzip/deflate encoded response bodies
+            are decompressed based on the response's Content-Encoding header.
+            </summary>
+        </member>
+        <member name="T:Supay.Core.EmptyRequest">
+            <summary>
+            The request object to send without a request body.
+            </summary>
+        </member>
+        <member name="M:Supay.Core.Extensions.Assert(System.Object,System.Boolean,System.String)">
+            <summary>
+            Asserts that a condition is true, throwing an exception with the specified message if it is false.
+            </summary>
+            <param name="value">The object the extension method is invoked on; unused.</param>
+            <param name="condition">The condition to assert.</param>
+            <param name="message">The exception message if the assertion fails.</param>
+            <exception cref="T:System.Exception">Thrown when the condition is false.</exception>
+        </member>
+        <member name="M:Supay.Core.Extensions.Assert``1(System.Object,``0,System.String)">
+            <summary>
+            Asserts that a value is not null, throwing an exception with the specified message if it is null.
+            </summary>
+            <typeparam name="TValue">The type of the value to assert.</typeparam>
+            <param name="_unused">The object the extension method is invoked on; unused.</param>
+            <param name="value">The value to assert is not null.</param>
+            <param name="message">The exception message if the assertion fails.</param>
+            <returns>The non-null value.</returns>
+            <exception cref="T:System.Exception">Thrown when the value is null.</exception>
+        </member>
+        <member name="T:Supay.Core.FormUrlEncoder">
+            <summary>
+            Encodes an object into a form URL-encoded content.
+            </summary>
+        </member>
+        <member name="M:Supay.Core.FormUrlEncoder.EncodeAsDeepObject(System.Object)">
+            <summary>
+            Encodes an object into a form URL-encoded content using Deep Object notation.
+            </summary>
+            <param name="value">Object to form URL-encode. You can pass in an object or dictionary, but not lists, strings, or primitives.</param>
+            <exception cref="T:System.Exception">Throws when passing in a list, a string, or a primitive value.</exception>
+        </member>
+        <member name="M:Supay.Core.FormUrlEncoder.EncodeAsExplodedForm(System.Object)">
+            <summary>
+            Encodes an object into a form URL-encoded content using Exploded Form notation.
+            </summary>
+            <param name="value">Object to form URL-encode. You can pass in an object or dictionary, but not lists, strings, or primitives.</param>
+            <exception cref="T:System.Exception">Throws when passing in a list, a string, or a primitive value.</exception>
+        </member>
+        <member name="M:Supay.Core.FormUrlEncoder.EncodeAsForm(System.Object)">
+            <summary>
+            Encodes an object into a form URL-encoded content using Form notation without exploding parameters.
+            </summary>
+            <param name="value">Object to form URL-encode. You can pass in an object or dictionary, but not lists, strings, or primitives.</param>
+            <exception cref="T:System.Exception">Throws when passing in a list, a string, or a primitive value.</exception>
+        </member>
+        <member name="T:Supay.Core.Headers">
+            <summary>
+            Represents the headers sent with the request.
+            </summary>
+        </member>
+        <member name="M:Supay.Core.Headers.#ctor(System.Collections.Generic.Dictionary{System.String,System.String})">
+            <summary>
+            Initializes a new instance of the Headers class with the specified value.
+            </summary>
+            <param name="value"></param>
+        </member>
+        <member name="M:Supay.Core.Headers.#ctor(System.Collections.Generic.IEnumerable{System.Collections.Generic.KeyValuePair{System.String,Supay.Core.HeaderValue}})">
+            <summary>
+            Initializes a new instance of the Headers class with the specified value.
+            </summary>
+            <param name="value"></param>
+        </member>
+        <member name="T:Supay.Core.HeadersBuilder">
+            <summary>
+            Fluent builder for constructing HTTP headers with support for merging from multiple sources.
+            Provides a clean API for building headers with proper precedence handling.
+            </summary>
+        </member>
+        <member name="T:Supay.Core.HeadersBuilder.Builder">
+            <summary>
+            Fluent builder for constructing HTTP headers.
+            </summary>
+        </member>
+        <member name="M:Supay.Core.HeadersBuilder.Builder.#ctor">
+            <summary>
+            Initializes a new instance with default capacity.
+            Uses case-insensitive header name comparison.
+            </summary>
+        </member>
+        <member name="M:Supay.Core.HeadersBuilder.Builder.#ctor(System.Int32)">
+            <summary>
+            Initializes a new instance with the specified initial capacity.
+            Uses case-insensitive header name comparison.
+            </summary>
+        </member>
+        <member name="M:Supay.Core.HeadersBuilder.Builder.Add(System.String,System.String)">
+            <summary>
+            Adds a header with the specified key and value.
+            If a header with the same key already exists, it will be overwritten.
+            Null values are ignored.
+            </summary>
+            <param name="key">The header name.</param>
+            <param name="value">The header value. Null values are ignored.</param>
+            <returns>This builder instance for method chaining.</returns>
+        </member>
+        <member name="M:Supay.Core.HeadersBuilder.Builder.Add(System.String,System.Object)">
+            <summary>
+            Adds a header with the specified key and object value.
+            The value will be converted to string using ValueConvert for consistent serialization.
+            If a header with the same key already exists, it will be overwritten.
+            Null values are ignored.
+            </summary>
+            <param name="key">The header name.</param>
+            <param name="value">The header value. Null values are ignored.</param>
+            <returns>This builder instance for method chaining.</returns>
+        </member>
+        <member name="M:Supay.Core.HeadersBuilder.Builder.Add(Supay.Core.Headers)">
+            <summary>
+            Adds multiple headers from a Headers dictionary.
+            HeaderValue instances are stored and will be resolved when BuildAsync() is called.
+            Overwrites any existing headers with the same key.
+            Null entries are ignored.
+            </summary>
+            <param name="headers">The headers to add. Null is treated as empty.</param>
+            <returns>This builder instance for method chaining.</returns>
+        </member>
+        <member name="M:Supay.Core.HeadersBuilder.Builder.AddWithoutAuth(Supay.Core.Headers)">
+            <summary>
+            Adds multiple headers from a Headers dictionary, excluding the Authorization header.
+            This is useful for endpoints that don't require authentication, to avoid triggering
+            lazy auth token resolution.
+            HeaderValue instances are stored and will be resolved when BuildAsync() is called.
+            Overwrites any existing headers with the same key.
+            Null entries are ignored.
+            </summary>
+            <param name="headers">The headers to add. Null is treated as empty.</param>
+            <returns>This builder instance for method chaining.</returns>
+        </member>
+        <member name="M:Supay.Core.HeadersBuilder.Builder.Add(System.Collections.Generic.IEnumerable{System.Collections.Generic.KeyValuePair{System.String,System.String}})">
+            <summary>
+            Adds multiple headers from a key-value pair collection.
+            Overwrites any existing headers with the same key.
+            Null values are ignored.
+            </summary>
+            <param name="headers">The headers to add. Null is treated as empty.</param>
+            <returns>This builder instance for method chaining.</returns>
+        </member>
+        <member name="M:Supay.Core.HeadersBuilder.Builder.Add(System.Collections.Generic.Dictionary{System.String,System.String})">
+            <summary>
+            Adds multiple headers from a dictionary.
+            Overwrites any existing headers with the same key.
+            </summary>
+            <param name="headers">The headers to add. Null is treated as empty.</param>
+            <returns>This builder instance for method chaining.</returns>
+        </member>
+        <member name="M:Supay.Core.HeadersBuilder.Builder.BuildAsync">
+            <summary>
+            Asynchronously builds the final headers dictionary containing all merged headers.
+            Resolves all HeaderValue instances that may contain async operations.
+            Returns a case-insensitive dictionary.
+            </summary>
+            <returns>A task that represents the asynchronous operation, containing a case-insensitive dictionary of headers.</returns>
+        </member>
+        <member name="P:Supay.Core.IRequestOptions.BaseUrl">
+            <summary>
+            The Base URL for the API.
+            </summary>
+        </member>
+        <member name="P:Supay.Core.IRequestOptions.HttpClient">
+            <summary>
+            The http client used to make requests.
+            </summary>
+        </member>
+        <member name="P:Supay.Core.IRequestOptions.AdditionalHeaders">
+            <summary>
+            Additional headers to be sent with the request.
+            Headers previously set with matching keys will be overwritten.
+            </summary>
+        </member>
+        <member name="P:Supay.Core.IRequestOptions.MaxRetries">
+            <summary>
+            The max number of retries to attempt.
+            </summary>
+        </member>
+        <member name="P:Supay.Core.IRequestOptions.Timeout">
+            <summary>
+            The timeout for the request.
+            </summary>
+        </member>
+        <member name="P:Supay.Core.IRequestOptions.AdditionalQueryParameters">
+            <summary>
+            Additional query parameters sent with the request.
+            </summary>
+        </member>
+        <member name="P:Supay.Core.IRequestOptions.AdditionalBodyProperties">
+            <summary>
+            Additional body properties sent with the request.
+            This is applied to JSON and form-urlencoded requests (not multipart requests).
+            </summary>
+        </member>
+        <member name="T:Supay.Core.JsonRequest">
+            <summary>
+            The request object to be sent for JSON APIs.
+            </summary>
+        </member>
+        <member name="T:Supay.Core.MultipartFormRequest">
+            <summary>
+            The request object to be sent for multipart form data.
+            </summary>
+        </member>
+        <member name="T:Supay.Core.NullableAttribute">
+             <summary>
+             Marks a property as nullable in the OpenAPI specification.
+             When applied to <c>Optional&lt;T&gt;</c> properties, this indicates that null values should be
+             written to JSON when the optional is defined with null.
+             </summary>
+             <remarks>
+             For regular (required) properties:
+             - Without [Nullable]: null values are invalid (omit from JSON at runtime)
+             - With [Nullable]: null values are written to JSON
+            
+             For <c>Optional&lt;T&gt;</c> properties (also marked with [Optional]):
+             - Without [Nullable]: <c>Optional&lt;T&gt;.Of(null)</c> → omit from JSON (runtime edge case)
+             - With [Nullable]: <c>Optional&lt;T?&gt;.Of(null)</c> → write null to JSON
+             </remarks>
+        </member>
+        <member name="M:Supay.Core.OneOfSerializer.ContainsJsonElement(System.Object)">
+            <summary>
+            Checks if the deserialized object is or contains a raw JsonElement value,
+            indicating the deserializer used a catch-all strategy rather than
+            strongly-typed deserialization.
+            </summary>
+        </member>
+        <member name="T:Supay.Core.IOptional">
+            <summary>
+            Non-generic interface for Optional types to enable reflection-free checks.
+            </summary>
+        </member>
+        <member name="P:Supay.Core.IOptional.IsDefined">
+            <summary>
+            Returns true if the value is defined (set), even if the value is null.
+            </summary>
+        </member>
+        <member name="M:Supay.Core.IOptional.GetBoxedValue">
+            <summary>
+            Gets the boxed value. Returns null if undefined or if the value is null.
+            </summary>
+        </member>
+        <member name="T:Supay.Core.Optional`1">
+             <summary>
+             Represents a field that can be "not set" (undefined) vs "explicitly set" (defined).
+             Use this for HTTP PATCH requests where you need to distinguish between:
+             <list type="bullet">
+             <item><description>Undefined: Don't send this field (leave it unchanged on the server)</description></item>
+             <item><description>Defined with null: Send null (clear the field on the server)</description></item>
+             <item><description>Defined with value: Send the value (update the field on the server)</description></item>
+             </list>
+             </summary>
+             <typeparam name="T">The type of the value. Use nullable types (T?) for fields that can be null.</typeparam>
+             <example>
+             For nullable string fields, use <c>Optional&lt;string?&gt;</c>:
+             <code>
+             public class UpdateUserRequest
+             {
+                 public Optional&lt;string?&gt; Name { get; set; } = Optional&lt;string?&gt;.Undefined;
+             }
+            
+             var request = new UpdateUserRequest
+             {
+                 Name = "John"  // Will send: { "name": "John" }
+             };
+            
+             var request2 = new UpdateUserRequest
+             {
+                 Name = Optional&lt;string?&gt;.Of(null)  // Will send: { "name": null }
+             };
+            
+             var request3 = new UpdateUserRequest();  // Will send: {} (name not included)
+             </code>
+             </example>
+        </member>
+        <member name="P:Supay.Core.Optional`1.Undefined">
+            <summary>
+            Creates an undefined value - the field will not be included in the HTTP request.
+            Use this as the default value for optional fields.
+            </summary>
+            <example>
+            <code>
+            public Optional&lt;string?&gt; Email { get; set; } = Optional&lt;string?&gt;.Undefined;
+            </code>
+            </example>
+        </member>
+        <member name="M:Supay.Core.Optional`1.Of(`0)">
+             <summary>
+             Creates a defined value - the field will be included in the HTTP request.
+             The value can be null if T is a nullable type.
+             </summary>
+             <param name="value">The value to set. Can be null if T is nullable (e.g., string?, int?).</param>
+             <example>
+             <code>
+             // Set to a value
+             request.Name = Optional&lt;string?&gt;.Of("John");
+            
+             // Set to null (clears the field)
+             request.Email = Optional&lt;string?&gt;.Of(null);
+            
+             // Or use implicit conversion
+             request.Name = "John";  // Same as Of("John")
+             request.Email = null;   // Same as Of(null)
+             </code>
+             </example>
+        </member>
+        <member name="P:Supay.Core.Optional`1.IsDefined">
+            <summary>
+            Returns true if the field is defined (set), even if the value is null.
+            Use this to determine if the field should be included in the HTTP request.
+            </summary>
+            <example>
+            <code>
+            if (request.Name.IsDefined)
+            {
+                requestBody["name"] = request.Name.Value;  // Include in request (can be null)
+            }
+            </code>
+            </example>
+        </member>
+        <member name="P:Supay.Core.Optional`1.IsUndefined">
+            <summary>
+            Returns true if the field is undefined (not set).
+            Use this to check if the field should be excluded from the HTTP request.
+            </summary>
+            <example>
+            <code>
+            if (request.Email.IsUndefined)
+            {
+                // Don't include email in the request - leave it unchanged
+            }
+            </code>
+            </example>
+        </member>
+        <member name="P:Supay.Core.Optional`1.Value">
+             <summary>
+             Gets the value. The value may be null if T is a nullable type.
+             </summary>
+             <exception cref="T:System.InvalidOperationException">Thrown if the value is undefined.</exception>
+             <remarks>
+             Always check <see cref="P:Supay.Core.Optional`1.IsDefined"/> before accessing Value, or use <see cref="M:Supay.Core.Optional`1.TryGetValue(`0@)"/> instead.
+             </remarks>
+             <example>
+             <code>
+             if (request.Name.IsDefined)
+             {
+                 string? name = request.Name.Value;  // Safe - can be null if Optional&lt;string?&gt;
+             }
+            
+             // Or check for null explicitly
+             if (request.Email.IsDefined &amp;&amp; request.Email.Value is null)
+             {
+                 // Email is explicitly set to null (clear it)
+             }
+             </code>
+             </example>
+        </member>
+        <member name="M:Supay.Core.Optional`1.GetValueOrDefault(`0)">
+            <summary>
+            Gets the value if defined, otherwise returns the specified default value.
+            Note: If the value is defined as null, this returns null (not the default).
+            </summary>
+            <param name="defaultValue">The value to return if undefined.</param>
+            <returns>The actual value if defined (can be null), otherwise the default value.</returns>
+            <example>
+            <code>
+            string name = request.Name.GetValueOrDefault("Anonymous");
+            // If Name is undefined: returns "Anonymous"
+            // If Name is Of(null): returns null
+            // If Name is Of("John"): returns "John"
+            </code>
+            </example>
+        </member>
+        <member name="M:Supay.Core.Optional`1.TryGetValue(`0@)">
+            <summary>
+            Tries to get the value. Returns true if the value is defined (even if null).
+            </summary>
+            <param name="value">
+            When this method returns, contains the value if defined, or default(T) if undefined.
+            The value may be null if T is nullable.
+            </param>
+            <returns>True if the value is defined; otherwise, false.</returns>
+            <example>
+            <code>
+            if (request.Email.TryGetValue(out var email))
+            {
+                requestBody["email"] = email;  // email can be null
+            }
+            else
+            {
+                // Email is undefined - don't include in request
+            }
+            </code>
+            </example>
+        </member>
+        <member name="M:Supay.Core.Optional`1.op_Implicit(`0)~Supay.Core.Optional{`0}">
+            <summary>
+            Implicitly converts a value to Optional&lt;T&gt;.Of(value).
+            This allows natural assignment: <c>request.Name = "John"</c> instead of <c>request.Name = Optional&lt;string?&gt;.Of("John")</c>.
+            </summary>
+            <param name="value">The value to convert (can be null if T is nullable).</param>
+        </member>
+        <member name="M:Supay.Core.Optional`1.ToString">
+            <summary>
+            Returns a string representation of this Optional value.
+            </summary>
+            <returns>"Undefined" if not set, or "Defined(value)" if set.</returns>
+        </member>
+        <member name="M:Supay.Core.Optional`1.GetBoxedValue">
+            <summary>
+            Gets the boxed value. Returns null if undefined or if the value is null.
+            </summary>
+        </member>
+        <member name="M:Supay.Core.Optional`1.Equals(Supay.Core.Optional{`0})">
+            <inheritdoc/>
+        </member>
+        <member name="M:Supay.Core.Optional`1.Equals(System.Object)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Supay.Core.Optional`1.GetHashCode">
+            <inheritdoc/>
+        </member>
+        <member name="M:Supay.Core.Optional`1.op_Equality(Supay.Core.Optional{`0},Supay.Core.Optional{`0})">
+            <summary>
+            Determines whether two Optional values are equal.
+            </summary>
+            <param name="left">The first Optional to compare.</param>
+            <param name="right">The second Optional to compare.</param>
+            <returns>True if the Optional values are equal; otherwise, false.</returns>
+        </member>
+        <member name="M:Supay.Core.Optional`1.op_Inequality(Supay.Core.Optional{`0},Supay.Core.Optional{`0})">
+            <summary>
+            Determines whether two Optional values are not equal.
+            </summary>
+            <param name="left">The first Optional to compare.</param>
+            <param name="right">The second Optional to compare.</param>
+            <returns>True if the Optional values are not equal; otherwise, false.</returns>
+        </member>
+        <member name="T:Supay.Core.OptionalExtensions">
+            <summary>
+            Extension methods for <c>Optional&lt;T&gt;</c> to simplify common operations.
+            </summary>
+        </member>
+        <member name="M:Supay.Core.OptionalExtensions.AddTo``1(Supay.Core.Optional{``0},System.Collections.Generic.Dictionary{System.String,System.Object},System.String)">
+            <summary>
+            Adds the value to a dictionary if the optional is defined (even if the value is null).
+            This is useful for building JSON request payloads where null values should be included.
+            </summary>
+            <typeparam name="T">The type of the optional value.</typeparam>
+            <param name="optional">The optional value to add.</param>
+            <param name="dictionary">The dictionary to add to.</param>
+            <param name="key">The key to use in the dictionary.</param>
+            <example>
+            <code>
+            var dict = new Dictionary&lt;string, object?&gt;();
+            request.Name.AddTo(dict, "name");      // Adds only if Name.IsDefined
+            request.Email.AddTo(dict, "email");    // Adds only if Email.IsDefined
+            </code>
+            </example>
+        </member>
+        <member name="M:Supay.Core.OptionalExtensions.IfDefined``1(Supay.Core.Optional{``0},System.Action{``0})">
+            <summary>
+            Executes an action if the optional is defined.
+            </summary>
+            <typeparam name="T">The type of the optional value.</typeparam>
+            <param name="optional">The optional value.</param>
+            <param name="action">The action to execute with the value.</param>
+            <example>
+            <code>
+            request.Name.IfDefined(name => Console.WriteLine($"Name: {name}"));
+            </code>
+            </example>
+        </member>
+        <member name="M:Supay.Core.OptionalExtensions.Map``2(Supay.Core.Optional{``0},System.Func{``0,``1})">
+            <summary>
+            Maps the value to a new type if the optional is defined, otherwise returns undefined.
+            </summary>
+            <typeparam name="T">The type of the original value.</typeparam>
+            <typeparam name="TResult">The type to map to.</typeparam>
+            <param name="optional">The optional value to map.</param>
+            <param name="mapper">The mapping function.</param>
+            <returns>An optional containing the mapped value if defined, otherwise undefined.</returns>
+            <example>
+            <code>
+            Optional&lt;string?&gt; name = Optional&lt;string?&gt;.Of("John");
+            Optional&lt;int&gt; length = name.Map(n => n?.Length ?? 0);  // Optional.Of(4)
+            </code>
+            </example>
+        </member>
+        <member name="M:Supay.Core.OptionalExtensions.AddIfNotNull``1(``0,System.Collections.Generic.Dictionary{System.String,System.Object},System.String)">
+            <summary>
+            Adds a nullable value to a dictionary only if it is not null.
+            This is useful for regular nullable properties where null means "omit from request".
+            </summary>
+            <typeparam name="T">The type of the value (must be a reference type or <c>Nullable&lt;T&gt;</c>).</typeparam>
+            <param name="value">The nullable value to add.</param>
+            <param name="dictionary">The dictionary to add to.</param>
+            <param name="key">The key to use in the dictionary.</param>
+            <example>
+            <code>
+            var dict = new Dictionary&lt;string, object?&gt;();
+            request.Description.AddIfNotNull(dict, "description");  // Only adds if not null
+            request.Score.AddIfNotNull(dict, "score");              // Only adds if not null
+            </code>
+            </example>
+        </member>
+        <member name="M:Supay.Core.OptionalExtensions.AddIfNotNull``1(System.Nullable{``0},System.Collections.Generic.Dictionary{System.String,System.Object},System.String)">
+            <summary>
+            Adds a nullable value type to a dictionary only if it has a value.
+            This is useful for regular nullable properties where null means "omit from request".
+            </summary>
+            <typeparam name="T">The underlying value type.</typeparam>
+            <param name="value">The nullable value to add.</param>
+            <param name="dictionary">The dictionary to add to.</param>
+            <param name="key">The key to use in the dictionary.</param>
+            <example>
+            <code>
+            var dict = new Dictionary&lt;string, object?&gt;();
+            request.Age.AddIfNotNull(dict, "age");    // Only adds if HasValue
+            request.Score.AddIfNotNull(dict, "score"); // Only adds if HasValue
+            </code>
+            </example>
+        </member>
+        <member name="T:Supay.Core.OptionalJsonConverterFactory">
+            <summary>
+            JSON converter factory for <c>Optional&lt;T&gt;</c> that handles undefined vs null correctly.
+            Uses a TypeInfoResolver to conditionally include/exclude properties based on Optional.IsDefined.
+            </summary>
+        </member>
+        <member name="T:Supay.Core.OptionalJsonConverter`1">
+            <summary>
+            JSON converter for <c>Optional&lt;T&gt;</c> that unwraps the value during serialization.
+            The actual property skipping is handled by the OptionalTypeInfoResolver.
+            </summary>
+        </member>
+        <member name="T:Supay.Core.OptionalAttribute">
+             <summary>
+             Marks a property as optional in the OpenAPI specification.
+             Optional properties use the <c>Optional&lt;T&gt;</c> type and can be undefined (not present in JSON).
+             </summary>
+             <remarks>
+             Properties marked with [Optional] should use the <c>Optional&lt;T&gt;</c> type:
+             - Undefined: <c>Optional&lt;T&gt;.Undefined</c> → omitted from JSON
+             - Defined: <c>Optional&lt;T&gt;.Of(value)</c> → written to JSON
+            
+             Combine with [Nullable] to allow null values:
+             - [Optional, Nullable] <c>Optional&lt;string?&gt;</c> → can be undefined, null, or a value
+             - [Optional] <c>Optional&lt;string&gt;</c> → can be undefined or a value (null is invalid)
+             </remarks>
+        </member>
+        <member name="T:Supay.Core.QueryStringBuilder">
+             <summary>
+             High-performance query string builder with RFC 3986 compliant percent-encoding.
+             Uses span-based APIs on .NET 6+ and StringBuilder fallback for older targets.
+            
+             RFC 3986 defines the following relevant productions:
+               pchar       = unreserved / pct-encoded / sub-delims / ":" / "@"
+               query       = *( pchar / "/" / "?" )
+               unreserved  = ALPHA / DIGIT / "-" / "." / "_" / "~"
+               sub-delims  = "!" / "$" / "&amp;" / "'" / "(" / ")" / "*" / "+" / "," / ";" / "="
+            
+             Three encoding contexts are distinguished:
+               Path segment (pchar): unreserved + sub-delims + ":" + "@"
+               Query key:   query chars minus "&amp;", "=", "+", ";", "#"
+               Query value: query chars minus "&amp;", "+", ";", "#"
+            
+             ";" is percent-encoded in queries even though RFC 3986 permits it: it is a
+             legacy parameter separator that many servers and frameworks still split on,
+             so leaving it raw truncates the value.
+             </summary>
+        </member>
+        <member name="M:Supay.Core.QueryStringBuilder.EncodePathSegment(System.String)">
+            <summary>
+            Percent-encodes a path segment value per RFC 3986 section 3.3 (pchar).
+            Allowed unencoded: unreserved / sub-delims / ":" / "@"
+            </summary>
+        </member>
+        <member name="M:Supay.Core.QueryStringBuilder.Build(System.ReadOnlySpan{System.Collections.Generic.KeyValuePair{System.String,System.String}})">
+            <summary>
+            Builds a query string from the provided parameters.
+            </summary>
+        </member>
+        <member name="M:Supay.Core.QueryStringBuilder.Build(System.Collections.Generic.IEnumerable{System.Collections.Generic.KeyValuePair{System.String,System.String}})">
+            <summary>
+            Builds a query string from the provided parameters.
+            </summary>
+        </member>
+        <member name="T:Supay.Core.QueryStringBuilder.Builder">
+            <summary>
+            Fluent builder for constructing query strings with support for simple parameters and deep object notation.
+            </summary>
+        </member>
+        <member name="M:Supay.Core.QueryStringBuilder.Builder.#ctor">
+            <summary>
+            Initializes a new instance with default capacity.
+            </summary>
+        </member>
+        <member name="M:Supay.Core.QueryStringBuilder.Builder.#ctor(System.Int32)">
+            <summary>
+            Initializes a new instance with the specified initial capacity.
+            </summary>
+        </member>
+        <member name="M:Supay.Core.QueryStringBuilder.Builder.Add(System.String,System.Object)">
+            <summary>
+            Adds a simple parameter. For collections, adds multiple key-value pairs (one per element).
+            </summary>
+        </member>
+        <member name="M:Supay.Core.QueryStringBuilder.Builder.Set(System.String,System.Object)">
+            <summary>
+            Sets a parameter, removing any existing parameters with the same key before adding the new value.
+            For collections, removes all existing parameters with the key, then adds multiple key-value pairs (one per element).
+            This allows overriding parameters set earlier in the builder.
+            </summary>
+        </member>
+        <member name="M:Supay.Core.QueryStringBuilder.Builder.MergeAdditional(System.Collections.Generic.IEnumerable{System.Collections.Generic.KeyValuePair{System.String,System.String}})">
+            <summary>
+            Merges additional query parameters with override semantics.
+            Groups parameters by key and calls Set() once per unique key.
+            This ensures that parameters with the same key are properly merged:
+            - If a key appears once, it's added as a single value
+            - If a key appears multiple times, all values are added as an array
+            - All parameters override any existing parameters with the same key
+            </summary>
+        </member>
+        <member name="M:Supay.Core.QueryStringBuilder.Builder.AddDeepObject(System.String,System.Object)">
+            <summary>
+            Adds a complex object using deep object notation with a prefix.
+            Deep object notation nests properties with brackets: prefix[key][nested]=value
+            </summary>
+        </member>
+        <member name="M:Supay.Core.QueryStringBuilder.Builder.AddExploded(System.String,System.Object)">
+            <summary>
+            Adds a complex object using exploded form notation with an optional prefix.
+            Exploded form flattens properties: prefix[key]=value (no deep nesting).
+            </summary>
+        </member>
+        <member name="M:Supay.Core.QueryStringBuilder.Builder.Build">
+            <summary>
+            Builds the final query string.
+            </summary>
+        </member>
+        <member name="T:Supay.Core.QueryStringConverter">
+            <summary>
+            Converts an object into a query string collection.
+            </summary>
+        </member>
+        <member name="M:Supay.Core.QueryStringConverter.ToDeepObject(System.String,System.Object)">
+            <summary>
+            Converts an object into a query string collection using Deep Object notation with a prefix.
+            </summary>
+            <param name="prefix">The prefix to prepend to all keys (e.g., "session_settings"). Pass empty string for no prefix.</param>
+            <param name="value">Object to form URL-encode. Can be an object, array of objects, or dictionary.</param>
+            <exception cref="T:System.Exception">Throws when passing in a string or primitive value.</exception>
+            <returns>A collection of key value pairs. The keys and values are not URL encoded.</returns>
+        </member>
+        <member name="M:Supay.Core.QueryStringConverter.ToDeepObject(System.Object)">
+            <summary>
+            Converts an object into a query string collection using Deep Object notation.
+            </summary>
+            <param name="value">Object to form URL-encode. Can be an object, array of objects, or dictionary.</param>
+            <exception cref="T:System.Exception">Throws when passing in a string or primitive value.</exception>
+            <returns>A collection of key value pairs. The keys and values are not URL encoded.</returns>
+        </member>
+        <member name="M:Supay.Core.QueryStringConverter.ToExplodedForm(System.String,System.Object)">
+            <summary>
+            Converts an object into a query string collection using Exploded Form notation with a prefix.
+            </summary>
+            <param name="prefix">The prefix to prepend to all keys. Pass empty string for no prefix.</param>
+            <param name="value">Object to form URL-encode. You can pass in an object or dictionary, but not lists, strings, or primitives.</param>
+            <exception cref="T:System.Exception">Throws when passing in a list, a string, or a primitive value.</exception>
+            <returns>A collection of key value pairs. The keys and values are not URL encoded.</returns>
+        </member>
+        <member name="M:Supay.Core.QueryStringConverter.ToExplodedForm(System.Object)">
+            <summary>
+            Converts an object into a query string collection using Exploded Form notation.
+            </summary>
+            <param name="value">Object to form URL-encode. You can pass in an object or dictionary, but not lists, strings, or primitives.</param>
+            <exception cref="T:System.Exception">Throws when passing in a list, a string, or a primitive value.</exception>
+            <returns>A collection of key value pairs. The keys and values are not URL encoded.</returns>
+        </member>
+        <member name="M:Supay.Core.QueryStringConverter.ToForm(System.Object)">
+            <summary>
+            Converts an object into a query string collection using Form notation without exploding parameters.
+            </summary>
+            <param name="value">Object to form URL-encode. You can pass in an object or dictionary, but not lists, strings, or primitives.</param>
+            <exception cref="T:System.Exception">Throws when passing in a list, a string, or a primitive value.</exception>
+            <returns>A collection of key value pairs. The keys and values are not URL encoded.</returns>
+        </member>
+        <member name="T:Supay.Core.RawClient">
+            <summary>
+            Utility class for making raw HTTP requests to the API.
+            </summary>
+        </member>
+        <member name="M:Supay.Core.RawClient.#ctor(Supay.ClientOptions)">
+            <summary>
+            Utility class for making raw HTTP requests to the API.
+            </summary>
+        </member>
+        <member name="F:Supay.Core.RawClient.Options">
+            <summary>
+            The client options applied on every request.
+            </summary>
+        </member>
+        <member name="M:Supay.Core.RawClient.SendWithRetriesAsync(System.Net.Http.HttpRequestMessage,Supay.Core.IRequestOptions,System.Threading.CancellationToken)">
+            <summary>
+            Sends the request with retries, unless the request content is not retryable,
+            such as stream requests and multipart form data with stream content.
+            Each attempt gets its own timeout, and if a retry attempt fails after an earlier
+            attempt already produced a response, that earlier response is returned instead.
+            </summary>
+        </member>
+        <member name="M:Supay.Core.RawClient.SendWithTimeoutAsync(System.Net.Http.HttpClient,System.Net.Http.HttpRequestMessage,System.TimeSpan,System.Threading.CancellationToken)">
+            <summary>
+            Sends a single request attempt with its own timeout, so that backoff delays and
+            earlier attempts do not consume the timeout budget of later attempts.
+            </summary>
+        </member>
+        <member name="M:Supay.Core.RawClient.BufferResponseAsync(System.Net.Http.HttpResponseMessage)">
+            <summary>
+            Buffers the response content so the response we already have survives if a later attempt fails.
+            </summary>
+        </member>
+        <member name="T:Supay.Core.RawResponse">
+            <summary>
+            Contains HTTP response metadata including status code, URL, and headers.
+            </summary>
+        </member>
+        <member name="P:Supay.Core.RawResponse.StatusCode">
+            <summary>
+            The HTTP status code of the response.
+            </summary>
+        </member>
+        <member name="P:Supay.Core.RawResponse.Url">
+            <summary>
+            The request URL that generated this response.
+            </summary>
+        </member>
+        <member name="P:Supay.Core.RawResponse.Headers">
+            <summary>
+            The HTTP response headers.
+            </summary>
+        </member>
+        <member name="T:Supay.Core.ResponseHeaders">
+            <summary>
+            Represents HTTP response headers with case-insensitive lookup.
+            </summary>
+        </member>
+        <member name="P:Supay.Core.ResponseHeaders.ContentType">
+            <summary>
+            Gets the Content-Type header value, if present.
+            </summary>
+        </member>
+        <member name="P:Supay.Core.ResponseHeaders.ContentLength">
+            <summary>
+            Gets the Content-Length header value, if present.
+            </summary>
+        </member>
+        <member name="M:Supay.Core.ResponseHeaders.FromHttpResponseMessage(System.Net.Http.HttpResponseMessage)">
+            <summary>
+            Creates a ResponseHeaders instance from an HttpResponseMessage.
+            </summary>
+        </member>
+        <member name="M:Supay.Core.ResponseHeaders.TryGetValue(System.String,System.String@)">
+            <summary>
+            Tries to get a single header value. Returns the first value if multiple values exist.
+            </summary>
+        </member>
+        <member name="M:Supay.Core.ResponseHeaders.TryGetValues(System.String,System.Collections.Generic.IEnumerable{System.String}@)">
+            <summary>
+            Tries to get all values for a header.
+            </summary>
+        </member>
+        <member name="M:Supay.Core.ResponseHeaders.Contains(System.String)">
+            <summary>
+            Checks if the headers contain a specific header name.
+            </summary>
+        </member>
+        <member name="M:Supay.Core.ResponseHeaders.GetEnumerator">
+            <summary>
+            Gets an enumerator for all headers.
+            </summary>
+        </member>
+        <member name="T:Supay.Core.HttpHeader">
+            <summary>
+            Represents a single HTTP header.
+            </summary>
+        </member>
+        <member name="M:Supay.Core.HttpHeader.#ctor(System.String,System.String)">
+            <summary>
+            Represents a single HTTP header.
+            </summary>
+        </member>
+        <member name="T:Supay.Core.StreamRequest">
+            <summary>
+            The request object to be sent for streaming uploads.
+            </summary>
+        </member>
+        <member name="T:Supay.Core.ValueConvert">
+            <summary>
+            Convert values to string for path and query parameters.
+            </summary>
+        </member>
+        <member name="P:Supay.ClientOptions.Headers">
+            <summary>
+            The http headers sent with the request.
+            </summary>
+        </member>
+        <member name="P:Supay.ClientOptions.BaseUrl">
+            <summary>
+            The Base URL for the API.
+            </summary>
+        </member>
+        <member name="P:Supay.ClientOptions.HttpClient">
+            <summary>
+            The http client used to make requests.
+            </summary>
+        </member>
+        <member name="P:Supay.ClientOptions.AdditionalHeaders">
+            <summary>
+            Additional headers to be sent with HTTP requests.
+            Headers with matching keys will be overwritten by headers set on the request.
+            </summary>
+        </member>
+        <member name="P:Supay.ClientOptions.MaxRetries">
+            <summary>
+            The max number of retries to attempt.
+            </summary>
+        </member>
+        <member name="P:Supay.ClientOptions.Timeout">
+            <summary>
+            The timeout for the request.
+            </summary>
+        </member>
+        <member name="M:Supay.ClientOptions.Clone">
+            <summary>
+            Clones this and returns a new instance
+            </summary>
+        </member>
+        <member name="T:Supay.FileParameter">
+            <summary>
+            File parameter for uploading files.
+            </summary>
+        </member>
+        <member name="P:Supay.FileParameter.FileName">
+            <summary>
+            The name of the file to be uploaded.
+            </summary>
+        </member>
+        <member name="P:Supay.FileParameter.ContentType">
+            <summary>
+            The content type of the file to be uploaded.
+            </summary>
+        </member>
+        <member name="P:Supay.FileParameter.Stream">
+            <summary>
+            The content of the file to be uploaded.
+            </summary>
+        </member>
+        <member name="M:Supay.FileParameter.Dispose">
+            <inheritdoc/>
+        </member>
+        <member name="M:Supay.FileParameter.Dispose(System.Boolean)">
+            <inheritdoc cref="M:Supay.FileParameter.Dispose" />
+        </member>
+        <member name="M:Supay.FileParameter.DisposeAsync">
+            <inheritdoc/>
+        </member>
+        <member name="T:Supay.RawResponse">
+            <summary>
+            Contains HTTP response metadata including status code, URL, and headers.
+            </summary>
+        </member>
+        <member name="P:Supay.RawResponse.StatusCode">
+            <summary>
+            The HTTP status code of the response.
+            </summary>
+        </member>
+        <member name="P:Supay.RawResponse.Url">
+            <summary>
+            The request URL that generated this response.
+            </summary>
+        </member>
+        <member name="P:Supay.RawResponse.Headers">
+            <summary>
+            The HTTP response headers.
+            </summary>
+        </member>
+        <member name="P:Supay.RequestOptions.BaseUrl">
+            <summary>
+            The Base URL for the API.
+            </summary>
+        </member>
+        <member name="P:Supay.RequestOptions.HttpClient">
+            <summary>
+            The http client used to make requests.
+            </summary>
+        </member>
+        <member name="P:Supay.RequestOptions.AdditionalHeaders">
+            <summary>
+            Additional headers to be sent with the request.
+            Headers previously set with matching keys will be overwritten.
+            </summary>
+        </member>
+        <member name="P:Supay.RequestOptions.MaxRetries">
+            <summary>
+            The max number of retries to attempt.
+            </summary>
+        </member>
+        <member name="P:Supay.RequestOptions.Timeout">
+            <summary>
+            The timeout for the request.
+            </summary>
+        </member>
+        <member name="P:Supay.RequestOptions.AdditionalQueryParameters">
+            <summary>
+            Additional query parameters sent with the request.
+            </summary>
+        </member>
+        <member name="P:Supay.RequestOptions.AdditionalBodyProperties">
+            <summary>
+            Additional body properties sent with the request.
+            This is applied to JSON and form-urlencoded requests (not multipart requests).
+            </summary>
+        </member>
+        <member name="T:Supay.SupayClientApiException">
+            <summary>
+            This exception type will be thrown for any non-2XX API responses.
+            </summary>
+        </member>
+        <member name="M:Supay.SupayClientApiException.#ctor(System.String,System.Int32,System.Object,System.Exception,Supay.RawResponse)">
+            <summary>
+            This exception type will be thrown for any non-2XX API responses.
+            </summary>
+        </member>
+        <member name="P:Supay.SupayClientApiException.StatusCode">
+            <summary>
+            The error code of the response that triggered the exception.
+            </summary>
+        </member>
+        <member name="P:Supay.SupayClientApiException.Body">
+            <summary>
+            The body of the response that triggered the exception.
+            </summary>
+        </member>
+        <member name="P:Supay.SupayClientApiException.RawResponse">
+            <summary>
+            The raw HTTP response (status code, URL, headers) that triggered the exception, if available.
+            </summary>
+        </member>
+        <member name="T:Supay.SupayClientException">
+            <summary>
+            Base exception class for all exceptions thrown by the SDK.
+            </summary>
+        </member>
+        <member name="M:Supay.SupayClientException.#ctor(System.String,System.Exception)">
+            <summary>
+            Base exception class for all exceptions thrown by the SDK.
+            </summary>
+        </member>
+        <member name="T:Supay.WithRawResponse`1">
+            <summary>
+            Wraps a parsed response value with its raw HTTP response metadata.
+            </summary>
+            <typeparam name="T">The type of the parsed response data.</typeparam>
+        </member>
+        <member name="P:Supay.WithRawResponse`1.Data">
+            <summary>
+            The parsed response data.
+            </summary>
+        </member>
+        <member name="P:Supay.WithRawResponse`1.RawResponse">
+            <summary>
+            The raw HTTP response metadata.
+            </summary>
+        </member>
+        <member name="T:Supay.WithRawResponseStream`1">
+            <summary>
+            A streaming wrapper that provides dual-mode access to a streaming endpoint:
+            - Direct <c>await foreach</c> iterates the parsed stream values (zero-allocation path for common case)
+            - <c>.WithRawResponse()</c> yields the underlying <see cref="T:Supay.WithRawResponse`1"/> exposing both the stream and raw response metadata
+            </summary>
+            <typeparam name="T">The element type of the parsed stream.</typeparam>
+        </member>
+        <member name="M:Supay.WithRawResponseStream`1.#ctor(System.Threading.Tasks.Task{Supay.WithRawResponse{System.Collections.Generic.IAsyncEnumerable{`0}}},System.Threading.CancellationToken)">
+            <summary>
+            Creates a new WithRawResponseStream wrapping the given task that opens the underlying HTTP response.
+            </summary>
+            <param name="task">The task opening the HTTP response and producing the parsed stream.</param>
+            <param name="cancellationToken">
+            The cancellation token supplied at the SDK call site. Linked with any token supplied via
+            <c>.WithCancellation(...)</c> on the enumerator so both cancel the inner reads.
+            </param>
+        </member>
+        <member name="M:Supay.WithRawResponseStream`1.WithRawResponse">
+            <summary>
+            Returns the underlying task that yields both the stream and raw response metadata once headers are received.
+            </summary>
+        </member>
+        <member name="M:Supay.WithRawResponseStream`1.GetAsyncEnumerator(System.Threading.CancellationToken)">
+            <summary>
+            Returns an enumerator that iterates the parsed stream values. Awaits the underlying HTTP response, then yields each parsed element from the body stream.
+            </summary>
+        </member>
+        <member name="T:Supay.WithRawResponseTask`1">
+            <summary>
+            A task-like type that wraps Task&lt;WithRawResponse&lt;T&gt;&gt; and provides dual-mode awaiting:
+            - Direct await yields just T (zero-allocation path for common case)
+            - .WithRawResponse() yields WithRawResponse&lt;T&gt; (when raw response metadata is needed)
+            </summary>
+            <typeparam name="T">The type of the parsed response data.</typeparam>
+        </member>
+        <member name="M:Supay.WithRawResponseTask`1.#ctor(System.Threading.Tasks.Task{Supay.WithRawResponse{`0}})">
+            <summary>
+            Creates a new WithRawResponseTask wrapping the given task.
+            </summary>
+        </member>
+        <member name="M:Supay.WithRawResponseTask`1.WithRawResponse">
+            <summary>
+            Returns the underlying task that yields both the data and raw response metadata.
+            </summary>
+        </member>
+        <member name="M:Supay.WithRawResponseTask`1.GetAwaiter">
+            <summary>
+            Gets the custom awaiter that unwraps to just T when awaited.
+            </summary>
+        </member>
+        <member name="M:Supay.WithRawResponseTask`1.ConfigureAwait(System.Boolean)">
+            <summary>
+            Configures the awaiter to continue on the captured context or not.
+            </summary>
+        </member>
+        <member name="M:Supay.WithRawResponseTask`1.op_Implicit(Supay.WithRawResponseTask{`0})~System.Threading.Tasks.Task{`0}">
+            <summary>
+            Implicitly converts WithRawResponseTask&lt;T&gt; to global::System.Threading.Tasks.Task&lt;T&gt; for backward compatibility.
+            The resulting task will yield just the data when awaited.
+            </summary>
+        </member>
+        <member name="T:Supay.WithRawResponseTask`1.Awaiter">
+            <summary>
+            Custom awaiter that unwraps WithRawResponse&lt;T&gt; to just T.
+            </summary>
+        </member>
+        <member name="P:Supay.WithRawResponseTask`1.Awaiter.IsCompleted">
+            <summary>
+            Gets whether the underlying task has completed.
+            </summary>
+        </member>
+        <member name="M:Supay.WithRawResponseTask`1.Awaiter.GetResult">
+            <summary>
+            Gets the result, unwrapping to just the data.
+            </summary>
+        </member>
+        <member name="M:Supay.WithRawResponseTask`1.Awaiter.OnCompleted(System.Action)">
+            <summary>
+            Schedules the continuation action.
+            </summary>
+        </member>
+        <member name="M:Supay.WithRawResponseTask`1.Awaiter.UnsafeOnCompleted(System.Action)">
+            <summary>
+            Schedules the continuation action without capturing the execution context.
+            </summary>
+        </member>
+        <member name="T:Supay.WithRawResponseTask`1.ConfiguredTaskAwaitable">
+            <summary>
+            Awaitable type returned by ConfigureAwait that unwraps to just T.
+            </summary>
+        </member>
+        <member name="M:Supay.WithRawResponseTask`1.ConfiguredTaskAwaitable.GetAwaiter">
+            <summary>
+            Gets the configured awaiter that unwraps to just T.
+            </summary>
+        </member>
+        <member name="T:Supay.WithRawResponseTask`1.ConfiguredTaskAwaitable.ConfiguredAwaiter">
+            <summary>
+            Custom configured awaiter that unwraps WithRawResponse&lt;T&gt; to just T.
+            </summary>
+        </member>
+        <member name="P:Supay.WithRawResponseTask`1.ConfiguredTaskAwaitable.ConfiguredAwaiter.IsCompleted">
+            <summary>
+            Gets whether the underlying task has completed.
+            </summary>
+        </member>
+        <member name="M:Supay.WithRawResponseTask`1.ConfiguredTaskAwaitable.ConfiguredAwaiter.GetResult">
+            <summary>
+            Gets the result, unwrapping to just the data.
+            </summary>
+        </member>
+        <member name="M:Supay.WithRawResponseTask`1.ConfiguredTaskAwaitable.ConfiguredAwaiter.OnCompleted(System.Action)">
+            <summary>
+            Schedules the continuation action.
+            </summary>
+        </member>
+        <member name="M:Supay.WithRawResponseTask`1.ConfiguredTaskAwaitable.ConfiguredAwaiter.UnsafeOnCompleted(System.Action)">
+            <summary>
+            Schedules the continuation action without capturing the execution context.
+            </summary>
+        </member>
+        <member name="T:Supay.WithRawResponseTask">
+            <summary>
+            A task-like type that wraps Task&lt;RawResponse&gt; and provides dual-mode awaiting for endpoints with no response body:
+            - Direct await completes with no value (void semantics)
+            - .WithRawResponse() yields RawResponse (when raw response metadata is needed)
+            </summary>
+        </member>
+        <member name="M:Supay.WithRawResponseTask.#ctor(System.Threading.Tasks.Task{Supay.RawResponse})">
+            <summary>
+            Creates a new WithRawResponseTask wrapping the given task.
+            </summary>
+        </member>
+        <member name="M:Supay.WithRawResponseTask.WithRawResponse">
+            <summary>
+            Returns the underlying task that yields raw response metadata.
+            </summary>
+        </member>
+        <member name="M:Supay.WithRawResponseTask.GetAwaiter">
+            <summary>
+            Awaiter delegates to the non-generic Task, completing with no value.
+            </summary>
+        </member>
+        <member name="M:Supay.WithRawResponseTask.ConfigureAwait(System.Boolean)">
+            <summary>
+            Configures the awaiter to continue on the captured context or not. The configured awaitable completes with no value.
+            </summary>
+        </member>
+        <member name="M:Supay.WithRawResponseTask.op_Implicit(Supay.WithRawResponseTask)~System.Threading.Tasks.Task">
+            <summary>
+            Implicitly converts WithRawResponseTask to global::System.Threading.Tasks.Task for backward compatibility.
+            </summary>
+        </member>
+        <member name="T:Supay.BadGatewayError">
+            <summary>
+            This exception type will be thrown for any non-2XX API responses.
+            </summary>
+        </member>
+        <member name="M:Supay.BadGatewayError.#ctor(System.Object,Supay.RawResponse)">
+            <summary>
+            This exception type will be thrown for any non-2XX API responses.
+            </summary>
+        </member>
+        <member name="T:Supay.BadRequestError">
+            <summary>
+            This exception type will be thrown for any non-2XX API responses.
+            </summary>
+        </member>
+        <member name="M:Supay.BadRequestError.#ctor(Supay.ErrorEnvelope,Supay.RawResponse)">
+            <summary>
+            This exception type will be thrown for any non-2XX API responses.
+            </summary>
+        </member>
+        <member name="P:Supay.BadRequestError.Body">
+            <summary>
+            The body of the response that triggered the exception.
+            </summary>
+        </member>
+        <member name="T:Supay.ConflictError">
+            <summary>
+            This exception type will be thrown for any non-2XX API responses.
+            </summary>
+        </member>
+        <member name="M:Supay.ConflictError.#ctor(Supay.ErrorEnvelope,Supay.RawResponse)">
+            <summary>
+            This exception type will be thrown for any non-2XX API responses.
+            </summary>
+        </member>
+        <member name="P:Supay.ConflictError.Body">
+            <summary>
+            The body of the response that triggered the exception.
+            </summary>
+        </member>
+        <member name="T:Supay.GatewayTimeoutError">
+            <summary>
+            This exception type will be thrown for any non-2XX API responses.
+            </summary>
+        </member>
+        <member name="M:Supay.GatewayTimeoutError.#ctor(Supay.ErrorEnvelope,Supay.RawResponse)">
+            <summary>
+            This exception type will be thrown for any non-2XX API responses.
+            </summary>
+        </member>
+        <member name="P:Supay.GatewayTimeoutError.Body">
+            <summary>
+            The body of the response that triggered the exception.
+            </summary>
+        </member>
+        <member name="T:Supay.InternalServerError">
+            <summary>
+            This exception type will be thrown for any non-2XX API responses.
+            </summary>
+        </member>
+        <member name="M:Supay.InternalServerError.#ctor(Supay.ErrorEnvelope,Supay.RawResponse)">
+            <summary>
+            This exception type will be thrown for any non-2XX API responses.
+            </summary>
+        </member>
+        <member name="P:Supay.InternalServerError.Body">
+            <summary>
+            The body of the response that triggered the exception.
+            </summary>
+        </member>
+        <member name="T:Supay.NotFoundError">
+            <summary>
+            This exception type will be thrown for any non-2XX API responses.
+            </summary>
+        </member>
+        <member name="M:Supay.NotFoundError.#ctor(Supay.ErrorEnvelope,Supay.RawResponse)">
+            <summary>
+            This exception type will be thrown for any non-2XX API responses.
+            </summary>
+        </member>
+        <member name="P:Supay.NotFoundError.Body">
+            <summary>
+            The body of the response that triggered the exception.
+            </summary>
+        </member>
+        <member name="T:Supay.ServiceUnavailableError">
+            <summary>
+            This exception type will be thrown for any non-2XX API responses.
+            </summary>
+        </member>
+        <member name="M:Supay.ServiceUnavailableError.#ctor(Supay.ErrorEnvelope,Supay.RawResponse)">
+            <summary>
+            This exception type will be thrown for any non-2XX API responses.
+            </summary>
+        </member>
+        <member name="P:Supay.ServiceUnavailableError.Body">
+            <summary>
+            The body of the response that triggered the exception.
+            </summary>
+        </member>
+        <member name="T:Supay.TooManyRequestsError">
+            <summary>
+            This exception type will be thrown for any non-2XX API responses.
+            </summary>
+        </member>
+        <member name="M:Supay.TooManyRequestsError.#ctor(Supay.ErrorEnvelope,Supay.RawResponse)">
+            <summary>
+            This exception type will be thrown for any non-2XX API responses.
+            </summary>
+        </member>
+        <member name="P:Supay.TooManyRequestsError.Body">
+            <summary>
+            The body of the response that triggered the exception.
+            </summary>
+        </member>
+        <member name="T:Supay.UnauthorizedError">
+            <summary>
+            This exception type will be thrown for any non-2XX API responses.
+            </summary>
+        </member>
+        <member name="M:Supay.UnauthorizedError.#ctor(Supay.ErrorEnvelope,Supay.RawResponse)">
+            <summary>
+            This exception type will be thrown for any non-2XX API responses.
+            </summary>
+        </member>
+        <member name="P:Supay.UnauthorizedError.Body">
+            <summary>
+            The body of the response that triggered the exception.
+            </summary>
+        </member>
+        <member name="T:Supay.UnprocessableEntityError">
+            <summary>
+            This exception type will be thrown for any non-2XX API responses.
+            </summary>
+        </member>
+        <member name="M:Supay.UnprocessableEntityError.#ctor(Supay.ErrorEnvelope,Supay.RawResponse)">
+            <summary>
+            This exception type will be thrown for any non-2XX API responses.
+            </summary>
+        </member>
+        <member name="P:Supay.UnprocessableEntityError.Body">
+            <summary>
+            The body of the response that triggered the exception.
+            </summary>
+        </member>
+        <member name="M:Supay.IInvoicesClient.CreateAsync(Supay.MinimalInvoiceRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <summary>
+            Persiste una factura en estado PENDING sin enviarla al SIAT.
+            Para crear y emitir en una sola llamada usa `/v1/invoices/emit`.
+            </summary>
+        </member>
+        <member name="M:Supay.IInvoicesClient.EmitAsync(Supay.MinimalInvoiceRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <summary>
+            ACCEPTED/OBSERVED: respuesta SIAT. OFFLINE: timeout/caída, trae XML
+            firmado + contingencyEventId. REJECTED: corregir y crear una factura nueva.
+            No hay Idempotency-Key: ante timeout sin respuesta, concilie consultando
+            las facturas del POS por fecha antes de reintentar. Si la respuesta trae
+            `Location` o `error.invoiceId`, la factura ya existe. Sector 30 -&gt; 400.
+            </summary>
+        </member>
+        <member name="M:Supay.IInvoicesClient.EmitByIdAsync(Supay.EmitByIdInvoicesRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <summary>
+            Emite una factura PENDING ya creada con POST /v1/invoices.
+            </summary>
+        </member>
+        <member name="M:Supay.InvoicesClient.ListAsync(Supay.ListInvoicesRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Invoices.ListAsync(new ListInvoicesRequest());
+            </code></example>
+        </member>
+        <member name="M:Supay.InvoicesClient.CreateAsync(Supay.MinimalInvoiceRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <summary>
+            Persiste una factura en estado PENDING sin enviarla al SIAT.
+            Para crear y emitir en una sola llamada usa `/v1/invoices/emit`.
+            </summary>
+            <example><code>
+            await client.Invoices.CreateAsync(
+                new MinimalInvoiceRequest
+                {
+                    PosId = "posId",
+                    Customer = new MinimalInvoiceCustomer { DocumentNumber = "documentNumber", Name = "name" },
+                }
+            );
+            </code></example>
+        </member>
+        <member name="M:Supay.InvoicesClient.EmitAsync(Supay.MinimalInvoiceRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <summary>
+            ACCEPTED/OBSERVED: respuesta SIAT. OFFLINE: timeout/caída, trae XML
+            firmado + contingencyEventId. REJECTED: corregir y crear una factura nueva.
+            No hay Idempotency-Key: ante timeout sin respuesta, concilie consultando
+            las facturas del POS por fecha antes de reintentar. Si la respuesta trae
+            `Location` o `error.invoiceId`, la factura ya existe. Sector 30 -&gt; 400.
+            </summary>
+            <example><code>
+            await client.Invoices.EmitAsync(
+                new MinimalInvoiceRequest
+                {
+                    PosId = "posId",
+                    Customer = new MinimalInvoiceCustomer { DocumentNumber = "documentNumber", Name = "name" },
+                }
+            );
+            </code></example>
+        </member>
+        <member name="M:Supay.InvoicesClient.ListSectorsAsync(Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Invoices.ListSectorsAsync();
+            </code></example>
+        </member>
+        <member name="M:Supay.InvoicesClient.EmitByIdAsync(Supay.EmitByIdInvoicesRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <summary>
+            Emite una factura PENDING ya creada con POST /v1/invoices.
+            </summary>
+            <example><code>
+            await client.Invoices.EmitByIdAsync(new EmitByIdInvoicesRequest { Id = "id" });
+            </code></example>
+        </member>
+        <member name="M:Supay.InvoicesClient.GetAsync(Supay.GetInvoicesRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Invoices.GetAsync(new GetInvoicesRequest { Id = "id" });
+            </code></example>
+        </member>
+        <member name="M:Supay.InvoicesClient.GetSiatStatusAsync(Supay.GetSiatStatusInvoicesRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Invoices.GetSiatStatusAsync(new GetSiatStatusInvoicesRequest { Id = "id" });
+            </code></example>
+        </member>
+        <member name="M:Supay.InvoicesClient.AnnulAsync(Supay.AnnulRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Invoices.AnnulAsync(new AnnulRequest { Id = "id" });
+            </code></example>
+        </member>
+        <member name="M:Supay.InvoicesClient.RevertAnnulAsync(Supay.RevertAnnulInvoicesRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Invoices.RevertAnnulAsync(new RevertAnnulInvoicesRequest { Id = "id" });
+            </code></example>
+        </member>
+        <member name="M:Supay.InvoicesClient.DownloadXmlAsync(Supay.DownloadXmlInvoicesRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Invoices.DownloadXmlAsync(new DownloadXmlInvoicesRequest { Id = "id" });
+            </code></example>
+        </member>
+        <member name="M:Supay.InvoicesClient.DownloadPdfAsync(Supay.DownloadPdfInvoicesRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Invoices.DownloadPdfAsync(new DownloadPdfInvoicesRequest { Id = "id" });
+            </code></example>
+        </member>
+        <member name="M:Supay.AnnulRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.DownloadPdfInvoicesRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.DownloadXmlInvoicesRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.EmitByIdInvoicesRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="P:Supay.GetInvoicesRequest.Include">
+            <summary>
+            xml,company,pos,cufd,archivo,all.
+            </summary>
+        </member>
+        <member name="M:Supay.GetInvoicesRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="P:Supay.GetSiatStatusInvoicesRequest.Include">
+            <summary>
+            xml,company,pos,cufd,archivo,all.
+            </summary>
+        </member>
+        <member name="M:Supay.GetSiatStatusInvoicesRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="P:Supay.ListInvoicesRequest.Status">
+            <summary>
+            Uno o varios estados separados por coma.
+            </summary>
+        </member>
+        <member name="M:Supay.ListInvoicesRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.RevertAnnulInvoicesRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.PosClient.ListAsync(Supay.ListPosRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Pos.ListAsync(new ListPosRequest());
+            </code></example>
+        </member>
+        <member name="M:Supay.PosClient.CreateAsync(Supay.CreatePosRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Pos.CreateAsync(
+                new CreatePosRequest
+                {
+                    BranchId = "branchId",
+                    Name = "name",
+                    Description = "description",
+                }
+            );
+            </code></example>
+        </member>
+        <member name="M:Supay.PosClient.GetAsync(Supay.GetPosRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Pos.GetAsync(new GetPosRequest { Id = "id" });
+            </code></example>
+        </member>
+        <member name="M:Supay.PosClient.DeleteAsync(Supay.DeletePosRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Pos.DeleteAsync(new DeletePosRequest { Id = "id" });
+            </code></example>
+        </member>
+        <member name="M:Supay.PosClient.UpdateAsync(Supay.UpdatePosRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Pos.UpdateAsync(new UpdatePosRequest { Id = "id" });
+            </code></example>
+        </member>
+        <member name="M:Supay.CreatePosRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.DeletePosRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.GetPosRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.ListPosRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.UpdatePosRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="P:Supay.BulkRequest.InvoiceIds">
+            <summary>
+            Si se omite, se envían las facturas PENDING del POS (emisión masiva sector 30).
+            </summary>
+        </member>
+        <member name="M:Supay.BulkRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.GetCatalogSiatRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="P:Supay.PackageRequest.InvoiceIds">
+            <summary>
+            Si se omite, se envían las facturas OFFLINE pendientes del POS (contingencia).
+            </summary>
+        </member>
+        <member name="M:Supay.PackageRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.RequestCufdSiatRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.RequestCuisSiatRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.SetupRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.SignificantEventRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="P:Supay.SyncCatalogsSiatRequest.Operation">
+            <summary>
+            Si se omite sincroniza todo; si no solo esa operación.
+            </summary>
+        </member>
+        <member name="M:Supay.SyncCatalogsSiatRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.ValidateBulkSiatRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.ValidatePackageSiatRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.SiatClient.SetupAsync(Supay.SetupRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Siat.SetupAsync(new SetupRequest { PosId = "posId" });
+            </code></example>
+        </member>
+        <member name="M:Supay.SiatClient.RequestCuisAsync(Supay.RequestCuisSiatRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Siat.RequestCuisAsync(new RequestCuisSiatRequest { PosId = "posId" });
+            </code></example>
+        </member>
+        <member name="M:Supay.SiatClient.RequestCufdAsync(Supay.RequestCufdSiatRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Siat.RequestCufdAsync(new RequestCufdSiatRequest { PosId = "posId" });
+            </code></example>
+        </member>
+        <member name="M:Supay.SiatClient.SyncCatalogsAsync(Supay.SyncCatalogsSiatRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Siat.SyncCatalogsAsync(new SyncCatalogsSiatRequest { PosId = "posId" });
+            </code></example>
+        </member>
+        <member name="M:Supay.SiatClient.RegisterSignificantEventAsync(Supay.SignificantEventRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Siat.RegisterSignificantEventAsync(
+                new SignificantEventRequest
+                {
+                    PosId = "posId",
+                    CodigoMotivoEvento = 1,
+                    Descripcion = "descripcion",
+                    CufdEvento = "cufdEvento",
+                    FechaHoraInicioEvento = new DateTime(2024, 01, 15, 09, 30, 00, 000),
+                    FechaHoraFinEvento = new DateTime(2024, 01, 15, 09, 30, 00, 000),
+                }
+            );
+            </code></example>
+        </member>
+        <member name="M:Supay.SiatClient.SendPackageAsync(Supay.PackageRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Siat.SendPackageAsync(new PackageRequest { PosId = "posId" });
+            </code></example>
+        </member>
+        <member name="M:Supay.SiatClient.ValidatePackageAsync(Supay.ValidatePackageSiatRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Siat.ValidatePackageAsync(new ValidatePackageSiatRequest { BatchId = "batchId" });
+            </code></example>
+        </member>
+        <member name="M:Supay.SiatClient.SendBulkAsync(Supay.BulkRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Siat.SendBulkAsync(new BulkRequest { PosId = "posId" });
+            </code></example>
+        </member>
+        <member name="M:Supay.SiatClient.ValidateBulkAsync(Supay.ValidateBulkSiatRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Siat.ValidateBulkAsync(new ValidateBulkSiatRequest { BatchId = "batchId" });
+            </code></example>
+        </member>
+        <member name="M:Supay.SiatClient.ListCatalogsAsync(Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Siat.ListCatalogsAsync();
+            </code></example>
+        </member>
+        <member name="M:Supay.SiatClient.GetCatalogAsync(Supay.GetCatalogSiatRequest,Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.Siat.GetCatalogAsync(new GetCatalogSiatRequest { Tipo = "tipo" });
+            </code></example>
+        </member>
+        <member name="M:Supay.SystemClient.HealthCheckAsync(Supay.RequestOptions,System.Threading.CancellationToken)">
+            <example><code>
+            await client.System.HealthCheckAsync();
+            </code></example>
+        </member>
+        <member name="M:Supay.BatchCompany.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.BatchPointOfSale.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.BatchResult.ToString">
+            <inheritdoc />
+        </member>
+        <member name="P:Supay.BatchResultStatus.Value">
+            <summary>
+            The string value of the enum.
+            </summary>
+        </member>
+        <member name="M:Supay.BatchResultStatus.FromCustom(System.String)">
+            <summary>
+            Create a string enum with the given value.
+            </summary>
+        </member>
+        <member name="M:Supay.BatchResultStatus.ToString">
+            <summary>
+            Returns the string value of the enum.
+            </summary>
+        </member>
+        <member name="T:Supay.BatchResultStatus.Values">
+            <summary>
+            Constant strings for enum values
+            </summary>
+        </member>
+        <member name="M:Supay.Branch.ToString">
+            <inheritdoc />
+        </member>
+        <member name="T:Supay.BranchList">
+            <summary>
+            Lista no paginada; `total` es la cantidad de sucursales.
+            </summary>
+        </member>
+        <member name="M:Supay.BranchList.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.CatalogCodigoDesc.ToString">
+            <inheritdoc />
+        </member>
+        <member name="T:Supay.CatalogReadiness">
+            <summary>
+            Lista de requisitos faltantes para emitir. Además de las operaciones de
+            catálogo, `missing` puede incluir "certificate" (sin certificado P12
+            activo) o "certificate_expired" (certificado vencido).
+            </summary>
+        </member>
+        <member name="M:Supay.CatalogReadiness.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.CatalogSyncState.ToString">
+            <inheritdoc />
+        </member>
+        <member name="P:Supay.CatalogSyncStateStatus.Value">
+            <summary>
+            The string value of the enum.
+            </summary>
+        </member>
+        <member name="M:Supay.CatalogSyncStateStatus.FromCustom(System.String)">
+            <summary>
+            Create a string enum with the given value.
+            </summary>
+        </member>
+        <member name="M:Supay.CatalogSyncStateStatus.ToString">
+            <summary>
+            Returns the string value of the enum.
+            </summary>
+        </member>
+        <member name="T:Supay.CatalogSyncStateStatus.Values">
+            <summary>
+            Constant strings for enum values
+            </summary>
+        </member>
+        <member name="M:Supay.Company.ToString">
+            <inheritdoc />
+        </member>
+        <member name="P:Supay.CompanyAmbiente.Value">
+            <summary>
+            The string value of the enum.
+            </summary>
+        </member>
+        <member name="M:Supay.CompanyAmbiente.FromCustom(System.String)">
+            <summary>
+            Create a string enum with the given value.
+            </summary>
+        </member>
+        <member name="M:Supay.CompanyAmbiente.ToString">
+            <summary>
+            Returns the string value of the enum.
+            </summary>
+        </member>
+        <member name="T:Supay.CompanyAmbiente.Values">
+            <summary>
+            Constant strings for enum values
+            </summary>
+        </member>
+        <member name="M:Supay.CufdRecord.ToString">
+            <inheritdoc />
+        </member>
+        <member name="T:Supay.CufdResult">
+            <summary>
+            Respuesta de POST /v1/siat/cufd. `fechaVigencia` es RFC3339.
+            </summary>
+        </member>
+        <member name="M:Supay.CufdResult.ToString">
+            <inheritdoc />
+        </member>
+        <member name="T:Supay.CuisResponse">
+            <summary>
+            CUIS embebido en SetupResult (solo si se solicitó uno nuevo).
+            </summary>
+        </member>
+        <member name="M:Supay.CuisResponse.ToString">
+            <inheritdoc />
+        </member>
+        <member name="T:Supay.CuisResult">
+            <summary>
+            Respuesta de POST /v1/siat/cuis. `fechaVigencia` es RFC3339.
+            </summary>
+        </member>
+        <member name="M:Supay.CuisResult.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.DocumentoSectorItem.ToString">
+            <inheritdoc />
+        </member>
+        <member name="P:Supay.DocumentType.Value">
+            <summary>
+            The string value of the enum.
+            </summary>
+        </member>
+        <member name="M:Supay.DocumentType.FromCustom(System.String)">
+            <summary>
+            Create a string enum with the given value.
+            </summary>
+        </member>
+        <member name="M:Supay.DocumentType.ToString">
+            <summary>
+            Returns the string value of the enum.
+            </summary>
+        </member>
+        <member name="T:Supay.DocumentType.Values">
+            <summary>
+            Constant strings for enum values
+            </summary>
+        </member>
+        <member name="M:Supay.EmisionBootstrapResult.ToString">
+            <inheritdoc />
+        </member>
+        <member name="P:Supay.EmissionType.Value">
+            <summary>
+            The string value of the enum.
+            </summary>
+        </member>
+        <member name="M:Supay.EmissionType.FromCustom(System.String)">
+            <summary>
+            Create a string enum with the given value.
+            </summary>
+        </member>
+        <member name="M:Supay.EmissionType.ToString">
+            <summary>
+            Returns the string value of the enum.
+            </summary>
+        </member>
+        <member name="T:Supay.EmissionType.Values">
+            <summary>
+            Constant strings for enum values
+            </summary>
+        </member>
+        <member name="M:Supay.ErrorBody.ToString">
+            <inheritdoc />
+        </member>
+        <member name="P:Supay.ErrorBodyCode.Value">
+            <summary>
+            The string value of the enum.
+            </summary>
+        </member>
+        <member name="M:Supay.ErrorBodyCode.FromCustom(System.String)">
+            <summary>
+            Create a string enum with the given value.
+            </summary>
+        </member>
+        <member name="M:Supay.ErrorBodyCode.ToString">
+            <summary>
+            Returns the string value of the enum.
+            </summary>
+        </member>
+        <member name="T:Supay.ErrorBodyCode.Values">
+            <summary>
+            Constant strings for enum values
+            </summary>
+        </member>
+        <member name="M:Supay.ErrorDetail.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.ErrorEnvelope.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.FiscalEventResult.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.FiscalMessage.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.FiscalPackageResult.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.HealthStatus.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.Invoice.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.InvoiceCustomer.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.InvoiceItem.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.InvoiceList.ToString">
+            <inheritdoc />
+        </member>
+        <member name="P:Supay.InvoiceStatus.Value">
+            <summary>
+            The string value of the enum.
+            </summary>
+        </member>
+        <member name="M:Supay.InvoiceStatus.FromCustom(System.String)">
+            <summary>
+            Create a string enum with the given value.
+            </summary>
+        </member>
+        <member name="M:Supay.InvoiceStatus.ToString">
+            <summary>
+            Returns the string value of the enum.
+            </summary>
+        </member>
+        <member name="T:Supay.InvoiceStatus.Values">
+            <summary>
+            Constant strings for enum values
+            </summary>
+        </member>
+        <member name="P:Supay.InvoiceType.Value">
+            <summary>
+            The string value of the enum.
+            </summary>
+        </member>
+        <member name="M:Supay.InvoiceType.FromCustom(System.String)">
+            <summary>
+            Create a string enum with the given value.
+            </summary>
+        </member>
+        <member name="M:Supay.InvoiceType.ToString">
+            <summary>
+            Returns the string value of the enum.
+            </summary>
+        </member>
+        <member name="T:Supay.InvoiceType.Values">
+            <summary>
+            Constant strings for enum values
+            </summary>
+        </member>
+        <member name="M:Supay.MinimalInvoiceCustomer.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.MinimalInvoiceItem.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.MinimalInvoicePayment.ToString">
+            <inheritdoc />
+        </member>
+        <member name="P:Supay.MinimalInvoiceRequest.PosId">
+            <summary>
+            Punto de venta con CUIS/CUFD vigente.
+            </summary>
+        </member>
+        <member name="P:Supay.MinimalInvoiceRequest.Sector">
+            <summary>
+            Perfil sectorial. "auto" infiere el sector; también acepta el código
+            como string ("1", "11", "24", "30", ...) o alias: "sale"/"venta"/
+            "compraventa" (=1) y "education"/"educacion"/"educativo" (=11).
+            </summary>
+        </member>
+        <member name="P:Supay.MinimalInvoiceRequest.Data">
+            <summary>
+            {} para sector 1.
+            </summary>
+        </member>
+        <member name="P:Supay.MinimalInvoiceRequest.Layout">
+            <summary>
+            Solo sector 24.
+            </summary>
+        </member>
+        <member name="P:Supay.MinimalInvoiceRequest.ReferenceInvoiceId">
+            <summary>
+            Solo ajustes.
+            </summary>
+        </member>
+        <member name="P:Supay.MinimalInvoiceRequest.Total">
+            <summary>
+            Solo sectores sin detalle.
+            </summary>
+        </member>
+        <member name="M:Supay.MinimalInvoiceRequest.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.PackageResult.ToString">
+            <inheritdoc />
+        </member>
+        <member name="P:Supay.PointOfSale.Cuis">
+            <summary>
+            Código CUIS vigente; null si aún no se solicitó. Se obtiene con POST /v1/siat/setup o /v1/siat/cuis.
+            </summary>
+        </member>
+        <member name="M:Supay.PointOfSale.ToString">
+            <inheritdoc />
+        </member>
+        <member name="T:Supay.PointOfSaleList">
+            <summary>
+            Lista no paginada; `total` es la cantidad de puntos de venta.
+            </summary>
+        </member>
+        <member name="M:Supay.PointOfSaleList.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.ProductosSinResult.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.SectorField.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.SectorProfile.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.SetupResult.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.SiatActividad.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.SiatCatalogResult.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.SiatLeyenda.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.SiatMensaje.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.SignificantEventResult.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.SinProduct.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.SyncOperationError.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:Supay.SyncOperationResult.ToString">
+            <inheritdoc />
+        </member>
+        <member name="P:Supay.SyncOperationResultStatus.Value">
+            <summary>
+            The string value of the enum.
+            </summary>
+        </member>
+        <member name="M:Supay.SyncOperationResultStatus.FromCustom(System.String)">
+            <summary>
+            Create a string enum with the given value.
+            </summary>
+        </member>
+        <member name="M:Supay.SyncOperationResultStatus.ToString">
+            <summary>
+            Returns the string value of the enum.
+            </summary>
+        </member>
+        <member name="T:Supay.SyncOperationResultStatus.Values">
+            <summary>
+            Constant strings for enum values
+            </summary>
+        </member>
+        <member name="M:Supay.SyncSummary.ToString">
+            <inheritdoc />
+        </member>
+        <member name="T:System.Runtime.CompilerServices.OverloadResolutionPriorityAttribute">
+            <summary>
+            Specifies the priority of a member in overload resolution. When unspecified, the default priority is 0.
+            </summary>
+        </member>
+        <member name="M:System.Runtime.CompilerServices.OverloadResolutionPriorityAttribute.#ctor(System.Int32)">
+            <summary>
+            Initializes a new instance of the <see cref="T:System.Runtime.CompilerServices.OverloadResolutionPriorityAttribute"/> class.
+            </summary>
+            <param name="priority">The priority of the attributed member. Higher numbers are prioritized, lower numbers are deprioritized. 0 is the default if no attribute is present.</param>
+        </member>
+        <member name="P:System.Runtime.CompilerServices.OverloadResolutionPriorityAttribute.Priority">
+            <summary>
+            The priority of the member.
+            </summary>
+        </member>
+        <member name="T:System.Runtime.CompilerServices.ParamCollectionAttribute">
+            <summary>
+            Indicates that a method will allow a variable number of arguments in its invocation.
+            </summary>
+        </member>
+        <member name="T:System.Runtime.InteropServices.WasmImportLinkageAttribute">
+            <summary>
+            Specifies that the P/Invoke marked with this attribute should be linked in as a WASM import.
+            </summary>
+            <remarks>
+            See https://webassembly.github.io/spec/core/syntax/modules.html#imports.
+            </remarks>
+        </member>
+        <member name="M:System.Runtime.InteropServices.WasmImportLinkageAttribute.#ctor">
+            <summary>
+            Instance constructor.
+            </summary>
+        </member>
+        <member name="T:System.Diagnostics.CodeAnalysis.FeatureGuardAttribute">
+            <summary>
+            Indicates that the specified public static boolean get-only property
+            guards access to the specified feature.
+            </summary>
+            <remarks>
+            Analyzers can use this to prevent warnings on calls to code that is
+            annotated as requiring that feature, when the callsite is guarded by a
+            call to the property.
+            </remarks>
+        </member>
+        <member name="M:System.Diagnostics.CodeAnalysis.FeatureGuardAttribute.#ctor(System.Type)">
+            <summary>
+            Initializes a new instance of the <see cref="T:System.Diagnostics.CodeAnalysis.FeatureGuardAttribute"/> class
+            with the specified feature type.
+            </summary>
+            <param name="featureType">
+            The type that represents the feature guarded by the property.
+            </param>
+        </member>
+        <member name="P:System.Diagnostics.CodeAnalysis.FeatureGuardAttribute.FeatureType">
+            <summary>
+            The type that represents the feature guarded by the property.
+            </summary>
+        </member>
+        <member name="T:System.Diagnostics.CodeAnalysis.FeatureSwitchDefinitionAttribute">
+            <summary>
+            Indicates that the specified public static boolean get-only property
+            corresponds to the feature switch specified by name.
+            </summary>
+            <remarks>
+            IL rewriters and compilers can use this to substitute the return value
+            of the specified property with the value of the feature switch.
+            </remarks>
+        </member>
+        <member name="M:System.Diagnostics.CodeAnalysis.FeatureSwitchDefinitionAttribute.#ctor(System.String)">
+            <summary>
+            Initializes a new instance of the <see cref="T:System.Diagnostics.CodeAnalysis.FeatureSwitchDefinitionAttribute"/> class
+            with the specified feature switch name.
+            </summary>
+            <param name="switchName">
+            The name of the feature switch that provides the value for the specified property.
+            </param>
+        </member>
+        <member name="P:System.Diagnostics.CodeAnalysis.FeatureSwitchDefinitionAttribute.SwitchName">
+            <summary>
+            The name of the feature switch that provides the value for the specified property.
+            </summary>
+        </member>
+        <member name="T:System.Diagnostics.DebuggerDisableUserUnhandledExceptionsAttribute">
+            <summary>
+            If a .NET Debugger is attached which supports the Debugger.BreakForUserUnhandledException(Exception) API,
+            this attribute will prevent the debugger from breaking on user-unhandled exceptions when the
+            exception is caught by a method with this attribute, unless BreakForUserUnhandledException is called.
+            </summary>
+        </member>
+    </members>
+</doc>
