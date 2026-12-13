@@ -2,21 +2,36 @@
 api:
   specs:
     - openapi: supay-v1.openapi.yml
+
 default-group: local
+
 groups:
   local:
     generators:
-      - name: fern-typescript-sdk
-        version: 3.96.0
+      - name: fernapi/fern-typescript-sdk
+        version: 3.109.3
         output:
           location: local-file-system
           path: ../sdks/typescript
         config:
-          namespaceExport: SupayApi
-          naming:
-            namespace: SupayApi
-            client: Supay
-            error: SupayError
-            timeoutError: SupayTimeoutError
-            environment: SupayEnvironment
-      
+          namespaceExport: Supay
+
+      - name: fernapi/fern-python-sdk
+        version: 5.42.4
+        output:
+          location: local-file-system
+          path: ../sdks/python
+        config:
+          client_class_name: Supay
+          include_union_utils: true
+          pydantic_config:
+            use_pydantic_field_aliases: true
+
+      - name: fernapi/fern-csharp-sdk
+        version: 2.95.2
+        output:
+          location: local-file-system
+          path: ../sdks/dotnet
+        config:
+          namespace: Supay
+          client-class-name: SupayClient

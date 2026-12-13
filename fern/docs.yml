@@ -16,20 +16,20 @@ logo:
   right-text: Supay
 colors:
   accent-primary:
-    light: '#a80f3d'
-    dark: '#ff91ad'
+    light: '#d52b40'
+    dark: '#d52b40'
   background:
     light: '#ffffff'
-    dark: '#0c1017'
+    dark: '#101013'
   border:
     light: '#e5e7eb'
     dark: '#282e39'
   sidebar-background:
     light: '#f9fafb'
-    dark: '#10151e'
+    dark: '#101013'
   header-background:
     light: '#ffffff'
-    dark: '#0c1017'
+    dark: '#101013'
 layout:
   tabs-placement: header
   searchbar-placement: header

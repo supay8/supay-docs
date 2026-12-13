@@ -6,10 +6,14 @@ info:
     Contrato público estable de Supay (multi-tenant, SIAT Bolivia).
     Flujo beta día 1: bootstrap tenant -> sucursal -> punto de venta ->
     setup (CUIS + catálogos + CUFD) -> emit -> get/xml/pdf ->
-    siat-status -> annul. Auth: `X-API-Key` por tenant.
+    siat-status -> annul. Auth del SDK: `X-API-Key` por tenant.
     Fuente de verdad para docs + SDK TypeScript `Supay`.
+    Los endpoints de auth, api keys y certificados pertenecen al dashboard/app,
+    no al SDK: se excluyen con `x-fern-ignore` sin eliminarlos del contrato.
     Ver backend/docs/api-v1.md y docs/API_SPEC.md.
 servers:
+  - url: https://api.supay.dev
+    description: Producción (default). El SDK permite sobrescribir `baseUrl` para instancias self-hosted.
   - url: http://localhost:8081
     description: Local / piloto
 security:
@@ -44,6 +48,7 @@ paths:
     post:
       summary: Registrar usuario
       operationId: signup
+      x-fern-ignore: true
       security: []
       tags: [auth]
       x-fern-sdk-group-name: auth
@@ -67,6 +72,7 @@ paths:
     post:
       summary: Iniciar sesión
       operationId: login
+      x-fern-ignore: true
       security: []
       tags: [auth]
       x-fern-sdk-group-name: auth
@@ -90,6 +96,7 @@ paths:
     get:
       summary: Usuario autenticado
       operationId: getMe
+      x-fern-ignore: true
       security:
         - BearerAuth: []
       tags: [auth]
@@ -106,6 +113,7 @@ paths:
     get:
       summary: Empresas del usuario y su rol
       operationId: listMyCompanies
+      x-fern-ignore: true
       security:
         - BearerAuth: []
       tags: [auth]
@@ -121,6 +129,7 @@ paths:
     post:
       summary: Crear empresa (quedas owner)
       operationId: createMyCompany
+      x-fern-ignore: true
       security:
         - BearerAuth: []
       tags: [auth]
@@ -201,6 +210,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Branch"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "404":
           $ref: "#/components/responses/NotFound"
     put:
@@ -224,6 +235,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Branch"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
     delete:
       summary: Eliminar sucursal
       operationId: deleteBranch
@@ -234,8 +251,12 @@ paths:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
         "204": { description: Eliminada. }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "404":
           $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/pos:
     post:
       summary: Registrar punto de venta
@@ -252,12 +273,18 @@ paths:
       responses:
         "201":
           description: POS creado (codigoPuntoVenta auto si se omite).
+          headers:
+            Location: { schema: { type: string }, description: "/v1/pos/{id}" }
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/PointOfSale"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          $ref: "#/components/responses/Conflict"
     get:
       summary: Listar puntos de venta
       operationId: listPointOfSales
@@ -276,6 +303,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PointOfSaleList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
   /v1/pos/{id}:
     get:
       summary: Obtener punto de venta
@@ -292,6 +321,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PointOfSale"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "404":
           $ref: "#/components/responses/NotFound"
     patch:
@@ -315,10 +346,34 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PointOfSale"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      summary: Eliminar punto de venta
+      operationId: deletePointOfSale
+      tags: [pos]
+      x-fern-sdk-group-name: pos
+      x-fern-sdk-method-name: delete
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "204":
+          description: Eliminado.
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/companies/{id}/certificates:
     post:
       summary: Subir certificado P12
       operationId: uploadCertificate
+      x-fern-ignore: true
       tags: [certificates]
       x-fern-sdk-group-name: certificates
       x-fern-sdk-method-name: upload
@@ -348,6 +403,7 @@ paths:
     get:
       summary: Listar certificados
       operationId: listCertificates
+      x-fern-ignore: true
       tags: [certificates]
       x-fern-sdk-group-name: certificates
       x-fern-sdk-method-name: list
@@ -364,6 +420,7 @@ paths:
     get:
       summary: Certificado activo
       operationId: getActiveCertificate
+      x-fern-ignore: true
       tags: [certificates]
       x-fern-sdk-group-name: certificates
       x-fern-sdk-method-name: getActive
@@ -380,6 +437,7 @@ paths:
     post:
       summary: Crear API key (solo se muestra una vez)
       operationId: createApiKey
+      x-fern-ignore: true
       security:
         - BearerAuth: []
         - ApiKeyAuth: []
@@ -404,6 +462,7 @@ paths:
     get:
       summary: Listar API keys (solo prefijos)
       operationId: listApiKeys
+      x-fern-ignore: true
       security:
         - BearerAuth: []
         - ApiKeyAuth: []
@@ -434,13 +493,23 @@ paths:
               $ref: "#/components/schemas/SetupRequest"
       responses:
         "200":
-          description: CUIS/CUFD vigentes + readiness.
+          description: CUIS/CUFD vigentes + readiness. Re-ejecutar reutiliza credenciales vigentes.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/SetupResult"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/Internal"
+        "503":
+          $ref: "#/components/responses/SiatUnavailable"
   /v1/siat/cuis/{posId}:
     post:
       summary: Solicitar CUIS (fuerza renovación)
@@ -457,6 +526,16 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CuisResult"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/Internal"
         "503":
           $ref: "#/components/responses/SiatUnavailable"
   /v1/siat/cufd/{posId}:
@@ -475,8 +554,18 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CufdResult"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "409":
           $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/Internal"
+        "503":
+          $ref: "#/components/responses/SiatUnavailable"
   /v1/siat/sync/{posId}:
     post:
       summary: Sincronizar catálogos SIAT
@@ -498,12 +587,18 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/SyncSummary"
-        "403":
-          description: Fallo single-operation.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "502":
+          description: El SIAT respondió con error al sincronizar; el cuerpo trae el detalle por operación.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/SyncSummary"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/Internal"
   /v1/siat/events/{posId}:
     post:
       summary: Registrar evento significativo (contingencia)
@@ -526,8 +621,18 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/SignificantEventResult"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "409":
           $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/SiatRejected"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/SiatUnavailable"
   /v1/siat/packages/{posId}:
     post:
       summary: Enviar paquete offline (contingencia)
@@ -548,9 +653,20 @@ paths:
           description: Paquete enviado.
           content:
             application/json:
-              schema: { type: object }
+              schema:
+                $ref: "#/components/schemas/PackageResult"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/SiatRejected"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/SiatUnavailable"
   /v1/siat/packages/{batchId}/validate:
     post:
       summary: Validar lote antes de enviar
@@ -565,7 +681,16 @@ paths:
           description: Resultado de validación.
           content:
             application/json:
-              schema: { type: object }
+              schema:
+                $ref: "#/components/schemas/PackageResult"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
   /v1/siat/bulk/{posId}:
     post:
       summary: Emisión masiva (única vía sector 30)
@@ -579,19 +704,32 @@ paths:
         required: true
         content:
           application/json:
-            schema: { type: object }
+            schema:
+              $ref: "#/components/schemas/BulkRequest"
       responses:
         "200":
           description: Lote masivo enviado.
           content:
             application/json:
-              schema: { type: object }
+              schema:
+                $ref: "#/components/schemas/PackageResult"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/SiatRejected"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/SiatUnavailable"
   /v1/siat/sign/{posId}:
     post:
       summary: Firmar un XML con el certificado del POS
       operationId: signInvoiceXml
+      x-fern-ignore: true
       tags: [siat]
       x-fern-sdk-group-name: siat
       x-fern-sdk-method-name: signXml
@@ -614,6 +752,7 @@ paths:
     post:
       summary: Enviar compras (recepción de compras SIAT)
       operationId: sendPurchases
+      x-fern-ignore: true
       tags: [siat]
       x-fern-sdk-group-name: siat
       x-fern-sdk-method-name: sendPurchases
@@ -645,11 +784,21 @@ paths:
           description: Resultado de validación.
           content:
             application/json:
-              schema: { type: object }
+              schema:
+                $ref: "#/components/schemas/PackageResult"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
   /v1/siat/adjustments/{posId}:
     post:
       summary: Documento de ajuste (deprecado, usar notas por invoices)
       operationId: sendAdjustmentDocument
+      x-fern-ignore: true
       deprecated: true
       tags: [siat]
       x-fern-sdk-group-name: siat
@@ -676,10 +825,13 @@ paths:
       x-fern-sdk-method-name: listCatalogs
       responses:
         "200":
-          description: Catálogos.
+          description: Catálogos agrupados por tipo.
           content:
             application/json:
-              schema: { type: object }
+              schema:
+                $ref: "#/components/schemas/SiatCatalogsAll"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
   /v1/siat/catalogs/{tipo}:
     get:
       summary: Catálogo SIAT crudo por tipo
@@ -694,7 +846,10 @@ paths:
           description: Catálogo.
           content:
             application/json:
-              schema: { type: object }
+              schema:
+                $ref: "#/components/schemas/SiatCatalogResult"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
   /v1/companies/{id}/catalogs/readiness:
     get:
       summary: Readiness de catálogos (<24h críticos)
@@ -712,6 +867,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CatalogReadiness"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
   /v1/companies/{id}/catalogs/productos-sin:
     get:
       summary: Productos SIN
@@ -730,7 +887,10 @@ paths:
           description: Productos SIN.
           content:
             application/json:
-              schema: { type: object }
+              schema:
+                $ref: "#/components/schemas/ProductosSinResult"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
   /v1/companies/{id}/catalogs/emision-bootstrap:
     get:
       summary: Bootstrap combinado para emisión
@@ -746,17 +906,57 @@ paths:
           description: Bootstrap.
           content:
             application/json:
-              schema: { type: object }
+              schema:
+                $ref: "#/components/schemas/EmisionBootstrapResult"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
   /v1/invoices:
+    post:
+      summary: Crear borrador de factura
+      operationId: createInvoice
+      tags: [invoices]
+      x-fern-sdk-group-name: invoices
+      x-fern-sdk-method-name: create
+      description: |
+        Persiste una factura en estado PENDING sin enviarla al SIAT.
+        Para crear y emitir en una sola llamada usa `/v1/invoices/emit`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MinimalInvoiceRequest"
+      responses:
+        "201":
+          description: Factura creada.
+          headers:
+            Location: { schema: { type: string }, description: "/v1/invoices/{id}" }
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/Internal"
     get:
-      summary: Listar facturas por POS
+      summary: Listar facturas
       operationId: listInvoices
       tags: [invoices]
       x-fern-sdk-group-name: invoices
       x-fern-sdk-method-name: list
       parameters:
-        - { name: posId, in: query, required: true, schema: { type: string } }
-        - { name: status, in: query, required: false, schema: { type: string } }
+        - { name: posId, in: query, required: false, schema: { type: string } }
+        - { name: status, in: query, required: false, schema: { type: string }, description: Uno o varios estados separados por coma. }
+        - { name: q, in: query, required: false, schema: { type: string } }
+        - { name: from, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: to, in: query, required: false, schema: { type: string, format: date-time } }
         - { name: limit, in: query, required: false, schema: { type: integer } }
         - { name: offset, in: query, required: false, schema: { type: integer } }
       responses:
@@ -766,6 +966,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/InvoiceList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
   /v1/invoices/emit:
     post:
       summary: Crear y emitir en el mismo request (ruta estrella)
@@ -775,8 +979,10 @@ paths:
       x-fern-sdk-method-name: emit
       description: |
         ACCEPTED/OBSERVED: respuesta SIAT. OFFLINE: timeout/caída, trae XML
-        firmado + contingencyEventId. REJECTED: corregir y crear una factura nueva. Para conciliación,
-        consulte la factura existente por ID y conserve su CUF. Sector 30 -> 400.
+        firmado + contingencyEventId. REJECTED: corregir y crear una factura nueva.
+        No hay Idempotency-Key: ante timeout sin respuesta, concilie consultando
+        las facturas del POS por fecha antes de reintentar. Si la respuesta trae
+        `Location` o `error.invoiceId`, la factura ya existe. Sector 30 -> 400.
       requestBody:
         required: true
         content:
@@ -794,10 +1000,22 @@ paths:
                 $ref: "#/components/schemas/Invoice"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          $ref: "#/components/responses/Conflict"
         "422":
           $ref: "#/components/responses/SiatRejected"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/Internal"
+        "502":
+          $ref: "#/components/responses/BadGateway"
         "503":
           $ref: "#/components/responses/SiatUnavailable"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/invoices/sectors:
     get:
       summary: Catálogo de sectores y campos data
@@ -812,6 +1030,47 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/SectorList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /v1/invoices/{id}/emit:
+    post:
+      summary: Emitir un borrador existente por ID
+      operationId: emitInvoiceById
+      tags: [invoices]
+      x-fern-sdk-group-name: invoices
+      x-fern-sdk-method-name: emitById
+      description: Emite una factura PENDING ya creada con POST /v1/invoices.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Factura emitida.
+          headers:
+            Location: { schema: { type: string }, description: "/v1/invoices/{id}" }
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/SiatRejected"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/Internal"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+        "503":
+          $ref: "#/components/responses/SiatUnavailable"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/invoices/{id}:
     get:
       summary: Obtener factura por ID
@@ -833,6 +1092,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Invoice"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "404":
           $ref: "#/components/responses/NotFound"
   /v1/invoices/{id}/siat-status:
@@ -844,6 +1105,11 @@ paths:
       x-fern-sdk-method-name: getSiatStatus
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
+        - name: include
+          in: query
+          required: false
+          schema: { type: string }
+          description: xml,company,pos,cufd,archivo,all.
       responses:
         "200":
           description: Factura con estado SIAT.
@@ -851,6 +1117,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Invoice"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "404":
           $ref: "#/components/responses/NotFound"
   /v1/invoices/{id}/annul:
@@ -875,6 +1143,16 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Invoice"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/SiatRejected"
   /v1/invoices/{id}/annul/revert:
     post:
       summary: Revertir anulación
@@ -891,6 +1169,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Invoice"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/invoices/{id}/xml:
     get:
       summary: Descargar XML firmado
@@ -906,6 +1190,8 @@ paths:
           content:
             application/xml:
               schema: { type: string }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
@@ -929,6 +1215,8 @@ paths:
           content:
             application/pdf:
               schema: { type: string, format: binary }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "404":
           $ref: "#/components/responses/NotFound"
 components:
@@ -978,6 +1266,30 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/ErrorEnvelope"
+    RateLimited:
+      description: 429 RATE_LIMITED.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    Internal:
+      description: 500 INTERNAL.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    BadGateway:
+      description: 502 respuesta inválida o error upstream.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    GatewayTimeout:
+      description: 504 timeout del upstream fiscal.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
   schemas:
     HealthStatus:
       type: object
@@ -1010,14 +1322,13 @@ components:
         name: { type: string }
         address: { type: string }
         active: { type: boolean }
-        createdAt: { type: string }
+        createdAt: { type: string, format: date-time }
     BranchList:
       type: object
+      description: Lista no paginada; `total` es la cantidad de sucursales.
       properties:
         items: { type: array, items: { $ref: "#/components/schemas/Branch" } }
         total: { type: integer }
-        limit: { type: integer }
-        offset: { type: integer }
     CreatePosRequest:
       type: object
       additionalProperties: false
@@ -1027,7 +1338,6 @@ components:
         name: { type: string }
         description: { type: string }
         tipoPuntoVenta: { type: integer, default: 2 }
-        cuis: { type: string, nullable: true }
         isActive: { type: boolean, default: true }
     UpdatePosRequest:
       type: object
@@ -1036,7 +1346,6 @@ components:
         description: { type: string }
         branchId: { type: string, format: uuid }
         tipoPuntoVenta: { type: integer }
-        cuis: { type: string }
         isActive: { type: boolean }
     PointOfSale:
       type: object
@@ -1049,11 +1358,15 @@ components:
         name: { type: string }
         description: { type: string }
         tipoPuntoVenta: { type: integer }
-        cuis: { type: string, nullable: true }
+        cuis:
+          type: string
+          nullable: true
+          description: Código CUIS vigente; null si aún no se solicitó. Se obtiene con POST /v1/siat/setup o /v1/siat/cuis.
         isActive: { type: boolean }
-        createdAt: { type: string }
+        createdAt: { type: string, format: date-time }
     PointOfSaleList:
       type: object
+      description: Lista no paginada; `total` es la cantidad de puntos de venta.
       properties:
         items: { type: array, items: { $ref: "#/components/schemas/PointOfSale" } }
         total: { type: integer }
@@ -1066,59 +1379,142 @@ components:
     SetupResult:
       type: object
       properties:
-        cuis: { type: object }
-        cufd: { type: object }
-        operations: { type: array, items: { type: object } }
-        errors: { type: array, items: { type: object } }
-        readiness: { $ref: "#/components/schemas/CatalogReadiness" }
+        requestId: { type: string }
+        cuis:
+          $ref: "#/components/schemas/CuisResponse"
+        cufd:
+          $ref: "#/components/schemas/CufdRecord"
+        operations:
+          type: array
+          items: { $ref: "#/components/schemas/SyncOperationResult" }
+        errors:
+          type: array
+          items: { $ref: "#/components/schemas/SyncOperationError" }
+        readiness:
+          $ref: "#/components/schemas/CatalogReadiness"
     CuisResult:
       type: object
+      description: Respuesta de POST /v1/siat/cuis. `fechaVigencia` es RFC3339.
+      required: [success, cuis, fechaVigencia]
       properties:
         success: { type: boolean }
         cuis: { type: string }
-        fechaVigencia: { type: string }
+        fechaVigencia: { type: string, format: date-time }
+        mensajes:
+          type: array
+          items: { $ref: "#/components/schemas/FiscalMessage" }
+    CuisResponse:
+      type: object
+      description: CUIS embebido en SetupResult (solo si se solicitó uno nuevo).
+      properties:
+        codigo: { type: string }
+        fechaVigencia: { type: string, format: date-time }
+        transaccion: { type: boolean }
+        mensajes:
+          type: array
+          items: { $ref: "#/components/schemas/FiscalMessage" }
     CufdResult:
       type: object
+      description: Respuesta de POST /v1/siat/cufd. `fechaVigencia` es RFC3339.
+      required: [success, cufd, fechaVigencia, codigoControl]
       properties:
-        company:
-          $ref: '#/components/schemas/Company'
-        pos:
-          $ref: '#/components/schemas/PointOfSale'
-        response:
-          type: object
+        success: { type: boolean }
+        cufd: { type: string }
+        fechaVigencia: { type: string, format: date-time }
+        codigoControl: { type: string }
+        direccion: { type: string }
+        codigoQr: { type: string, nullable: true }
+        mensajes:
+          type: array
+          items: { $ref: "#/components/schemas/FiscalMessage" }
+    CufdRecord:
+      type: object
+      properties:
+        id: { type: string }
+        posId: { type: string }
+        cufd: { type: string }
+        controlCode: { type: string }
+        direccion: { type: string }
+        codigoQr: { type: string, nullable: true }
+        validFrom: { type: string, format: date-time }
+        validTo: { type: string, format: date-time }
+        active: { type: boolean }
+        createdAt: { type: string, format: date-time }
     SyncSummary:
       type: object
       properties:
-        company: { type: object }
-        pos: { type: object }
+        requestId: { type: string }
+        success: { type: boolean }
+        companyId: { type: string }
+        posId: { type: string }
         operations:
           type: array
-          items:
-            type: object
-            properties:
-              operation: { type: string }
-              transaccion: { type: boolean }
-              codigos: { type: integer }
-              status: { type: string, enum: [SUCCESS, FAILED, EMPTY] }
-              rowsSaved: { type: integer }
-        errors: { type: array, items: { type: object } }
-    CatalogReadiness:
+          items: { $ref: "#/components/schemas/SyncOperationResult" }
+        errors:
+          type: array
+          items: { $ref: "#/components/schemas/SyncOperationError" }
+        readiness:
+          $ref: "#/components/schemas/CatalogReadiness"
+    SyncOperationResult:
+      type: object
+      required: [operation, transaccion, codigos, status, rowsSaved]
+      properties:
+        operation: { type: string }
+        transaccion: { type: boolean }
+        codigos: { type: integer }
+        status: { type: string, enum: [SUCCESS, FAILED, EMPTY] }
+        rowsSaved: { type: integer }
+        fechaHora: { type: string, format: date-time }
+    SyncOperationError:
+      type: object
+      required: [operation, error]
+      properties:
+        problem: {}
+        operation: { type: string }
+        error: { type: string }
+    FiscalMessage:
       type: object
       properties:
+        codigo: { type: integer }
+        descripcion: { type: string }
+    CatalogReadiness:
+      type: object
+      description: |
+        Lista de requisitos faltantes para emitir. Además de las operaciones de
+        catálogo, `missing` puede incluir "certificate" (sin certificado P12
+        activo) o "certificate_expired" (certificado vencido).
+      required: [ready, states]
+      properties:
         ready: { type: boolean }
-        missing: { type: array, items: { type: string } }
-        states: { type: array, items: { type: object } }
+        missing:
+          type: array
+          items: { type: string }
+        states:
+          type: array
+          items: { $ref: "#/components/schemas/CatalogSyncState" }
+    CatalogSyncState:
+      type: object
+      properties:
+        companyId: { type: string }
+        posId: { type: string }
+        operation: { type: string }
+        status: { type: string, enum: [SUCCESS, FAILED, EMPTY] }
+        rowsSaved: { type: integer }
+        syncedAt: { type: string, format: date-time }
+        error: { type: string }
     AnnulRequest:
       type: object
       properties:
         codigoMotivo: { type: integer }
     SignXmlRequest:
+      x-fern-ignore: true
       type: object
       additionalProperties: false
       required: [xml]
       properties:
         xml: { type: string, description: XML sin firmar. }
     SignXmlResult:
+      x-fern-ignore: true
       type: object
       properties:
         company:
@@ -1128,6 +1524,7 @@ components:
         response:
           type: object
     PurchasesRequest:
+      x-fern-ignore: true
       type: object
       properties:
         descripcion: { type: string }
@@ -1139,6 +1536,7 @@ components:
         periodo: { type: integer }
         fechaEnvio: { type: string, format: date-time }
     SignupRequest:
+      x-fern-ignore: true
       type: object
       additionalProperties: false
       required: [name, email, password]
@@ -1147,6 +1545,7 @@ components:
         email: { type: string, format: email }
         password: { type: string, minLength: 8, description: 8 a 72 caracteres. }
     LoginRequest:
+      x-fern-ignore: true
       type: object
       additionalProperties: false
       required: [email, password]
@@ -1154,6 +1553,7 @@ components:
         email: { type: string, format: email }
         password: { type: string }
     SessionResponse:
+      x-fern-ignore: true
       type: object
       properties:
         user: { $ref: "#/components/schemas/User" }
@@ -1161,6 +1561,7 @@ components:
         tokenType: { type: string, example: Bearer }
         expiresAt: { type: string }
     User:
+      x-fern-ignore: true
       type: object
       properties:
         id: { type: string }
@@ -1182,18 +1583,21 @@ components:
         usuarioSiat: { type: string }
         certificateWebhookUrl: { type: string }
         invoiceEmailEnabled: { type: boolean }
-        createdAt: { type: string }
-        updatedAt: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
     CompanyList:
+      x-fern-ignore: true
       type: object
       properties:
         items: { type: array, items: { $ref: "#/components/schemas/Company" } }
         total: { type: integer }
     CreateApiKeyRequest:
+      x-fern-ignore: true
       type: object
       properties:
         name: { type: string, default: default }
     CreateApiKeyResponse:
+      x-fern-ignore: true
       type: object
       properties:
         apiKey: { type: string, description: Solo se muestra una vez. Enviar como X-API-Key. }
@@ -1202,6 +1606,7 @@ components:
         name: { type: string }
         createdAt: { type: string }
     ApiKeyList:
+      x-fern-ignore: true
       type: object
       properties:
         items:
@@ -1216,6 +1621,7 @@ components:
               lastUsedAt: { type: string }
               createdAt: { type: string }
     Certificate:
+      x-fern-ignore: true
       type: object
       properties:
         id: { type: string }
@@ -1229,33 +1635,192 @@ components:
         createdAt: { type: string }
         updatedAt: { type: string }
     CertificateList:
+      x-fern-ignore: true
       type: object
       properties:
         data: { type: array, items: { $ref: "#/components/schemas/Certificate" } }
     SignificantEventRequest:
       type: object
+      required: [codigoMotivoEvento, descripcion, cufdEvento, fechaHoraInicioEvento, fechaHoraFinEvento]
       properties:
         codigoMotivoEvento: { type: integer }
         descripcion: { type: string }
         cufdEvento: { type: string }
-        fechaHoraInicioEvento: { type: string }
-        fechaHoraFinEvento: { type: string }
+        fechaHoraInicioEvento: { type: string, format: date-time }
+        fechaHoraFinEvento: { type: string, format: date-time }
     SignificantEventResult:
       type: object
       properties:
         company:
-          $ref: '#/components/schemas/Company'
+          $ref: '#/components/schemas/BatchCompany'
         pos:
-          $ref: '#/components/schemas/PointOfSale'
+          $ref: '#/components/schemas/BatchPointOfSale'
         response:
-          type: object
+          $ref: '#/components/schemas/FiscalEventResult'
+    FiscalEventResult:
+      type: object
+      properties:
+        transaccion: { type: boolean }
+        codigoRecepcion: { type: string }
+        mensajes:
+          type: array
+          items: { $ref: "#/components/schemas/FiscalMessage" }
     PackageRequest:
       type: object
       properties:
         invoiceIds:
           type: array
           items: { type: string, format: uuid }
-          description: Ausente = auto (facturas OFFLINE pendientes).
+          description: Si se omite, se envían las facturas OFFLINE pendientes del POS (contingencia).
+    BulkRequest:
+      type: object
+      properties:
+        invoiceIds:
+          type: array
+          items: { type: string, format: uuid }
+          description: Si se omite, se envían las facturas PENDING del POS (emisión masiva sector 30).
+    PackageResult:
+      type: object
+      properties:
+        company:
+          $ref: "#/components/schemas/BatchCompany"
+        pos:
+          $ref: "#/components/schemas/BatchPointOfSale"
+        response:
+          $ref: "#/components/schemas/FiscalPackageResult"
+        batches:
+          type: array
+          items: { $ref: "#/components/schemas/BatchResult" }
+    BatchResult:
+      type: object
+      properties:
+        batchId: { type: string }
+        invoiceIds:
+          type: array
+          items: { type: string }
+        status: { type: string, enum: [SENT, ACCEPTED, REJECTED, PENDING_VALIDATION] }
+        response:
+          $ref: "#/components/schemas/FiscalPackageResult"
+        error: { type: string }
+    FiscalPackageResult:
+      type: object
+      properties:
+        transaccion: { type: boolean }
+        codigoEstado: { type: integer }
+        codigoRecepcion: { type: string }
+        mensajes:
+          type: array
+          items: { $ref: "#/components/schemas/FiscalMessage" }
+        archivo: { type: string }
+        hashArchivo: { type: string }
+        cantidadFacturas: { type: integer }
+        cufs:
+          type: array
+          items: { type: string }
+    BatchCompany:
+      type: object
+      properties:
+        id: { type: string }
+        nit: { type: string }
+        businessName: { type: string }
+    BatchPointOfSale:
+      type: object
+      properties:
+        id: { type: string }
+        codigoSucursal: { type: integer }
+        codigoPuntoVenta: { type: integer }
+        description: { type: string }
+    SiatCatalogsAll:
+      type: object
+      description: Mapa tipo de catálogo -> resultado. Se omiten los no configurados.
+      additionalProperties:
+        $ref: "#/components/schemas/SiatCatalogResult"
+    SiatCatalogResult:
+      type: object
+      required: [tipo, cantidad, items]
+      properties:
+        tipo: { type: string }
+        cantidad: { type: integer }
+        items:
+          type: array
+          items: {}
+    ProductosSinResult:
+      type: object
+      required: [items, limit, offset, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/SinProduct" }
+        limit: { type: integer }
+        offset: { type: integer }
+        total: { type: integer, format: int64 }
+    SinProduct:
+      type: object
+      required: [id, companyId, codigoProductoSin, codigoActividad, descripcion, active]
+      properties:
+        id: { type: string }
+        companyId: { type: string }
+        codigoProductoSin: { type: integer, format: int64 }
+        codigoActividad: { type: string }
+        descripcion: { type: string }
+        active: { type: boolean }
+        syncedAt: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    EmisionBootstrapResult:
+      type: object
+      required: [actividades, documentosSector, leyendas, tiposMoneda, metodosPago, unidadesMedida, tiposDocumentoIdentidad, motivosAnulacion]
+      properties:
+        actividades:
+          type: array
+          items: { $ref: "#/components/schemas/SiatActividad" }
+        documentosSector:
+          type: array
+          items: { $ref: "#/components/schemas/DocumentoSectorItem" }
+        leyendas:
+          type: array
+          items: { $ref: "#/components/schemas/SiatLeyenda" }
+        tiposMoneda:
+          type: array
+          items: { $ref: "#/components/schemas/CatalogCodigoDesc" }
+        metodosPago:
+          type: array
+          items: { $ref: "#/components/schemas/CatalogCodigoDesc" }
+        unidadesMedida:
+          type: array
+          items: { $ref: "#/components/schemas/CatalogCodigoDesc" }
+        tiposDocumentoIdentidad:
+          type: array
+          items: { $ref: "#/components/schemas/CatalogCodigoDesc" }
+        motivosAnulacion:
+          type: array
+          items: { $ref: "#/components/schemas/CatalogCodigoDesc" }
+    CatalogCodigoDesc:
+      type: object
+      required: [codigo, descripcion]
+      properties:
+        codigo: { type: integer }
+        descripcion: { type: string }
+    SiatActividad:
+      type: object
+      required: [codigoCaeb, descripcion]
+      properties:
+        codigoCaeb: { type: string }
+        descripcion: { type: string }
+        tipoActividad: { type: string }
+    DocumentoSectorItem:
+      type: object
+      required: [codigoActividad, codigoDocumentoSector, tipoDocumentoSector]
+      properties:
+        codigoActividad: { type: string }
+        codigoDocumentoSector: { type: integer }
+        tipoDocumentoSector: { type: string }
+        nombre: { type: string }
+    SiatLeyenda:
+      type: object
+      properties:
+        codigoActividad: { type: string }
+        descripcionLeyenda: { type: string }
     MinimalInvoiceRequest:
       type: object
       additionalProperties: false
@@ -1266,8 +1831,17 @@ components:
         items:
           type: array
           items: { $ref: "#/components/schemas/MinimalInvoiceItem" }
-        invoiceType: { type: string, default: sale }
-        sector: { type: string, default: auto }
+        invoiceType:
+          allOf:
+            - $ref: "#/components/schemas/InvoiceType"
+          default: sale
+        sector:
+          type: string
+          default: auto
+          description: |
+            Perfil sectorial. "auto" infiere el sector; también acepta el código
+            como string ("1", "11", "24", "30", ...) o alias: "sale"/"venta"/
+            "compraventa" (=1) y "education"/"educacion"/"educativo" (=11).
         data: { type: object, description: "{} para sector 1." }
         layout: { type: string, description: Solo sector 24. }
         referenceInvoiceId: { type: string, format: uuid, description: Solo ajustes. }
@@ -1278,7 +1852,10 @@ components:
       additionalProperties: false
       required: [documentNumber, name]
       properties:
-        documentType: { type: string, default: CI }
+        documentType:
+          allOf:
+            - $ref: "#/components/schemas/DocumentType"
+          default: CI
         documentNumber: { type: string }
         complement: { type: string }
         name: { type: string }
@@ -1381,7 +1958,7 @@ components:
         sectorData:
           type: object
         emissionType:
-          type: string
+          $ref: '#/components/schemas/EmissionType'
         issueDate:
           type: string
           format: date-time
@@ -1413,8 +1990,7 @@ components:
         pos:
           $ref: '#/components/schemas/PointOfSale'
         cufdRecord:
-          type: object
-          nullable: true
+          $ref: '#/components/schemas/CufdRecord'
         xml:
           type: string
           nullable: true
@@ -1435,6 +2011,27 @@ components:
     InvoiceStatus:
       type: string
       enum: [PENDING, SENDING, SENT, ACCEPTED, OBSERVED, OFFLINE, REJECTED, CANCELLED]
+    InvoiceType:
+      type: string
+      description: |
+        Tipo de factura del contrato mínimo. Alias en español aceptados por el
+        backend: "venta"/"compraventa" (sale), "educacion"/"educativo"
+        (education), "nota_credito" (credit_note), "nota_debito" (debit_note).
+      enum: [sale, education, credit_note, debit_note]
+    EmissionType:
+      type: string
+      description: |
+        EN_LINEA: emisión normal en línea. MASIVA: lote sector 30.
+        OFFLINE: contingencia pendiente de envío. CONTINGENCIA: evento
+        significativo registrado.
+      enum: [EN_LINEA, MASIVA, OFFLINE, CONTINGENCIA]
+    DocumentType:
+      type: string
+      description: |
+        Tipo de documento de identidad. Mapeo SIAT: CI=1, CEX=2, PAS=3, NIT=4,
+        OD=5. Alias aceptados: "cedula" (CI), "extranjero" (CEX),
+        "pasaporte" (PAS), "nit" (NIT), "otro" (OD).
+      enum: [CI, CEX, PAS, NIT, OD]
     InvoiceCustomer:
       type: object
       required:
@@ -1448,7 +2045,7 @@ components:
         name:
           type: string
         documentType:
-          type: string
+          $ref: '#/components/schemas/DocumentType'
         documentNumber:
           type: string
         complement:
@@ -1475,9 +2072,10 @@ components:
           type: string
           nullable: true
         codigoProductoSin:
-          type: string
+          type: integer
+          format: int64
           nullable: true
-        unitCode:
+        unidadMedida:
           type: integer
           nullable: true
         quantity:
@@ -1607,6 +2205,7 @@ components:
           type: string
 
     RegisterCompanyRequest:
+      x-fern-ignore: true
       type: object
       required:
       - nit
