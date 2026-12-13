@@ -1,0 +1,12 @@
+{
+  "cliVersion": "5.131.1",
+  "generatorName": "fernapi/fern-csharp-sdk",
+  "generatorVersion": "2.95.2",
+  "generatorConfig": {
+    "namespace": "Supay",
+    "client-class-name": "SupayClient"
+  },
+  "originGitCommit": "fed77800c129606983c607c7bdb55063822b5851",
+  "originGitCommitIsDirty": true,
+  "invokedBy": "manual"
+}

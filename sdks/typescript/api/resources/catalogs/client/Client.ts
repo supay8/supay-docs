@@ -7,7 +7,7 @@ import * as core from "../../../../core/index.js";
 import * as environments from "../../../../environments.js";
 import { handleNonStatusCodeError } from "../../../../errors/handleNonStatusCodeError.js";
 import * as errors from "../../../../errors/index.js";
-import type * as SupayApi from "../../../index.js";
+import * as Supay from "../../../index.js";
 
 export declare namespace CatalogsClient {
     export type Options = BaseClientOptions;
@@ -23,9 +23,10 @@ export class CatalogsClient {
     }
 
     /**
-     * @param {SupayApi.GetReadinessCatalogsRequest} request
+     * @param {Supay.GetReadinessCatalogsRequest} request
      * @param {CatalogsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link Supay.UnauthorizedError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
@@ -35,16 +36,16 @@ export class CatalogsClient {
      *     })
      */
     public getReadiness(
-        request: SupayApi.GetReadinessCatalogsRequest,
+        request: Supay.GetReadinessCatalogsRequest,
         requestOptions?: CatalogsClient.RequestOptions,
-    ): core.HttpResponsePromise<SupayApi.CatalogReadiness> {
+    ): core.HttpResponsePromise<Supay.CatalogReadiness> {
         return core.HttpResponsePromise.fromPromise(this.__getReadiness(request, requestOptions));
     }
 
     private async __getReadiness(
-        request: SupayApi.GetReadinessCatalogsRequest,
+        request: Supay.GetReadinessCatalogsRequest,
         requestOptions?: CatalogsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<SupayApi.CatalogReadiness>> {
+    ): Promise<core.WithRawResponse<Supay.CatalogReadiness>> {
         const { id, posId } = request;
         const _queryParams: Record<string, unknown> = {
             posId,
@@ -60,7 +61,7 @@ export class CatalogsClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.SupayEnvironment.Default,
-                `v1/companies/${core.url.encodePathParam(id)}/catalogs/readiness`,
+                `v1/companies/${core.url.encodePathParam(id, errors.SupayError)}/catalogs/readiness`,
             ),
             method: "GET",
             headers: _headers,
@@ -76,15 +77,23 @@ export class CatalogsClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as SupayApi.CatalogReadiness, rawResponse: _response.rawResponse };
+            return { data: _response.body as Supay.CatalogReadiness, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
-            throw new errors.SupayError({
-                statusCode: _response.error.statusCode,
-                body: _response.error.body,
-                rawResponse: _response.rawResponse,
-            });
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.SupayError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
         }
 
         return handleNonStatusCodeError(
@@ -96,9 +105,10 @@ export class CatalogsClient {
     }
 
     /**
-     * @param {SupayApi.ListProductosSinCatalogsRequest} request
+     * @param {Supay.ListProductosSinCatalogsRequest} request
      * @param {CatalogsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link Supay.UnauthorizedError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
@@ -108,16 +118,16 @@ export class CatalogsClient {
      *     })
      */
     public listProductosSin(
-        request: SupayApi.ListProductosSinCatalogsRequest,
+        request: Supay.ListProductosSinCatalogsRequest,
         requestOptions?: CatalogsClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Supay.ProductosSinResult> {
         return core.HttpResponsePromise.fromPromise(this.__listProductosSin(request, requestOptions));
     }
 
     private async __listProductosSin(
-        request: SupayApi.ListProductosSinCatalogsRequest,
+        request: Supay.ListProductosSinCatalogsRequest,
         requestOptions?: CatalogsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Supay.ProductosSinResult>> {
         const { id, codigoActividad, q, limit, offset } = request;
         const _queryParams: Record<string, unknown> = {
             codigoActividad,
@@ -136,7 +146,7 @@ export class CatalogsClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.SupayEnvironment.Default,
-                `v1/companies/${core.url.encodePathParam(id)}/catalogs/productos-sin`,
+                `v1/companies/${core.url.encodePathParam(id, errors.SupayError)}/catalogs/productos-sin`,
             ),
             method: "GET",
             headers: _headers,
@@ -152,15 +162,23 @@ export class CatalogsClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: _response.body as Supay.ProductosSinResult, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
-            throw new errors.SupayError({
-                statusCode: _response.error.statusCode,
-                body: _response.error.body,
-                rawResponse: _response.rawResponse,
-            });
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.SupayError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
         }
 
         return handleNonStatusCodeError(
@@ -172,9 +190,10 @@ export class CatalogsClient {
     }
 
     /**
-     * @param {SupayApi.GetEmisionBootstrapCatalogsRequest} request
+     * @param {Supay.GetEmisionBootstrapCatalogsRequest} request
      * @param {CatalogsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link Supay.UnauthorizedError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
@@ -184,16 +203,16 @@ export class CatalogsClient {
      *     })
      */
     public getEmisionBootstrap(
-        request: SupayApi.GetEmisionBootstrapCatalogsRequest,
+        request: Supay.GetEmisionBootstrapCatalogsRequest,
         requestOptions?: CatalogsClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Supay.EmisionBootstrapResult> {
         return core.HttpResponsePromise.fromPromise(this.__getEmisionBootstrap(request, requestOptions));
     }
 
     private async __getEmisionBootstrap(
-        request: SupayApi.GetEmisionBootstrapCatalogsRequest,
+        request: Supay.GetEmisionBootstrapCatalogsRequest,
         requestOptions?: CatalogsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Supay.EmisionBootstrapResult>> {
         const { id, codigoActividad } = request;
         const _queryParams: Record<string, unknown> = {
             codigoActividad,
@@ -209,7 +228,7 @@ export class CatalogsClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.SupayEnvironment.Default,
-                `v1/companies/${core.url.encodePathParam(id)}/catalogs/emision-bootstrap`,
+                `v1/companies/${core.url.encodePathParam(id, errors.SupayError)}/catalogs/emision-bootstrap`,
             ),
             method: "GET",
             headers: _headers,
@@ -225,15 +244,23 @@ export class CatalogsClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: _response.body as Supay.EmisionBootstrapResult, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
-            throw new errors.SupayError({
-                statusCode: _response.error.statusCode,
-                body: _response.error.body,
-                rawResponse: _response.rawResponse,
-            });
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.SupayError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
         }
 
         return handleNonStatusCodeError(

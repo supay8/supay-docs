@@ -8,7 +8,7 @@ import { mergeAdditionalBodyParameters } from "../../../../core/requestBody.js";
 import * as environments from "../../../../environments.js";
 import { handleNonStatusCodeError } from "../../../../errors/handleNonStatusCodeError.js";
 import * as errors from "../../../../errors/index.js";
-import * as SupayApi from "../../../index.js";
+import * as Supay from "../../../index.js";
 
 export declare namespace PosClient {
     export type Options = BaseClientOptions;
@@ -24,9 +24,10 @@ export class PosClient {
     }
 
     /**
-     * @param {SupayApi.ListPosRequest} request
+     * @param {Supay.ListPosRequest} request
      * @param {PosClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link Supay.UnauthorizedError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
@@ -34,16 +35,16 @@ export class PosClient {
      *     await client.pos.list()
      */
     public list(
-        request: SupayApi.ListPosRequest = {},
+        request: Supay.ListPosRequest = {},
         requestOptions?: PosClient.RequestOptions,
-    ): core.HttpResponsePromise<SupayApi.PointOfSaleList> {
+    ): core.HttpResponsePromise<Supay.PointOfSaleList> {
         return core.HttpResponsePromise.fromPromise(this.__list(request, requestOptions));
     }
 
     private async __list(
-        request: SupayApi.ListPosRequest = {},
+        request: Supay.ListPosRequest = {},
         requestOptions?: PosClient.RequestOptions,
-    ): Promise<core.WithRawResponse<SupayApi.PointOfSaleList>> {
+    ): Promise<core.WithRawResponse<Supay.PointOfSaleList>> {
         const { companyId } = request;
         const _queryParams: Record<string, unknown> = {
             companyId,
@@ -75,25 +76,35 @@ export class PosClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as SupayApi.PointOfSaleList, rawResponse: _response.rawResponse };
+            return { data: _response.body as Supay.PointOfSaleList, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
-            throw new errors.SupayError({
-                statusCode: _response.error.statusCode,
-                body: _response.error.body,
-                rawResponse: _response.rawResponse,
-            });
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.SupayError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
         }
 
         return handleNonStatusCodeError(_response.error, _response.rawResponse, "GET", "/v1/pos");
     }
 
     /**
-     * @param {SupayApi.CreatePosRequest} request
+     * @param {Supay.CreatePosRequest} request
      * @param {PosClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link SupayApi.BadRequestError}
+     * @throws {@link Supay.BadRequestError}
+     * @throws {@link Supay.UnauthorizedError}
+     * @throws {@link Supay.ConflictError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
@@ -105,16 +116,16 @@ export class PosClient {
      *     })
      */
     public create(
-        request: SupayApi.CreatePosRequest,
+        request: Supay.CreatePosRequest,
         requestOptions?: PosClient.RequestOptions,
-    ): core.HttpResponsePromise<SupayApi.PointOfSale> {
+    ): core.HttpResponsePromise<Supay.PointOfSale> {
         return core.HttpResponsePromise.fromPromise(this.__create(request, requestOptions));
     }
 
     private async __create(
-        request: SupayApi.CreatePosRequest,
+        request: Supay.CreatePosRequest,
         requestOptions?: PosClient.RequestOptions,
-    ): Promise<core.WithRawResponse<SupayApi.PointOfSale>> {
+    ): Promise<core.WithRawResponse<Supay.PointOfSale>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -141,16 +152,20 @@ export class PosClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as SupayApi.PointOfSale, rawResponse: _response.rawResponse };
+            return { data: _response.body as Supay.PointOfSale, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
                 case 400:
-                    throw new SupayApi.BadRequestError(
-                        _response.error.body as SupayApi.ErrorEnvelope,
+                    throw new Supay.BadRequestError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
                         _response.rawResponse,
                     );
+                case 409:
+                    throw new Supay.ConflictError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
                 default:
                     throw new errors.SupayError({
                         statusCode: _response.error.statusCode,
@@ -164,10 +179,11 @@ export class PosClient {
     }
 
     /**
-     * @param {SupayApi.GetPosRequest} request
+     * @param {Supay.GetPosRequest} request
      * @param {PosClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link SupayApi.NotFoundError}
+     * @throws {@link Supay.UnauthorizedError}
+     * @throws {@link Supay.NotFoundError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
@@ -177,16 +193,16 @@ export class PosClient {
      *     })
      */
     public get(
-        request: SupayApi.GetPosRequest,
+        request: Supay.GetPosRequest,
         requestOptions?: PosClient.RequestOptions,
-    ): core.HttpResponsePromise<SupayApi.PointOfSale> {
+    ): core.HttpResponsePromise<Supay.PointOfSale> {
         return core.HttpResponsePromise.fromPromise(this.__get(request, requestOptions));
     }
 
     private async __get(
-        request: SupayApi.GetPosRequest,
+        request: Supay.GetPosRequest,
         requestOptions?: PosClient.RequestOptions,
-    ): Promise<core.WithRawResponse<SupayApi.PointOfSale>> {
+    ): Promise<core.WithRawResponse<Supay.PointOfSale>> {
         const { id } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -199,7 +215,7 @@ export class PosClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.SupayEnvironment.Default,
-                `v1/pos/${core.url.encodePathParam(id)}`,
+                `v1/pos/${core.url.encodePathParam(id, errors.SupayError)}`,
             ),
             method: "GET",
             headers: _headers,
@@ -211,16 +227,18 @@ export class PosClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as SupayApi.PointOfSale, rawResponse: _response.rawResponse };
+            return { data: _response.body as Supay.PointOfSale, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
-                case 404:
-                    throw new SupayApi.NotFoundError(
-                        _response.error.body as SupayApi.ErrorEnvelope,
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
                         _response.rawResponse,
                     );
+                case 404:
+                    throw new Supay.NotFoundError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
                 default:
                     throw new errors.SupayError({
                         statusCode: _response.error.statusCode,
@@ -234,9 +252,88 @@ export class PosClient {
     }
 
     /**
-     * @param {SupayApi.UpdatePosRequest} request
+     * @param {Supay.DeletePosRequest} request
      * @param {PosClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link Supay.BadRequestError}
+     * @throws {@link Supay.UnauthorizedError}
+     * @throws {@link Supay.NotFoundError}
+     * @throws {@link errors.SupayError}
+     * @throws {@link errors.SupayTimeoutError}
+     *
+     * @example
+     *     await client.pos.delete({
+     *         id: "id"
+     *     })
+     */
+    public delete(
+        request: Supay.DeletePosRequest,
+        requestOptions?: PosClient.RequestOptions,
+    ): core.HttpResponsePromise<void> {
+        return core.HttpResponsePromise.fromPromise(this.__delete(request, requestOptions));
+    }
+
+    private async __delete(
+        request: Supay.DeletePosRequest,
+        requestOptions?: PosClient.RequestOptions,
+    ): Promise<core.WithRawResponse<void>> {
+        const { id } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.SupayEnvironment.Default,
+                `v1/pos/${core.url.encodePathParam(id, errors.SupayError)}`,
+            ),
+            method: "DELETE",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: undefined, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Supay.BadRequestError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Supay.NotFoundError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                default:
+                    throw new errors.SupayError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "DELETE", "/v1/pos/{id}");
+    }
+
+    /**
+     * @param {Supay.UpdatePosRequest} request
+     * @param {PosClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Supay.BadRequestError}
+     * @throws {@link Supay.UnauthorizedError}
+     * @throws {@link Supay.NotFoundError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
@@ -246,16 +343,16 @@ export class PosClient {
      *     })
      */
     public update(
-        request: SupayApi.UpdatePosRequest,
+        request: Supay.UpdatePosRequest,
         requestOptions?: PosClient.RequestOptions,
-    ): core.HttpResponsePromise<SupayApi.PointOfSale> {
+    ): core.HttpResponsePromise<Supay.PointOfSale> {
         return core.HttpResponsePromise.fromPromise(this.__update(request, requestOptions));
     }
 
     private async __update(
-        request: SupayApi.UpdatePosRequest,
+        request: Supay.UpdatePosRequest,
         requestOptions?: PosClient.RequestOptions,
-    ): Promise<core.WithRawResponse<SupayApi.PointOfSale>> {
+    ): Promise<core.WithRawResponse<Supay.PointOfSale>> {
         const { id, ..._body } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -268,7 +365,7 @@ export class PosClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.SupayEnvironment.Default,
-                `v1/pos/${core.url.encodePathParam(id)}`,
+                `v1/pos/${core.url.encodePathParam(id, errors.SupayError)}`,
             ),
             method: "PATCH",
             headers: _headers,
@@ -283,15 +380,27 @@ export class PosClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as SupayApi.PointOfSale, rawResponse: _response.rawResponse };
+            return { data: _response.body as Supay.PointOfSale, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
-            throw new errors.SupayError({
-                statusCode: _response.error.statusCode,
-                body: _response.error.body,
-                rawResponse: _response.rawResponse,
-            });
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Supay.BadRequestError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Supay.NotFoundError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                default:
+                    throw new errors.SupayError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
         }
 
         return handleNonStatusCodeError(_response.error, _response.rawResponse, "PATCH", "/v1/pos/{id}");

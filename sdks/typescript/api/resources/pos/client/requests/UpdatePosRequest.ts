@@ -12,6 +12,5 @@ export interface UpdatePosRequest {
     description?: string;
     branchId?: string;
     tipoPuntoVenta?: number;
-    cuis?: string;
     isActive?: boolean;
 }

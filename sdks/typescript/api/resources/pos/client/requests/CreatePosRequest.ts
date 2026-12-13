@@ -13,6 +13,5 @@ export interface CreatePosRequest {
     name: string;
     description: string;
     tipoPuntoVenta?: number;
-    cuis?: string | null;
     isActive?: boolean;
 }

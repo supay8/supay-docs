@@ -8,6 +8,6 @@
  */
 export interface PackageRequest {
     posId: string;
-    /** Ausente = auto (facturas OFFLINE pendientes). */
+    /** Si se omite, se envían las facturas OFFLINE pendientes del POS (contingencia). */
     invoiceIds?: string[];
 }

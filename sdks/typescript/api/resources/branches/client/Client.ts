@@ -8,7 +8,7 @@ import { mergeAdditionalBodyParameters } from "../../../../core/requestBody.js";
 import * as environments from "../../../../environments.js";
 import { handleNonStatusCodeError } from "../../../../errors/handleNonStatusCodeError.js";
 import * as errors from "../../../../errors/index.js";
-import * as SupayApi from "../../../index.js";
+import * as Supay from "../../../index.js";
 
 export declare namespace BranchesClient {
     export type Options = BaseClientOptions;
@@ -24,10 +24,10 @@ export class BranchesClient {
     }
 
     /**
-     * @param {SupayApi.ListBranchesRequest} request
+     * @param {Supay.ListBranchesRequest} request
      * @param {BranchesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link SupayApi.UnauthorizedError}
+     * @throws {@link Supay.UnauthorizedError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
@@ -35,16 +35,16 @@ export class BranchesClient {
      *     await client.branches.list()
      */
     public list(
-        request: SupayApi.ListBranchesRequest = {},
+        request: Supay.ListBranchesRequest = {},
         requestOptions?: BranchesClient.RequestOptions,
-    ): core.HttpResponsePromise<SupayApi.BranchList> {
+    ): core.HttpResponsePromise<Supay.BranchList> {
         return core.HttpResponsePromise.fromPromise(this.__list(request, requestOptions));
     }
 
     private async __list(
-        request: SupayApi.ListBranchesRequest = {},
+        request: Supay.ListBranchesRequest = {},
         requestOptions?: BranchesClient.RequestOptions,
-    ): Promise<core.WithRawResponse<SupayApi.BranchList>> {
+    ): Promise<core.WithRawResponse<Supay.BranchList>> {
         const { companyId } = request;
         const _queryParams: Record<string, unknown> = {
             companyId,
@@ -76,14 +76,14 @@ export class BranchesClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as SupayApi.BranchList, rawResponse: _response.rawResponse };
+            return { data: _response.body as Supay.BranchList, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
                 case 401:
-                    throw new SupayApi.UnauthorizedError(
-                        _response.error.body as SupayApi.ErrorEnvelope,
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
                         _response.rawResponse,
                     );
                 default:
@@ -99,12 +99,12 @@ export class BranchesClient {
     }
 
     /**
-     * @param {SupayApi.CreateBranchRequest} request
+     * @param {Supay.CreateBranchRequest} request
      * @param {BranchesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link SupayApi.BadRequestError}
-     * @throws {@link SupayApi.UnauthorizedError}
-     * @throws {@link SupayApi.ConflictError}
+     * @throws {@link Supay.BadRequestError}
+     * @throws {@link Supay.UnauthorizedError}
+     * @throws {@link Supay.ConflictError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
@@ -115,16 +115,16 @@ export class BranchesClient {
      *     })
      */
     public create(
-        request: SupayApi.CreateBranchRequest,
+        request: Supay.CreateBranchRequest,
         requestOptions?: BranchesClient.RequestOptions,
-    ): core.HttpResponsePromise<SupayApi.Branch> {
+    ): core.HttpResponsePromise<Supay.Branch> {
         return core.HttpResponsePromise.fromPromise(this.__create(request, requestOptions));
     }
 
     private async __create(
-        request: SupayApi.CreateBranchRequest,
+        request: Supay.CreateBranchRequest,
         requestOptions?: BranchesClient.RequestOptions,
-    ): Promise<core.WithRawResponse<SupayApi.Branch>> {
+    ): Promise<core.WithRawResponse<Supay.Branch>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -151,26 +151,20 @@ export class BranchesClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as SupayApi.Branch, rawResponse: _response.rawResponse };
+            return { data: _response.body as Supay.Branch, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
                 case 400:
-                    throw new SupayApi.BadRequestError(
-                        _response.error.body as SupayApi.ErrorEnvelope,
-                        _response.rawResponse,
-                    );
+                    throw new Supay.BadRequestError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
                 case 401:
-                    throw new SupayApi.UnauthorizedError(
-                        _response.error.body as SupayApi.ErrorEnvelope,
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
                         _response.rawResponse,
                     );
                 case 409:
-                    throw new SupayApi.ConflictError(
-                        _response.error.body as SupayApi.ErrorEnvelope,
-                        _response.rawResponse,
-                    );
+                    throw new Supay.ConflictError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
                 default:
                     throw new errors.SupayError({
                         statusCode: _response.error.statusCode,
@@ -184,10 +178,11 @@ export class BranchesClient {
     }
 
     /**
-     * @param {SupayApi.GetBranchesRequest} request
+     * @param {Supay.GetBranchesRequest} request
      * @param {BranchesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link SupayApi.NotFoundError}
+     * @throws {@link Supay.UnauthorizedError}
+     * @throws {@link Supay.NotFoundError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
@@ -197,16 +192,16 @@ export class BranchesClient {
      *     })
      */
     public get(
-        request: SupayApi.GetBranchesRequest,
+        request: Supay.GetBranchesRequest,
         requestOptions?: BranchesClient.RequestOptions,
-    ): core.HttpResponsePromise<SupayApi.Branch> {
+    ): core.HttpResponsePromise<Supay.Branch> {
         return core.HttpResponsePromise.fromPromise(this.__get(request, requestOptions));
     }
 
     private async __get(
-        request: SupayApi.GetBranchesRequest,
+        request: Supay.GetBranchesRequest,
         requestOptions?: BranchesClient.RequestOptions,
-    ): Promise<core.WithRawResponse<SupayApi.Branch>> {
+    ): Promise<core.WithRawResponse<Supay.Branch>> {
         const { id } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -219,7 +214,7 @@ export class BranchesClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.SupayEnvironment.Default,
-                `v1/branches/${core.url.encodePathParam(id)}`,
+                `v1/branches/${core.url.encodePathParam(id, errors.SupayError)}`,
             ),
             method: "GET",
             headers: _headers,
@@ -231,16 +226,18 @@ export class BranchesClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as SupayApi.Branch, rawResponse: _response.rawResponse };
+            return { data: _response.body as Supay.Branch, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
-                case 404:
-                    throw new SupayApi.NotFoundError(
-                        _response.error.body as SupayApi.ErrorEnvelope,
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
                         _response.rawResponse,
                     );
+                case 404:
+                    throw new Supay.NotFoundError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
                 default:
                     throw new errors.SupayError({
                         statusCode: _response.error.statusCode,
@@ -254,9 +251,12 @@ export class BranchesClient {
     }
 
     /**
-     * @param {SupayApi.UpdateBranchRequest} request
+     * @param {Supay.UpdateBranchRequest} request
      * @param {BranchesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link Supay.BadRequestError}
+     * @throws {@link Supay.UnauthorizedError}
+     * @throws {@link Supay.NotFoundError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
@@ -266,16 +266,16 @@ export class BranchesClient {
      *     })
      */
     public update(
-        request: SupayApi.UpdateBranchRequest,
+        request: Supay.UpdateBranchRequest,
         requestOptions?: BranchesClient.RequestOptions,
-    ): core.HttpResponsePromise<SupayApi.Branch> {
+    ): core.HttpResponsePromise<Supay.Branch> {
         return core.HttpResponsePromise.fromPromise(this.__update(request, requestOptions));
     }
 
     private async __update(
-        request: SupayApi.UpdateBranchRequest,
+        request: Supay.UpdateBranchRequest,
         requestOptions?: BranchesClient.RequestOptions,
-    ): Promise<core.WithRawResponse<SupayApi.Branch>> {
+    ): Promise<core.WithRawResponse<Supay.Branch>> {
         const { id, ..._body } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -288,7 +288,7 @@ export class BranchesClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.SupayEnvironment.Default,
-                `v1/branches/${core.url.encodePathParam(id)}`,
+                `v1/branches/${core.url.encodePathParam(id, errors.SupayError)}`,
             ),
             method: "PUT",
             headers: _headers,
@@ -303,25 +303,39 @@ export class BranchesClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as SupayApi.Branch, rawResponse: _response.rawResponse };
+            return { data: _response.body as Supay.Branch, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
-            throw new errors.SupayError({
-                statusCode: _response.error.statusCode,
-                body: _response.error.body,
-                rawResponse: _response.rawResponse,
-            });
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Supay.BadRequestError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Supay.NotFoundError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                default:
+                    throw new errors.SupayError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
         }
 
         return handleNonStatusCodeError(_response.error, _response.rawResponse, "PUT", "/v1/branches/{id}");
     }
 
     /**
-     * @param {SupayApi.DeleteBranchesRequest} request
+     * @param {Supay.DeleteBranchesRequest} request
      * @param {BranchesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link SupayApi.NotFoundError}
+     * @throws {@link Supay.UnauthorizedError}
+     * @throws {@link Supay.NotFoundError}
+     * @throws {@link Supay.ConflictError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
@@ -331,14 +345,14 @@ export class BranchesClient {
      *     })
      */
     public delete(
-        request: SupayApi.DeleteBranchesRequest,
+        request: Supay.DeleteBranchesRequest,
         requestOptions?: BranchesClient.RequestOptions,
     ): core.HttpResponsePromise<void> {
         return core.HttpResponsePromise.fromPromise(this.__delete(request, requestOptions));
     }
 
     private async __delete(
-        request: SupayApi.DeleteBranchesRequest,
+        request: Supay.DeleteBranchesRequest,
         requestOptions?: BranchesClient.RequestOptions,
     ): Promise<core.WithRawResponse<void>> {
         const { id } = request;
@@ -353,7 +367,7 @@ export class BranchesClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.SupayEnvironment.Default,
-                `v1/branches/${core.url.encodePathParam(id)}`,
+                `v1/branches/${core.url.encodePathParam(id, errors.SupayError)}`,
             ),
             method: "DELETE",
             headers: _headers,
@@ -370,11 +384,15 @@ export class BranchesClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
-                case 404:
-                    throw new SupayApi.NotFoundError(
-                        _response.error.body as SupayApi.ErrorEnvelope,
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
                         _response.rawResponse,
                     );
+                case 404:
+                    throw new Supay.NotFoundError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 409:
+                    throw new Supay.ConflictError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
                 default:
                     throw new errors.SupayError({
                         statusCode: _response.error.statusCode,

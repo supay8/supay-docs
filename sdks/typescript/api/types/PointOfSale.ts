@@ -9,6 +9,7 @@ export interface PointOfSale {
     name?: string | undefined;
     description?: string | undefined;
     tipoPuntoVenta?: number | undefined;
+    /** Código CUIS vigente; null si aún no se solicitó. Se obtiene con POST /v1/siat/setup o /v1/siat/cuis. */
     cuis?: (string | null) | undefined;
     isActive?: boolean | undefined;
     createdAt?: string | undefined;

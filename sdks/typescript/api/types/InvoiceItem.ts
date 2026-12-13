@@ -5,8 +5,8 @@ export interface InvoiceItem {
     code: string;
     description: string;
     codigoActividad?: (string | null) | undefined;
-    codigoProductoSin?: (string | null) | undefined;
-    unitCode?: (number | null) | undefined;
+    codigoProductoSin?: (number | null) | undefined;
+    unidadMedida?: (number | null) | undefined;
     quantity: number;
     unitPrice: number;
     discount: number;

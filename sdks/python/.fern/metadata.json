@@ -1,0 +1,15 @@
+{
+  "cliVersion": "5.131.1",
+  "generatorName": "fernapi/fern-python-sdk",
+  "generatorVersion": "5.42.4",
+  "generatorConfig": {
+    "client_class_name": "Supay",
+    "include_union_utils": true,
+    "pydantic_config": {
+      "use_pydantic_field_aliases": true
+    }
+  },
+  "originGitCommit": "fed77800c129606983c607c7bdb55063822b5851",
+  "originGitCommitIsDirty": true,
+  "invokedBy": "manual"
+}

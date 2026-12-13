@@ -2,12 +2,12 @@
 
 import type * as core from "../../core/index.js";
 import * as errors from "../../errors/index.js";
-import type * as SupayApi from "../index.js";
+import type * as Supay from "../index.js";
 
 export class UnauthorizedError extends errors.SupayError {
-    public declare readonly body: SupayApi.ErrorEnvelope;
+    public declare readonly body: Supay.ErrorEnvelope;
 
-    constructor(body: SupayApi.ErrorEnvelope, rawResponse?: core.RawResponse) {
+    constructor(body: Supay.ErrorEnvelope, rawResponse?: core.RawResponse) {
         super({
             message: "UnauthorizedError",
             statusCode: 401,

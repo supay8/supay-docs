@@ -8,4 +8,6 @@
  */
 export interface GetSiatStatusInvoicesRequest {
     id: string;
+    /** xml,company,pos,cufd,archivo,all. */
+    include?: string;
 }

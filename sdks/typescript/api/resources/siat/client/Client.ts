@@ -8,7 +8,7 @@ import { mergeAdditionalBodyParameters } from "../../../../core/requestBody.js";
 import * as environments from "../../../../environments.js";
 import { handleNonStatusCodeError } from "../../../../errors/handleNonStatusCodeError.js";
 import * as errors from "../../../../errors/index.js";
-import * as SupayApi from "../../../index.js";
+import * as Supay from "../../../index.js";
 
 export declare namespace SiatClient {
     export type Options = BaseClientOptions;
@@ -24,10 +24,15 @@ export class SiatClient {
     }
 
     /**
-     * @param {SupayApi.SetupRequest} request
+     * @param {Supay.SetupRequest} request
      * @param {SiatClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link SupayApi.BadRequestError}
+     * @throws {@link Supay.BadRequestError}
+     * @throws {@link Supay.UnauthorizedError}
+     * @throws {@link Supay.ConflictError}
+     * @throws {@link Supay.TooManyRequestsError}
+     * @throws {@link Supay.InternalServerError}
+     * @throws {@link Supay.ServiceUnavailableError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
@@ -37,16 +42,16 @@ export class SiatClient {
      *     })
      */
     public setup(
-        request: SupayApi.SetupRequest,
+        request: Supay.SetupRequest,
         requestOptions?: SiatClient.RequestOptions,
-    ): core.HttpResponsePromise<SupayApi.SetupResult> {
+    ): core.HttpResponsePromise<Supay.SetupResult> {
         return core.HttpResponsePromise.fromPromise(this.__setup(request, requestOptions));
     }
 
     private async __setup(
-        request: SupayApi.SetupRequest,
+        request: Supay.SetupRequest,
         requestOptions?: SiatClient.RequestOptions,
-    ): Promise<core.WithRawResponse<SupayApi.SetupResult>> {
+    ): Promise<core.WithRawResponse<Supay.SetupResult>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -73,14 +78,33 @@ export class SiatClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as SupayApi.SetupResult, rawResponse: _response.rawResponse };
+            return { data: _response.body as Supay.SetupResult, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
                 case 400:
-                    throw new SupayApi.BadRequestError(
-                        _response.error.body as SupayApi.ErrorEnvelope,
+                    throw new Supay.BadRequestError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 409:
+                    throw new Supay.ConflictError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 429:
+                    throw new Supay.TooManyRequestsError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Supay.InternalServerError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 503:
+                    throw new Supay.ServiceUnavailableError(
+                        _response.error.body as Supay.ErrorEnvelope,
                         _response.rawResponse,
                     );
                 default:
@@ -96,10 +120,15 @@ export class SiatClient {
     }
 
     /**
-     * @param {SupayApi.RequestCuisSiatRequest} request
+     * @param {Supay.RequestCuisSiatRequest} request
      * @param {SiatClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link SupayApi.ServiceUnavailableError}
+     * @throws {@link Supay.BadRequestError}
+     * @throws {@link Supay.UnauthorizedError}
+     * @throws {@link Supay.ConflictError}
+     * @throws {@link Supay.TooManyRequestsError}
+     * @throws {@link Supay.InternalServerError}
+     * @throws {@link Supay.ServiceUnavailableError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
@@ -109,16 +138,16 @@ export class SiatClient {
      *     })
      */
     public requestCuis(
-        request: SupayApi.RequestCuisSiatRequest,
+        request: Supay.RequestCuisSiatRequest,
         requestOptions?: SiatClient.RequestOptions,
-    ): core.HttpResponsePromise<SupayApi.CuisResult> {
+    ): core.HttpResponsePromise<Supay.CuisResult> {
         return core.HttpResponsePromise.fromPromise(this.__requestCuis(request, requestOptions));
     }
 
     private async __requestCuis(
-        request: SupayApi.RequestCuisSiatRequest,
+        request: Supay.RequestCuisSiatRequest,
         requestOptions?: SiatClient.RequestOptions,
-    ): Promise<core.WithRawResponse<SupayApi.CuisResult>> {
+    ): Promise<core.WithRawResponse<Supay.CuisResult>> {
         const { posId } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -131,7 +160,7 @@ export class SiatClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.SupayEnvironment.Default,
-                `v1/siat/cuis/${core.url.encodePathParam(posId)}`,
+                `v1/siat/cuis/${core.url.encodePathParam(posId, errors.SupayError)}`,
             ),
             method: "POST",
             headers: _headers,
@@ -143,14 +172,33 @@ export class SiatClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as SupayApi.CuisResult, rawResponse: _response.rawResponse };
+            return { data: _response.body as Supay.CuisResult, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
+                case 400:
+                    throw new Supay.BadRequestError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 409:
+                    throw new Supay.ConflictError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 429:
+                    throw new Supay.TooManyRequestsError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Supay.InternalServerError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
                 case 503:
-                    throw new SupayApi.ServiceUnavailableError(
-                        _response.error.body as SupayApi.ErrorEnvelope,
+                    throw new Supay.ServiceUnavailableError(
+                        _response.error.body as Supay.ErrorEnvelope,
                         _response.rawResponse,
                     );
                 default:
@@ -166,10 +214,15 @@ export class SiatClient {
     }
 
     /**
-     * @param {SupayApi.RequestCufdSiatRequest} request
+     * @param {Supay.RequestCufdSiatRequest} request
      * @param {SiatClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link SupayApi.ConflictError}
+     * @throws {@link Supay.BadRequestError}
+     * @throws {@link Supay.UnauthorizedError}
+     * @throws {@link Supay.ConflictError}
+     * @throws {@link Supay.TooManyRequestsError}
+     * @throws {@link Supay.InternalServerError}
+     * @throws {@link Supay.ServiceUnavailableError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
@@ -179,16 +232,16 @@ export class SiatClient {
      *     })
      */
     public requestCufd(
-        request: SupayApi.RequestCufdSiatRequest,
+        request: Supay.RequestCufdSiatRequest,
         requestOptions?: SiatClient.RequestOptions,
-    ): core.HttpResponsePromise<SupayApi.CufdResult> {
+    ): core.HttpResponsePromise<Supay.CufdResult> {
         return core.HttpResponsePromise.fromPromise(this.__requestCufd(request, requestOptions));
     }
 
     private async __requestCufd(
-        request: SupayApi.RequestCufdSiatRequest,
+        request: Supay.RequestCufdSiatRequest,
         requestOptions?: SiatClient.RequestOptions,
-    ): Promise<core.WithRawResponse<SupayApi.CufdResult>> {
+    ): Promise<core.WithRawResponse<Supay.CufdResult>> {
         const { posId } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -201,7 +254,7 @@ export class SiatClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.SupayEnvironment.Default,
-                `v1/siat/cufd/${core.url.encodePathParam(posId)}`,
+                `v1/siat/cufd/${core.url.encodePathParam(posId, errors.SupayError)}`,
             ),
             method: "POST",
             headers: _headers,
@@ -213,14 +266,33 @@ export class SiatClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as SupayApi.CufdResult, rawResponse: _response.rawResponse };
+            return { data: _response.body as Supay.CufdResult, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
+                case 400:
+                    throw new Supay.BadRequestError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
                 case 409:
-                    throw new SupayApi.ConflictError(
-                        _response.error.body as SupayApi.ErrorEnvelope,
+                    throw new Supay.ConflictError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 429:
+                    throw new Supay.TooManyRequestsError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Supay.InternalServerError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 503:
+                    throw new Supay.ServiceUnavailableError(
+                        _response.error.body as Supay.ErrorEnvelope,
                         _response.rawResponse,
                     );
                 default:
@@ -236,10 +308,13 @@ export class SiatClient {
     }
 
     /**
-     * @param {SupayApi.SyncCatalogsSiatRequest} request
+     * @param {Supay.SyncCatalogsSiatRequest} request
      * @param {SiatClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link SupayApi.ForbiddenError}
+     * @throws {@link Supay.UnauthorizedError}
+     * @throws {@link Supay.TooManyRequestsError}
+     * @throws {@link Supay.InternalServerError}
+     * @throws {@link Supay.BadGatewayError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
@@ -249,16 +324,16 @@ export class SiatClient {
      *     })
      */
     public syncCatalogs(
-        request: SupayApi.SyncCatalogsSiatRequest,
+        request: Supay.SyncCatalogsSiatRequest,
         requestOptions?: SiatClient.RequestOptions,
-    ): core.HttpResponsePromise<SupayApi.SyncSummary> {
+    ): core.HttpResponsePromise<Supay.SyncSummary> {
         return core.HttpResponsePromise.fromPromise(this.__syncCatalogs(request, requestOptions));
     }
 
     private async __syncCatalogs(
-        request: SupayApi.SyncCatalogsSiatRequest,
+        request: Supay.SyncCatalogsSiatRequest,
         requestOptions?: SiatClient.RequestOptions,
-    ): Promise<core.WithRawResponse<SupayApi.SyncSummary>> {
+    ): Promise<core.WithRawResponse<Supay.SyncSummary>> {
         const { posId, operation } = request;
         const _queryParams: Record<string, unknown> = {
             operation,
@@ -274,7 +349,7 @@ export class SiatClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.SupayEnvironment.Default,
-                `v1/siat/sync/${core.url.encodePathParam(posId)}`,
+                `v1/siat/sync/${core.url.encodePathParam(posId, errors.SupayError)}`,
             ),
             method: "POST",
             headers: _headers,
@@ -290,16 +365,28 @@ export class SiatClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as SupayApi.SyncSummary, rawResponse: _response.rawResponse };
+            return { data: _response.body as Supay.SyncSummary, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
-                case 403:
-                    throw new SupayApi.ForbiddenError(
-                        _response.error.body as SupayApi.SyncSummary,
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
                         _response.rawResponse,
                     );
+                case 429:
+                    throw new Supay.TooManyRequestsError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Supay.InternalServerError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 502:
+                    throw new Supay.BadGatewayError(_response.error.body as unknown, _response.rawResponse);
                 default:
                     throw new errors.SupayError({
                         statusCode: _response.error.statusCode,
@@ -313,29 +400,39 @@ export class SiatClient {
     }
 
     /**
-     * @param {SupayApi.SignificantEventRequest} request
+     * @param {Supay.SignificantEventRequest} request
      * @param {SiatClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link SupayApi.ConflictError}
+     * @throws {@link Supay.BadRequestError}
+     * @throws {@link Supay.UnauthorizedError}
+     * @throws {@link Supay.ConflictError}
+     * @throws {@link Supay.UnprocessableEntityError}
+     * @throws {@link Supay.TooManyRequestsError}
+     * @throws {@link Supay.ServiceUnavailableError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
      * @example
      *     await client.siat.registerSignificantEvent({
-     *         posId: "posId"
+     *         posId: "posId",
+     *         codigoMotivoEvento: 1,
+     *         descripcion: "descripcion",
+     *         cufdEvento: "cufdEvento",
+     *         fechaHoraInicioEvento: "2024-01-15T09:30:00Z",
+     *         fechaHoraFinEvento: "2024-01-15T09:30:00Z"
      *     })
      */
     public registerSignificantEvent(
-        request: SupayApi.SignificantEventRequest,
+        request: Supay.SignificantEventRequest,
         requestOptions?: SiatClient.RequestOptions,
-    ): core.HttpResponsePromise<SupayApi.SignificantEventResult> {
+    ): core.HttpResponsePromise<Supay.SignificantEventResult> {
         return core.HttpResponsePromise.fromPromise(this.__registerSignificantEvent(request, requestOptions));
     }
 
     private async __registerSignificantEvent(
-        request: SupayApi.SignificantEventRequest,
+        request: Supay.SignificantEventRequest,
         requestOptions?: SiatClient.RequestOptions,
-    ): Promise<core.WithRawResponse<SupayApi.SignificantEventResult>> {
+    ): Promise<core.WithRawResponse<Supay.SignificantEventResult>> {
         const { posId, ..._body } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -348,7 +445,7 @@ export class SiatClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.SupayEnvironment.Default,
-                `v1/siat/events/${core.url.encodePathParam(posId)}`,
+                `v1/siat/events/${core.url.encodePathParam(posId, errors.SupayError)}`,
             ),
             method: "POST",
             headers: _headers,
@@ -363,14 +460,33 @@ export class SiatClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as SupayApi.SignificantEventResult, rawResponse: _response.rawResponse };
+            return { data: _response.body as Supay.SignificantEventResult, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
+                case 400:
+                    throw new Supay.BadRequestError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
                 case 409:
-                    throw new SupayApi.ConflictError(
-                        _response.error.body as SupayApi.ErrorEnvelope,
+                    throw new Supay.ConflictError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 422:
+                    throw new Supay.UnprocessableEntityError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new Supay.TooManyRequestsError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 503:
+                    throw new Supay.ServiceUnavailableError(
+                        _response.error.body as Supay.ErrorEnvelope,
                         _response.rawResponse,
                     );
                 default:
@@ -386,10 +502,15 @@ export class SiatClient {
     }
 
     /**
-     * @param {SupayApi.PackageRequest} request
+     * @param {Supay.PackageRequest} request
      * @param {SiatClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link SupayApi.BadRequestError}
+     * @throws {@link Supay.BadRequestError}
+     * @throws {@link Supay.UnauthorizedError}
+     * @throws {@link Supay.ConflictError}
+     * @throws {@link Supay.UnprocessableEntityError}
+     * @throws {@link Supay.TooManyRequestsError}
+     * @throws {@link Supay.ServiceUnavailableError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
@@ -399,16 +520,16 @@ export class SiatClient {
      *     })
      */
     public sendPackage(
-        request: SupayApi.PackageRequest,
+        request: Supay.PackageRequest,
         requestOptions?: SiatClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Supay.PackageResult> {
         return core.HttpResponsePromise.fromPromise(this.__sendPackage(request, requestOptions));
     }
 
     private async __sendPackage(
-        request: SupayApi.PackageRequest,
+        request: Supay.PackageRequest,
         requestOptions?: SiatClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Supay.PackageResult>> {
         const { posId, ..._body } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -421,7 +542,7 @@ export class SiatClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.SupayEnvironment.Default,
-                `v1/siat/packages/${core.url.encodePathParam(posId)}`,
+                `v1/siat/packages/${core.url.encodePathParam(posId, errors.SupayError)}`,
             ),
             method: "POST",
             headers: _headers,
@@ -436,14 +557,33 @@ export class SiatClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: _response.body as Supay.PackageResult, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
                 case 400:
-                    throw new SupayApi.BadRequestError(
-                        _response.error.body as SupayApi.ErrorEnvelope,
+                    throw new Supay.BadRequestError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 409:
+                    throw new Supay.ConflictError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 422:
+                    throw new Supay.UnprocessableEntityError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new Supay.TooManyRequestsError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 503:
+                    throw new Supay.ServiceUnavailableError(
+                        _response.error.body as Supay.ErrorEnvelope,
                         _response.rawResponse,
                     );
                 default:
@@ -459,9 +599,13 @@ export class SiatClient {
     }
 
     /**
-     * @param {SupayApi.ValidatePackageSiatRequest} request
+     * @param {Supay.ValidatePackageSiatRequest} request
      * @param {SiatClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link Supay.BadRequestError}
+     * @throws {@link Supay.UnauthorizedError}
+     * @throws {@link Supay.NotFoundError}
+     * @throws {@link Supay.TooManyRequestsError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
@@ -471,16 +615,16 @@ export class SiatClient {
      *     })
      */
     public validatePackage(
-        request: SupayApi.ValidatePackageSiatRequest,
+        request: Supay.ValidatePackageSiatRequest,
         requestOptions?: SiatClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Supay.PackageResult> {
         return core.HttpResponsePromise.fromPromise(this.__validatePackage(request, requestOptions));
     }
 
     private async __validatePackage(
-        request: SupayApi.ValidatePackageSiatRequest,
+        request: Supay.ValidatePackageSiatRequest,
         requestOptions?: SiatClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Supay.PackageResult>> {
         const { batchId } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -493,7 +637,7 @@ export class SiatClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.SupayEnvironment.Default,
-                `v1/siat/packages/${core.url.encodePathParam(batchId)}/validate`,
+                `v1/siat/packages/${core.url.encodePathParam(batchId, errors.SupayError)}/validate`,
             ),
             method: "POST",
             headers: _headers,
@@ -505,15 +649,32 @@ export class SiatClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: _response.body as Supay.PackageResult, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
-            throw new errors.SupayError({
-                statusCode: _response.error.statusCode,
-                body: _response.error.body,
-                rawResponse: _response.rawResponse,
-            });
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Supay.BadRequestError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Supay.NotFoundError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 429:
+                    throw new Supay.TooManyRequestsError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.SupayError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
         }
 
         return handleNonStatusCodeError(
@@ -525,33 +686,35 @@ export class SiatClient {
     }
 
     /**
-     * @param {SupayApi.SendBulkSiatRequest} request
+     * @param {Supay.BulkRequest} request
      * @param {SiatClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link SupayApi.BadRequestError}
+     * @throws {@link Supay.BadRequestError}
+     * @throws {@link Supay.UnauthorizedError}
+     * @throws {@link Supay.ConflictError}
+     * @throws {@link Supay.UnprocessableEntityError}
+     * @throws {@link Supay.TooManyRequestsError}
+     * @throws {@link Supay.ServiceUnavailableError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
      * @example
      *     await client.siat.sendBulk({
-     *         posId: "posId",
-     *         body: {
-     *             "key": "value"
-     *         }
+     *         posId: "posId"
      *     })
      */
     public sendBulk(
-        request: SupayApi.SendBulkSiatRequest,
+        request: Supay.BulkRequest,
         requestOptions?: SiatClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Supay.PackageResult> {
         return core.HttpResponsePromise.fromPromise(this.__sendBulk(request, requestOptions));
     }
 
     private async __sendBulk(
-        request: SupayApi.SendBulkSiatRequest,
+        request: Supay.BulkRequest,
         requestOptions?: SiatClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
-        const { posId, body: _body } = request;
+    ): Promise<core.WithRawResponse<Supay.PackageResult>> {
+        const { posId, ..._body } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -563,7 +726,7 @@ export class SiatClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.SupayEnvironment.Default,
-                `v1/siat/bulk/${core.url.encodePathParam(posId)}`,
+                `v1/siat/bulk/${core.url.encodePathParam(posId, errors.SupayError)}`,
             ),
             method: "POST",
             headers: _headers,
@@ -578,14 +741,33 @@ export class SiatClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: _response.body as Supay.PackageResult, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
                 case 400:
-                    throw new SupayApi.BadRequestError(
-                        _response.error.body as SupayApi.ErrorEnvelope,
+                    throw new Supay.BadRequestError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 409:
+                    throw new Supay.ConflictError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 422:
+                    throw new Supay.UnprocessableEntityError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new Supay.TooManyRequestsError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 503:
+                    throw new Supay.ServiceUnavailableError(
+                        _response.error.body as Supay.ErrorEnvelope,
                         _response.rawResponse,
                     );
                 default:
@@ -601,138 +783,13 @@ export class SiatClient {
     }
 
     /**
-     * @param {SupayApi.SignXmlRequest} request
+     * @param {Supay.ValidateBulkSiatRequest} request
      * @param {SiatClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link errors.SupayError}
-     * @throws {@link errors.SupayTimeoutError}
-     *
-     * @example
-     *     await client.siat.signXml({
-     *         posId: "posId",
-     *         xml: "xml"
-     *     })
-     */
-    public signXml(
-        request: SupayApi.SignXmlRequest,
-        requestOptions?: SiatClient.RequestOptions,
-    ): core.HttpResponsePromise<SupayApi.SignXmlResult> {
-        return core.HttpResponsePromise.fromPromise(this.__signXml(request, requestOptions));
-    }
-
-    private async __signXml(
-        request: SupayApi.SignXmlRequest,
-        requestOptions?: SiatClient.RequestOptions,
-    ): Promise<core.WithRawResponse<SupayApi.SignXmlResult>> {
-        const { posId, ..._body } = request;
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            requestOptions?.headers,
-        );
-        const _response = await core.fetcher({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.SupayEnvironment.Default,
-                `v1/siat/sign/${core.url.encodePathParam(posId)}`,
-            ),
-            method: "POST",
-            headers: _headers,
-            contentType: "application/json",
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
-            requestType: "json",
-            body: mergeAdditionalBodyParameters(_body, requestOptions?.additionalBodyParameters),
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return { data: _response.body as SupayApi.SignXmlResult, rawResponse: _response.rawResponse };
-        }
-
-        if (_response.error.reason === "status-code") {
-            throw new errors.SupayError({
-                statusCode: _response.error.statusCode,
-                body: _response.error.body,
-                rawResponse: _response.rawResponse,
-            });
-        }
-
-        return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/v1/siat/sign/{posId}");
-    }
-
-    /**
-     * @param {SupayApi.PurchasesRequest} request
-     * @param {SiatClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link errors.SupayError}
-     * @throws {@link errors.SupayTimeoutError}
-     *
-     * @example
-     *     await client.siat.sendPurchases({
-     *         posId: "posId"
-     *     })
-     */
-    public sendPurchases(
-        request: SupayApi.PurchasesRequest,
-        requestOptions?: SiatClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__sendPurchases(request, requestOptions));
-    }
-
-    private async __sendPurchases(
-        request: SupayApi.PurchasesRequest,
-        requestOptions?: SiatClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
-        const { posId, ..._body } = request;
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            requestOptions?.headers,
-        );
-        const _response = await core.fetcher({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.SupayEnvironment.Default,
-                `v1/siat/purchases/${core.url.encodePathParam(posId)}`,
-            ),
-            method: "POST",
-            headers: _headers,
-            contentType: "application/json",
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
-            requestType: "json",
-            body: mergeAdditionalBodyParameters(_body, requestOptions?.additionalBodyParameters),
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
-        }
-
-        if (_response.error.reason === "status-code") {
-            throw new errors.SupayError({
-                statusCode: _response.error.statusCode,
-                body: _response.error.body,
-                rawResponse: _response.rawResponse,
-            });
-        }
-
-        return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/v1/siat/purchases/{posId}");
-    }
-
-    /**
-     * @param {SupayApi.ValidateBulkSiatRequest} request
-     * @param {SiatClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
+     * @throws {@link Supay.BadRequestError}
+     * @throws {@link Supay.UnauthorizedError}
+     * @throws {@link Supay.NotFoundError}
+     * @throws {@link Supay.TooManyRequestsError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
@@ -742,16 +799,16 @@ export class SiatClient {
      *     })
      */
     public validateBulk(
-        request: SupayApi.ValidateBulkSiatRequest,
+        request: Supay.ValidateBulkSiatRequest,
         requestOptions?: SiatClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Supay.PackageResult> {
         return core.HttpResponsePromise.fromPromise(this.__validateBulk(request, requestOptions));
     }
 
     private async __validateBulk(
-        request: SupayApi.ValidateBulkSiatRequest,
+        request: Supay.ValidateBulkSiatRequest,
         requestOptions?: SiatClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Supay.PackageResult>> {
         const { batchId } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -764,7 +821,7 @@ export class SiatClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.SupayEnvironment.Default,
-                `v1/siat/bulk/${core.url.encodePathParam(batchId)}/validate`,
+                `v1/siat/bulk/${core.url.encodePathParam(batchId, errors.SupayError)}/validate`,
             ),
             method: "POST",
             headers: _headers,
@@ -776,15 +833,32 @@ export class SiatClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: _response.body as Supay.PackageResult, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
-            throw new errors.SupayError({
-                statusCode: _response.error.statusCode,
-                body: _response.error.body,
-                rawResponse: _response.rawResponse,
-            });
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Supay.BadRequestError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Supay.NotFoundError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 429:
+                    throw new Supay.TooManyRequestsError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.SupayError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
         }
 
         return handleNonStatusCodeError(
@@ -796,90 +870,22 @@ export class SiatClient {
     }
 
     /**
-     * @deprecated
-     *
-     * @param {SupayApi.SendAdjustmentDocumentSiatRequest} request
      * @param {SiatClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link errors.SupayError}
-     * @throws {@link errors.SupayTimeoutError}
-     *
-     * @example
-     *     await client.siat.sendAdjustmentDocument({
-     *         posId: "posId",
-     *         body: {
-     *             "key": "value"
-     *         }
-     *     })
-     */
-    public sendAdjustmentDocument(
-        request: SupayApi.SendAdjustmentDocumentSiatRequest,
-        requestOptions?: SiatClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__sendAdjustmentDocument(request, requestOptions));
-    }
-
-    private async __sendAdjustmentDocument(
-        request: SupayApi.SendAdjustmentDocumentSiatRequest,
-        requestOptions?: SiatClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
-        const { posId, body: _body } = request;
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            requestOptions?.headers,
-        );
-        const _response = await core.fetcher({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.SupayEnvironment.Default,
-                `v1/siat/adjustments/${core.url.encodePathParam(posId)}`,
-            ),
-            method: "POST",
-            headers: _headers,
-            contentType: "application/json",
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
-            requestType: "json",
-            body: mergeAdditionalBodyParameters(_body, requestOptions?.additionalBodyParameters),
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
-        }
-
-        if (_response.error.reason === "status-code") {
-            throw new errors.SupayError({
-                statusCode: _response.error.statusCode,
-                body: _response.error.body,
-                rawResponse: _response.rawResponse,
-            });
-        }
-
-        return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/v1/siat/adjustments/{posId}");
-    }
-
-    /**
-     * @param {SiatClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
+     * @throws {@link Supay.UnauthorizedError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
      * @example
      *     await client.siat.listCatalogs()
      */
-    public listCatalogs(requestOptions?: SiatClient.RequestOptions): core.HttpResponsePromise<Record<string, unknown>> {
+    public listCatalogs(requestOptions?: SiatClient.RequestOptions): core.HttpResponsePromise<Supay.SiatCatalogsAll> {
         return core.HttpResponsePromise.fromPromise(this.__listCatalogs(requestOptions));
     }
 
     private async __listCatalogs(
         requestOptions?: SiatClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Supay.SiatCatalogsAll>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -903,24 +909,33 @@ export class SiatClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: _response.body as Supay.SiatCatalogsAll, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
-            throw new errors.SupayError({
-                statusCode: _response.error.statusCode,
-                body: _response.error.body,
-                rawResponse: _response.rawResponse,
-            });
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.SupayError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
         }
 
         return handleNonStatusCodeError(_response.error, _response.rawResponse, "GET", "/v1/siat/catalogs");
     }
 
     /**
-     * @param {SupayApi.GetCatalogSiatRequest} request
+     * @param {Supay.GetCatalogSiatRequest} request
      * @param {SiatClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link Supay.UnauthorizedError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
@@ -930,16 +945,16 @@ export class SiatClient {
      *     })
      */
     public getCatalog(
-        request: SupayApi.GetCatalogSiatRequest,
+        request: Supay.GetCatalogSiatRequest,
         requestOptions?: SiatClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Supay.SiatCatalogResult> {
         return core.HttpResponsePromise.fromPromise(this.__getCatalog(request, requestOptions));
     }
 
     private async __getCatalog(
-        request: SupayApi.GetCatalogSiatRequest,
+        request: Supay.GetCatalogSiatRequest,
         requestOptions?: SiatClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Supay.SiatCatalogResult>> {
         const { tipo } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -952,7 +967,7 @@ export class SiatClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.SupayEnvironment.Default,
-                `v1/siat/catalogs/${core.url.encodePathParam(tipo)}`,
+                `v1/siat/catalogs/${core.url.encodePathParam(tipo, errors.SupayError)}`,
             ),
             method: "GET",
             headers: _headers,
@@ -964,15 +979,23 @@ export class SiatClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: _response.body as Supay.SiatCatalogResult, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
-            throw new errors.SupayError({
-                statusCode: _response.error.statusCode,
-                body: _response.error.body,
-                rawResponse: _response.rawResponse,
-            });
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.SupayError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
         }
 
         return handleNonStatusCodeError(_response.error, _response.rawResponse, "GET", "/v1/siat/catalogs/{tipo}");

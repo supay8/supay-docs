@@ -2,13 +2,15 @@
 
 /**
  * @example
- *     {
- *         posId: "posId"
- *     }
+ *     {}
  */
 export interface ListInvoicesRequest {
-    posId: string;
+    posId?: string;
+    /** Uno o varios estados separados por coma. */
     status?: string;
+    q?: string;
+    from?: string;
+    to?: string;
     limit?: number;
     offset?: number;
 }

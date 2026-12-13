@@ -7,7 +7,7 @@ import * as core from "../../../../core/index.js";
 import * as environments from "../../../../environments.js";
 import { handleNonStatusCodeError } from "../../../../errors/handleNonStatusCodeError.js";
 import * as errors from "../../../../errors/index.js";
-import type * as SupayApi from "../../../index.js";
+import type * as Supay from "../../../index.js";
 
 export declare namespace SystemClient {
     export type Options = BaseClientOptions;
@@ -31,13 +31,13 @@ export class SystemClient {
      * @example
      *     await client.system.healthCheck()
      */
-    public healthCheck(requestOptions?: SystemClient.RequestOptions): core.HttpResponsePromise<SupayApi.HealthStatus> {
+    public healthCheck(requestOptions?: SystemClient.RequestOptions): core.HttpResponsePromise<Supay.HealthStatus> {
         return core.HttpResponsePromise.fromPromise(this.__healthCheck(requestOptions));
     }
 
     private async __healthCheck(
         requestOptions?: SystemClient.RequestOptions,
-    ): Promise<core.WithRawResponse<SupayApi.HealthStatus>> {
+    ): Promise<core.WithRawResponse<Supay.HealthStatus>> {
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(this._options?.headers, requestOptions?.headers);
         const _response = await core.fetcher({
             url: core.url.join(
@@ -56,7 +56,7 @@ export class SystemClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as SupayApi.HealthStatus, rawResponse: _response.rawResponse };
+            return { data: _response.body as Supay.HealthStatus, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {

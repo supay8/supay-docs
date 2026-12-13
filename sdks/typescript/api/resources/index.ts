@@ -1,13 +1,7 @@
-export * from "./apiKeys/client/requests/index.js";
-export * as apiKeys from "./apiKeys/index.js";
-export * from "./auth/client/requests/index.js";
-export * as auth from "./auth/index.js";
 export * from "./branches/client/requests/index.js";
 export * as branches from "./branches/index.js";
 export * from "./catalogs/client/requests/index.js";
 export * as catalogs from "./catalogs/index.js";
-export * from "./certificates/client/requests/index.js";
-export * as certificates from "./certificates/index.js";
 export * from "./invoices/client/requests/index.js";
 export * as invoices from "./invoices/index.js";
 export * from "./pos/client/requests/index.js";

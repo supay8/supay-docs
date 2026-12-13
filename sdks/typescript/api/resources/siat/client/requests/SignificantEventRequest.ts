@@ -3,14 +3,19 @@
 /**
  * @example
  *     {
- *         posId: "posId"
+ *         posId: "posId",
+ *         codigoMotivoEvento: 1,
+ *         descripcion: "descripcion",
+ *         cufdEvento: "cufdEvento",
+ *         fechaHoraInicioEvento: "2024-01-15T09:30:00Z",
+ *         fechaHoraFinEvento: "2024-01-15T09:30:00Z"
  *     }
  */
 export interface SignificantEventRequest {
     posId: string;
-    codigoMotivoEvento?: number;
-    descripcion?: string;
-    cufdEvento?: string;
-    fechaHoraInicioEvento?: string;
-    fechaHoraFinEvento?: string;
+    codigoMotivoEvento: number;
+    descripcion: string;
+    cufdEvento: string;
+    fechaHoraInicioEvento: string;
+    fechaHoraFinEvento: string;
 }

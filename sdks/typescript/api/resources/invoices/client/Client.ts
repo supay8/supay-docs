@@ -8,7 +8,7 @@ import { mergeAdditionalBodyParameters } from "../../../../core/requestBody.js";
 import * as environments from "../../../../environments.js";
 import { handleNonStatusCodeError } from "../../../../errors/handleNonStatusCodeError.js";
 import * as errors from "../../../../errors/index.js";
-import * as SupayApi from "../../../index.js";
+import * as Supay from "../../../index.js";
 
 export declare namespace InvoicesClient {
     export type Options = BaseClientOptions;
@@ -24,32 +24,35 @@ export class InvoicesClient {
     }
 
     /**
-     * @param {SupayApi.ListInvoicesRequest} request
+     * @param {Supay.ListInvoicesRequest} request
      * @param {InvoicesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link Supay.UnauthorizedError}
+     * @throws {@link Supay.TooManyRequestsError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
      * @example
-     *     await client.invoices.list({
-     *         posId: "posId"
-     *     })
+     *     await client.invoices.list()
      */
     public list(
-        request: SupayApi.ListInvoicesRequest,
+        request: Supay.ListInvoicesRequest = {},
         requestOptions?: InvoicesClient.RequestOptions,
-    ): core.HttpResponsePromise<SupayApi.InvoiceList> {
+    ): core.HttpResponsePromise<Supay.InvoiceList> {
         return core.HttpResponsePromise.fromPromise(this.__list(request, requestOptions));
     }
 
     private async __list(
-        request: SupayApi.ListInvoicesRequest,
+        request: Supay.ListInvoicesRequest = {},
         requestOptions?: InvoicesClient.RequestOptions,
-    ): Promise<core.WithRawResponse<SupayApi.InvoiceList>> {
-        const { posId, status, limit, offset } = request;
+    ): Promise<core.WithRawResponse<Supay.InvoiceList>> {
+        const { posId, status, q, from: from_, to, limit, offset } = request;
         const _queryParams: Record<string, unknown> = {
             posId,
             status,
+            q,
+            from: from_ != null ? from_ : undefined,
+            to: to != null ? to : undefined,
             limit,
             offset,
         };
@@ -80,31 +83,149 @@ export class InvoicesClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as SupayApi.InvoiceList, rawResponse: _response.rawResponse };
+            return { data: _response.body as Supay.InvoiceList, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
-            throw new errors.SupayError({
-                statusCode: _response.error.statusCode,
-                body: _response.error.body,
-                rawResponse: _response.rawResponse,
-            });
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new Supay.TooManyRequestsError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.SupayError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
         }
 
         return handleNonStatusCodeError(_response.error, _response.rawResponse, "GET", "/v1/invoices");
     }
 
     /**
-     * ACCEPTED/OBSERVED: respuesta SIAT. OFFLINE: timeout/caída, trae XML
-     * firmado + contingencyEventId. REJECTED: corregir y crear una factura nueva. Para conciliación,
-     * consulte la factura existente por ID y conserve su CUF. Sector 30 -> 400.
+     * Persiste una factura en estado PENDING sin enviarla al SIAT.
+     * Para crear y emitir en una sola llamada usa `/v1/invoices/emit`.
      *
-     * @param {SupayApi.MinimalInvoiceRequest} request
+     * @param {Supay.MinimalInvoiceRequest} request
      * @param {InvoicesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link SupayApi.BadRequestError}
-     * @throws {@link SupayApi.UnprocessableEntityError}
-     * @throws {@link SupayApi.ServiceUnavailableError}
+     * @throws {@link Supay.BadRequestError}
+     * @throws {@link Supay.UnauthorizedError}
+     * @throws {@link Supay.ConflictError}
+     * @throws {@link Supay.TooManyRequestsError}
+     * @throws {@link Supay.InternalServerError}
+     * @throws {@link errors.SupayError}
+     * @throws {@link errors.SupayTimeoutError}
+     *
+     * @example
+     *     await client.invoices.create({
+     *         posId: "posId",
+     *         customer: {
+     *             documentNumber: "documentNumber",
+     *             name: "name"
+     *         }
+     *     })
+     */
+    public create(
+        request: Supay.MinimalInvoiceRequest,
+        requestOptions?: InvoicesClient.RequestOptions,
+    ): core.HttpResponsePromise<Supay.Invoice> {
+        return core.HttpResponsePromise.fromPromise(this.__create(request, requestOptions));
+    }
+
+    private async __create(
+        request: Supay.MinimalInvoiceRequest,
+        requestOptions?: InvoicesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Supay.Invoice>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.SupayEnvironment.Default,
+                "v1/invoices",
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(request, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Supay.Invoice, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Supay.BadRequestError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 409:
+                    throw new Supay.ConflictError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 429:
+                    throw new Supay.TooManyRequestsError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Supay.InternalServerError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.SupayError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/v1/invoices");
+    }
+
+    /**
+     * ACCEPTED/OBSERVED: respuesta SIAT. OFFLINE: timeout/caída, trae XML
+     * firmado + contingencyEventId. REJECTED: corregir y crear una factura nueva.
+     * No hay Idempotency-Key: ante timeout sin respuesta, concilie consultando
+     * las facturas del POS por fecha antes de reintentar. Si la respuesta trae
+     * `Location` o `error.invoiceId`, la factura ya existe. Sector 30 -> 400.
+     *
+     * @param {Supay.MinimalInvoiceRequest} request
+     * @param {InvoicesClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Supay.BadRequestError}
+     * @throws {@link Supay.UnauthorizedError}
+     * @throws {@link Supay.ConflictError}
+     * @throws {@link Supay.UnprocessableEntityError}
+     * @throws {@link Supay.TooManyRequestsError}
+     * @throws {@link Supay.InternalServerError}
+     * @throws {@link Supay.BadGatewayError}
+     * @throws {@link Supay.ServiceUnavailableError}
+     * @throws {@link Supay.GatewayTimeoutError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
@@ -118,16 +239,16 @@ export class InvoicesClient {
      *     })
      */
     public emit(
-        request: SupayApi.MinimalInvoiceRequest,
+        request: Supay.MinimalInvoiceRequest,
         requestOptions?: InvoicesClient.RequestOptions,
-    ): core.HttpResponsePromise<SupayApi.Invoice> {
+    ): core.HttpResponsePromise<Supay.Invoice> {
         return core.HttpResponsePromise.fromPromise(this.__emit(request, requestOptions));
     }
 
     private async __emit(
-        request: SupayApi.MinimalInvoiceRequest,
+        request: Supay.MinimalInvoiceRequest,
         requestOptions?: InvoicesClient.RequestOptions,
-    ): Promise<core.WithRawResponse<SupayApi.Invoice>> {
+    ): Promise<core.WithRawResponse<Supay.Invoice>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -154,24 +275,45 @@ export class InvoicesClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as SupayApi.Invoice, rawResponse: _response.rawResponse };
+            return { data: _response.body as Supay.Invoice, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
                 case 400:
-                    throw new SupayApi.BadRequestError(
-                        _response.error.body as SupayApi.ErrorEnvelope,
+                    throw new Supay.BadRequestError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
                         _response.rawResponse,
                     );
+                case 409:
+                    throw new Supay.ConflictError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
                 case 422:
-                    throw new SupayApi.UnprocessableEntityError(
-                        _response.error.body as SupayApi.ErrorEnvelope,
+                    throw new Supay.UnprocessableEntityError(
+                        _response.error.body as Supay.ErrorEnvelope,
                         _response.rawResponse,
                     );
+                case 429:
+                    throw new Supay.TooManyRequestsError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Supay.InternalServerError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 502:
+                    throw new Supay.BadGatewayError(_response.error.body as unknown, _response.rawResponse);
                 case 503:
-                    throw new SupayApi.ServiceUnavailableError(
-                        _response.error.body as SupayApi.ErrorEnvelope,
+                    throw new Supay.ServiceUnavailableError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 504:
+                    throw new Supay.GatewayTimeoutError(
+                        _response.error.body as Supay.ErrorEnvelope,
                         _response.rawResponse,
                     );
                 default:
@@ -189,19 +331,20 @@ export class InvoicesClient {
     /**
      * @param {InvoicesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link Supay.UnauthorizedError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
      * @example
      *     await client.invoices.listSectors()
      */
-    public listSectors(requestOptions?: InvoicesClient.RequestOptions): core.HttpResponsePromise<SupayApi.SectorList> {
+    public listSectors(requestOptions?: InvoicesClient.RequestOptions): core.HttpResponsePromise<Supay.SectorList> {
         return core.HttpResponsePromise.fromPromise(this.__listSectors(requestOptions));
     }
 
     private async __listSectors(
         requestOptions?: InvoicesClient.RequestOptions,
-    ): Promise<core.WithRawResponse<SupayApi.SectorList>> {
+    ): Promise<core.WithRawResponse<Supay.SectorList>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -225,25 +368,148 @@ export class InvoicesClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as SupayApi.SectorList, rawResponse: _response.rawResponse };
+            return { data: _response.body as Supay.SectorList, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
-            throw new errors.SupayError({
-                statusCode: _response.error.statusCode,
-                body: _response.error.body,
-                rawResponse: _response.rawResponse,
-            });
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.SupayError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
         }
 
         return handleNonStatusCodeError(_response.error, _response.rawResponse, "GET", "/v1/invoices/sectors");
     }
 
     /**
-     * @param {SupayApi.GetInvoicesRequest} request
+     * Emite una factura PENDING ya creada con POST /v1/invoices.
+     *
+     * @param {Supay.EmitByIdInvoicesRequest} request
      * @param {InvoicesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link SupayApi.NotFoundError}
+     * @throws {@link Supay.BadRequestError}
+     * @throws {@link Supay.UnauthorizedError}
+     * @throws {@link Supay.NotFoundError}
+     * @throws {@link Supay.ConflictError}
+     * @throws {@link Supay.UnprocessableEntityError}
+     * @throws {@link Supay.TooManyRequestsError}
+     * @throws {@link Supay.InternalServerError}
+     * @throws {@link Supay.BadGatewayError}
+     * @throws {@link Supay.ServiceUnavailableError}
+     * @throws {@link Supay.GatewayTimeoutError}
+     * @throws {@link errors.SupayError}
+     * @throws {@link errors.SupayTimeoutError}
+     *
+     * @example
+     *     await client.invoices.emitById({
+     *         id: "id"
+     *     })
+     */
+    public emitById(
+        request: Supay.EmitByIdInvoicesRequest,
+        requestOptions?: InvoicesClient.RequestOptions,
+    ): core.HttpResponsePromise<Supay.Invoice> {
+        return core.HttpResponsePromise.fromPromise(this.__emitById(request, requestOptions));
+    }
+
+    private async __emitById(
+        request: Supay.EmitByIdInvoicesRequest,
+        requestOptions?: InvoicesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Supay.Invoice>> {
+        const { id } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.SupayEnvironment.Default,
+                `v1/invoices/${core.url.encodePathParam(id, errors.SupayError)}/emit`,
+            ),
+            method: "POST",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Supay.Invoice, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Supay.BadRequestError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Supay.NotFoundError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 409:
+                    throw new Supay.ConflictError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 422:
+                    throw new Supay.UnprocessableEntityError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new Supay.TooManyRequestsError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Supay.InternalServerError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 502:
+                    throw new Supay.BadGatewayError(_response.error.body as unknown, _response.rawResponse);
+                case 503:
+                    throw new Supay.ServiceUnavailableError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 504:
+                    throw new Supay.GatewayTimeoutError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.SupayError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/v1/invoices/{id}/emit");
+    }
+
+    /**
+     * @param {Supay.GetInvoicesRequest} request
+     * @param {InvoicesClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Supay.UnauthorizedError}
+     * @throws {@link Supay.NotFoundError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
@@ -253,16 +519,16 @@ export class InvoicesClient {
      *     })
      */
     public get(
-        request: SupayApi.GetInvoicesRequest,
+        request: Supay.GetInvoicesRequest,
         requestOptions?: InvoicesClient.RequestOptions,
-    ): core.HttpResponsePromise<SupayApi.Invoice> {
+    ): core.HttpResponsePromise<Supay.Invoice> {
         return core.HttpResponsePromise.fromPromise(this.__get(request, requestOptions));
     }
 
     private async __get(
-        request: SupayApi.GetInvoicesRequest,
+        request: Supay.GetInvoicesRequest,
         requestOptions?: InvoicesClient.RequestOptions,
-    ): Promise<core.WithRawResponse<SupayApi.Invoice>> {
+    ): Promise<core.WithRawResponse<Supay.Invoice>> {
         const { id, include } = request;
         const _queryParams: Record<string, unknown> = {
             include,
@@ -278,7 +544,7 @@ export class InvoicesClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.SupayEnvironment.Default,
-                `v1/invoices/${core.url.encodePathParam(id)}`,
+                `v1/invoices/${core.url.encodePathParam(id, errors.SupayError)}`,
             ),
             method: "GET",
             headers: _headers,
@@ -294,16 +560,18 @@ export class InvoicesClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as SupayApi.Invoice, rawResponse: _response.rawResponse };
+            return { data: _response.body as Supay.Invoice, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
-                case 404:
-                    throw new SupayApi.NotFoundError(
-                        _response.error.body as SupayApi.ErrorEnvelope,
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
                         _response.rawResponse,
                     );
+                case 404:
+                    throw new Supay.NotFoundError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
                 default:
                     throw new errors.SupayError({
                         statusCode: _response.error.statusCode,
@@ -317,10 +585,11 @@ export class InvoicesClient {
     }
 
     /**
-     * @param {SupayApi.GetSiatStatusInvoicesRequest} request
+     * @param {Supay.GetSiatStatusInvoicesRequest} request
      * @param {InvoicesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link SupayApi.NotFoundError}
+     * @throws {@link Supay.UnauthorizedError}
+     * @throws {@link Supay.NotFoundError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
@@ -330,17 +599,20 @@ export class InvoicesClient {
      *     })
      */
     public getSiatStatus(
-        request: SupayApi.GetSiatStatusInvoicesRequest,
+        request: Supay.GetSiatStatusInvoicesRequest,
         requestOptions?: InvoicesClient.RequestOptions,
-    ): core.HttpResponsePromise<SupayApi.Invoice> {
+    ): core.HttpResponsePromise<Supay.Invoice> {
         return core.HttpResponsePromise.fromPromise(this.__getSiatStatus(request, requestOptions));
     }
 
     private async __getSiatStatus(
-        request: SupayApi.GetSiatStatusInvoicesRequest,
+        request: Supay.GetSiatStatusInvoicesRequest,
         requestOptions?: InvoicesClient.RequestOptions,
-    ): Promise<core.WithRawResponse<SupayApi.Invoice>> {
-        const { id } = request;
+    ): Promise<core.WithRawResponse<Supay.Invoice>> {
+        const { id, include } = request;
+        const _queryParams: Record<string, unknown> = {
+            include,
+        };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -352,11 +624,15 @@ export class InvoicesClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.SupayEnvironment.Default,
-                `v1/invoices/${core.url.encodePathParam(id)}/siat-status`,
+                `v1/invoices/${core.url.encodePathParam(id, errors.SupayError)}/siat-status`,
             ),
             method: "GET",
             headers: _headers,
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -364,16 +640,18 @@ export class InvoicesClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as SupayApi.Invoice, rawResponse: _response.rawResponse };
+            return { data: _response.body as Supay.Invoice, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
-                case 404:
-                    throw new SupayApi.NotFoundError(
-                        _response.error.body as SupayApi.ErrorEnvelope,
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
                         _response.rawResponse,
                     );
+                case 404:
+                    throw new Supay.NotFoundError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
                 default:
                     throw new errors.SupayError({
                         statusCode: _response.error.statusCode,
@@ -387,9 +665,14 @@ export class InvoicesClient {
     }
 
     /**
-     * @param {SupayApi.AnnulRequest} request
+     * @param {Supay.AnnulRequest} request
      * @param {InvoicesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link Supay.BadRequestError}
+     * @throws {@link Supay.UnauthorizedError}
+     * @throws {@link Supay.NotFoundError}
+     * @throws {@link Supay.ConflictError}
+     * @throws {@link Supay.UnprocessableEntityError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
@@ -399,16 +682,16 @@ export class InvoicesClient {
      *     })
      */
     public annul(
-        request: SupayApi.AnnulRequest,
+        request: Supay.AnnulRequest,
         requestOptions?: InvoicesClient.RequestOptions,
-    ): core.HttpResponsePromise<SupayApi.Invoice> {
+    ): core.HttpResponsePromise<Supay.Invoice> {
         return core.HttpResponsePromise.fromPromise(this.__annul(request, requestOptions));
     }
 
     private async __annul(
-        request: SupayApi.AnnulRequest,
+        request: Supay.AnnulRequest,
         requestOptions?: InvoicesClient.RequestOptions,
-    ): Promise<core.WithRawResponse<SupayApi.Invoice>> {
+    ): Promise<core.WithRawResponse<Supay.Invoice>> {
         const { id, ..._body } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -421,7 +704,7 @@ export class InvoicesClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.SupayEnvironment.Default,
-                `v1/invoices/${core.url.encodePathParam(id)}/annul`,
+                `v1/invoices/${core.url.encodePathParam(id, errors.SupayError)}/annul`,
             ),
             method: "POST",
             headers: _headers,
@@ -436,24 +719,46 @@ export class InvoicesClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as SupayApi.Invoice, rawResponse: _response.rawResponse };
+            return { data: _response.body as Supay.Invoice, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
-            throw new errors.SupayError({
-                statusCode: _response.error.statusCode,
-                body: _response.error.body,
-                rawResponse: _response.rawResponse,
-            });
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Supay.BadRequestError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Supay.NotFoundError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 409:
+                    throw new Supay.ConflictError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 422:
+                    throw new Supay.UnprocessableEntityError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.SupayError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
         }
 
         return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/v1/invoices/{id}/annul");
     }
 
     /**
-     * @param {SupayApi.RevertAnnulInvoicesRequest} request
+     * @param {Supay.RevertAnnulInvoicesRequest} request
      * @param {InvoicesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link Supay.UnauthorizedError}
+     * @throws {@link Supay.NotFoundError}
+     * @throws {@link Supay.ConflictError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
@@ -463,16 +768,16 @@ export class InvoicesClient {
      *     })
      */
     public revertAnnul(
-        request: SupayApi.RevertAnnulInvoicesRequest,
+        request: Supay.RevertAnnulInvoicesRequest,
         requestOptions?: InvoicesClient.RequestOptions,
-    ): core.HttpResponsePromise<SupayApi.Invoice> {
+    ): core.HttpResponsePromise<Supay.Invoice> {
         return core.HttpResponsePromise.fromPromise(this.__revertAnnul(request, requestOptions));
     }
 
     private async __revertAnnul(
-        request: SupayApi.RevertAnnulInvoicesRequest,
+        request: Supay.RevertAnnulInvoicesRequest,
         requestOptions?: InvoicesClient.RequestOptions,
-    ): Promise<core.WithRawResponse<SupayApi.Invoice>> {
+    ): Promise<core.WithRawResponse<Supay.Invoice>> {
         const { id } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -485,7 +790,7 @@ export class InvoicesClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.SupayEnvironment.Default,
-                `v1/invoices/${core.url.encodePathParam(id)}/annul/revert`,
+                `v1/invoices/${core.url.encodePathParam(id, errors.SupayError)}/annul/revert`,
             ),
             method: "POST",
             headers: _headers,
@@ -497,15 +802,27 @@ export class InvoicesClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as SupayApi.Invoice, rawResponse: _response.rawResponse };
+            return { data: _response.body as Supay.Invoice, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
-            throw new errors.SupayError({
-                statusCode: _response.error.statusCode,
-                body: _response.error.body,
-                rawResponse: _response.rawResponse,
-            });
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Supay.NotFoundError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                case 409:
+                    throw new Supay.ConflictError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
+                default:
+                    throw new errors.SupayError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
         }
 
         return handleNonStatusCodeError(
@@ -517,11 +834,12 @@ export class InvoicesClient {
     }
 
     /**
-     * @param {SupayApi.DownloadXmlInvoicesRequest} request
+     * @param {Supay.DownloadXmlInvoicesRequest} request
      * @param {InvoicesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link SupayApi.NotFoundError}
-     * @throws {@link SupayApi.ConflictError}
+     * @throws {@link Supay.UnauthorizedError}
+     * @throws {@link Supay.NotFoundError}
+     * @throws {@link Supay.ConflictError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      *
@@ -531,14 +849,14 @@ export class InvoicesClient {
      *     })
      */
     public downloadXml(
-        request: SupayApi.DownloadXmlInvoicesRequest,
+        request: Supay.DownloadXmlInvoicesRequest,
         requestOptions?: InvoicesClient.RequestOptions,
     ): core.HttpResponsePromise<void> {
         return core.HttpResponsePromise.fromPromise(this.__downloadXml(request, requestOptions));
     }
 
     private async __downloadXml(
-        request: SupayApi.DownloadXmlInvoicesRequest,
+        request: Supay.DownloadXmlInvoicesRequest,
         requestOptions?: InvoicesClient.RequestOptions,
     ): Promise<core.WithRawResponse<void>> {
         const { id } = request;
@@ -553,7 +871,7 @@ export class InvoicesClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.SupayEnvironment.Default,
-                `v1/invoices/${core.url.encodePathParam(id)}/xml`,
+                `v1/invoices/${core.url.encodePathParam(id, errors.SupayError)}/xml`,
             ),
             method: "GET",
             headers: _headers,
@@ -570,16 +888,15 @@ export class InvoicesClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
+                        _response.rawResponse,
+                    );
                 case 404:
-                    throw new SupayApi.NotFoundError(
-                        _response.error.body as SupayApi.ErrorEnvelope,
-                        _response.rawResponse,
-                    );
+                    throw new Supay.NotFoundError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
                 case 409:
-                    throw new SupayApi.ConflictError(
-                        _response.error.body as SupayApi.ErrorEnvelope,
-                        _response.rawResponse,
-                    );
+                    throw new Supay.ConflictError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
                 default:
                     throw new errors.SupayError({
                         statusCode: _response.error.statusCode,
@@ -593,19 +910,20 @@ export class InvoicesClient {
     }
 
     /**
-     * @throws {@link SupayApi.NotFoundError}
+     * @throws {@link Supay.UnauthorizedError}
+     * @throws {@link Supay.NotFoundError}
      * @throws {@link errors.SupayError}
      * @throws {@link errors.SupayTimeoutError}
      */
     public downloadPdf(
-        request: SupayApi.DownloadPdfInvoicesRequest,
+        request: Supay.DownloadPdfInvoicesRequest,
         requestOptions?: InvoicesClient.RequestOptions,
     ): core.HttpResponsePromise<core.BinaryResponse> {
         return core.HttpResponsePromise.fromPromise(this.__downloadPdf(request, requestOptions));
     }
 
     private async __downloadPdf(
-        request: SupayApi.DownloadPdfInvoicesRequest,
+        request: Supay.DownloadPdfInvoicesRequest,
         requestOptions?: InvoicesClient.RequestOptions,
     ): Promise<core.WithRawResponse<core.BinaryResponse>> {
         const { id } = request;
@@ -620,7 +938,7 @@ export class InvoicesClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.SupayEnvironment.Default,
-                `v1/invoices/${core.url.encodePathParam(id)}/pdf`,
+                `v1/invoices/${core.url.encodePathParam(id, errors.SupayError)}/pdf`,
             ),
             method: "GET",
             headers: _headers,
@@ -638,11 +956,13 @@ export class InvoicesClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
-                case 404:
-                    throw new SupayApi.NotFoundError(
-                        _response.error.body as SupayApi.ErrorEnvelope,
+                case 401:
+                    throw new Supay.UnauthorizedError(
+                        _response.error.body as Supay.ErrorEnvelope,
                         _response.rawResponse,
                     );
+                case 404:
+                    throw new Supay.NotFoundError(_response.error.body as Supay.ErrorEnvelope, _response.rawResponse);
                 default:
                     throw new errors.SupayError({
                         statusCode: _response.error.statusCode,
