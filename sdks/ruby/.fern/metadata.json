@@ -1,0 +1,13 @@
+{
+  "cliVersion": "5.250.0",
+  "generatorName": "fernapi/fern-ruby-sdk",
+  "generatorVersion": "1.47.1",
+  "generatorConfig": {
+    "moduleName": "Supay"
+  },
+  "originGitCommit": "ce8af1eba679eb8aeee11b4f5583e7ae90b52ed4",
+  "originGitCommitIsDirty": true,
+  "invokedBy": "manual",
+  "requestedVersion": "0.1.0",
+  "sdkVersion": "0.1.0"
+}

@@ -1,6 +1,6 @@
 # Reference
 ## system
-<details><summary><code>client.system.<a href="/src/api/resources/system/client/Client.ts">healthCheck</a>() -> Supay.HealthStatus</code></summary>
+<details><summary><code>client.system.<a href="/src/api/resources/system/client/Client.ts">health</a>() -> SupayApi.HealthStatus</code></summary>
 <dl>
 <dd>
 
@@ -13,7 +13,7 @@
 <dd>
 
 ```typescript
-await client.system.healthCheck();
+await client.system.health();
 
 ```
 </dd>
@@ -42,7 +42,7 @@ await client.system.healthCheck();
 </details>
 
 ## branches
-<details><summary><code>client.branches.<a href="/src/api/resources/branches/client/Client.ts">list</a>({ ...params }) -> Supay.BranchList</code></summary>
+<details><summary><code>client.branches.<a href="/src/api/resources/branches/client/Client.ts">list</a>({ ...params }) -> SupayApi.BranchList</code></summary>
 <dl>
 <dd>
 
@@ -71,7 +71,7 @@ await client.branches.list();
 <dl>
 <dd>
 
-**request:** `Supay.ListBranchesRequest` 
+**request:** `SupayApi.ListBranchesRequest` 
     
 </dd>
 </dl>
@@ -91,7 +91,7 @@ await client.branches.list();
 </dl>
 </details>
 
-<details><summary><code>client.branches.<a href="/src/api/resources/branches/client/Client.ts">create</a>({ ...params }) -> Supay.Branch</code></summary>
+<details><summary><code>client.branches.<a href="/src/api/resources/branches/client/Client.ts">create</a>({ ...params }) -> SupayApi.Branch</code></summary>
 <dl>
 <dd>
 
@@ -123,7 +123,7 @@ await client.branches.create({
 <dl>
 <dd>
 
-**request:** `Supay.CreateBranchRequest` 
+**request:** `SupayApi.CreateBranchRequest` 
     
 </dd>
 </dl>
@@ -143,7 +143,7 @@ await client.branches.create({
 </dl>
 </details>
 
-<details><summary><code>client.branches.<a href="/src/api/resources/branches/client/Client.ts">get</a>({ ...params }) -> Supay.Branch</code></summary>
+<details><summary><code>client.branches.<a href="/src/api/resources/branches/client/Client.ts">get</a>({ ...params }) -> SupayApi.Branch</code></summary>
 <dl>
 <dd>
 
@@ -174,7 +174,7 @@ await client.branches.get({
 <dl>
 <dd>
 
-**request:** `Supay.GetBranchesRequest` 
+**request:** `SupayApi.GetBranchesRequest` 
     
 </dd>
 </dl>
@@ -194,7 +194,7 @@ await client.branches.get({
 </dl>
 </details>
 
-<details><summary><code>client.branches.<a href="/src/api/resources/branches/client/Client.ts">update</a>({ ...params }) -> Supay.Branch</code></summary>
+<details><summary><code>client.branches.<a href="/src/api/resources/branches/client/Client.ts">update</a>({ ...params }) -> SupayApi.Branch</code></summary>
 <dl>
 <dd>
 
@@ -225,7 +225,7 @@ await client.branches.update({
 <dl>
 <dd>
 
-**request:** `Supay.UpdateBranchRequest` 
+**request:** `SupayApi.UpdateBranchRequest` 
     
 </dd>
 </dl>
@@ -276,7 +276,7 @@ await client.branches.delete({
 <dl>
 <dd>
 
-**request:** `Supay.DeleteBranchesRequest` 
+**request:** `SupayApi.DeleteBranchesRequest` 
     
 </dd>
 </dl>
@@ -297,7 +297,7 @@ await client.branches.delete({
 </details>
 
 ## pos
-<details><summary><code>client.pos.<a href="/src/api/resources/pos/client/Client.ts">list</a>({ ...params }) -> Supay.PointOfSaleList</code></summary>
+<details><summary><code>client.pos.<a href="/src/api/resources/pos/client/Client.ts">list</a>({ ...params }) -> SupayApi.PointOfSaleList</code></summary>
 <dl>
 <dd>
 
@@ -326,7 +326,7 @@ await client.pos.list();
 <dl>
 <dd>
 
-**request:** `Supay.ListPosRequest` 
+**request:** `SupayApi.ListPosRequest` 
     
 </dd>
 </dl>
@@ -346,7 +346,7 @@ await client.pos.list();
 </dl>
 </details>
 
-<details><summary><code>client.pos.<a href="/src/api/resources/pos/client/Client.ts">create</a>({ ...params }) -> Supay.PointOfSale</code></summary>
+<details><summary><code>client.pos.<a href="/src/api/resources/pos/client/Client.ts">create</a>({ ...params }) -> SupayApi.PointOfSale</code></summary>
 <dl>
 <dd>
 
@@ -379,7 +379,7 @@ await client.pos.create({
 <dl>
 <dd>
 
-**request:** `Supay.CreatePosRequest` 
+**request:** `SupayApi.CreatePosRequest` 
     
 </dd>
 </dl>
@@ -399,7 +399,7 @@ await client.pos.create({
 </dl>
 </details>
 
-<details><summary><code>client.pos.<a href="/src/api/resources/pos/client/Client.ts">get</a>({ ...params }) -> Supay.PointOfSale</code></summary>
+<details><summary><code>client.pos.<a href="/src/api/resources/pos/client/Client.ts">get</a>({ ...params }) -> SupayApi.PointOfSale</code></summary>
 <dl>
 <dd>
 
@@ -430,7 +430,7 @@ await client.pos.get({
 <dl>
 <dd>
 
-**request:** `Supay.GetPosRequest` 
+**request:** `SupayApi.GetPosRequest` 
     
 </dd>
 </dl>
@@ -481,7 +481,7 @@ await client.pos.delete({
 <dl>
 <dd>
 
-**request:** `Supay.DeletePosRequest` 
+**request:** `SupayApi.DeletePosRequest` 
     
 </dd>
 </dl>
@@ -501,7 +501,7 @@ await client.pos.delete({
 </dl>
 </details>
 
-<details><summary><code>client.pos.<a href="/src/api/resources/pos/client/Client.ts">update</a>({ ...params }) -> Supay.PointOfSale</code></summary>
+<details><summary><code>client.pos.<a href="/src/api/resources/pos/client/Client.ts">update</a>({ ...params }) -> SupayApi.PointOfSale</code></summary>
 <dl>
 <dd>
 
@@ -532,7 +532,7 @@ await client.pos.update({
 <dl>
 <dd>
 
-**request:** `Supay.UpdatePosRequest` 
+**request:** `SupayApi.UpdatePosRequest` 
     
 </dd>
 </dl>
@@ -553,9 +553,26 @@ await client.pos.update({
 </details>
 
 ## siat
-<details><summary><code>client.siat.<a href="/src/api/resources/siat/client/Client.ts">setup</a>({ ...params }) -> Supay.SetupResult</code></summary>
+<details><summary><code>client.siat.<a href="/src/api/resources/siat/client/Client.ts">setup</a>({ ...params }) -> SupayApi.SetupResult</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Deja el punto de venta listo para emitir en una sola llamada: solicita CUIS,
+sincroniza catálogos y solicita CUFD. Puedes repetirlo sin riesgo: reutiliza lo vigente.
+
+Un HTTP 200 no garantiza que todo salió bien: revisa `readiness.ready` y `errors`.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -584,7 +601,7 @@ await client.siat.setup({
 <dl>
 <dd>
 
-**request:** `Supay.SetupRequest` 
+**request:** `SupayApi.SetupRequest` 
     
 </dd>
 </dl>
@@ -604,9 +621,23 @@ await client.siat.setup({
 </dl>
 </details>
 
-<details><summary><code>client.siat.<a href="/src/api/resources/siat/client/Client.ts">requestCuis</a>({ ...params }) -> Supay.CuisResult</code></summary>
+<details><summary><code>client.siat.<a href="/src/api/resources/siat/client/Client.ts">requestCuis</a>({ ...params }) -> SupayApi.CuisResult</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Fuerza la renovación del CUIS del punto de venta. Normalmente basta con `siat.setup`.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -635,7 +666,7 @@ await client.siat.requestCuis({
 <dl>
 <dd>
 
-**request:** `Supay.RequestCuisSiatRequest` 
+**request:** `SupayApi.RequestCuisSiatRequest` 
     
 </dd>
 </dl>
@@ -655,9 +686,23 @@ await client.siat.requestCuis({
 </dl>
 </details>
 
-<details><summary><code>client.siat.<a href="/src/api/resources/siat/client/Client.ts">requestCufd</a>({ ...params }) -> Supay.CufdResult</code></summary>
+<details><summary><code>client.siat.<a href="/src/api/resources/siat/client/Client.ts">requestCufd</a>({ ...params }) -> SupayApi.CufdResult</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Fuerza la renovación del CUFD (código diario). Requiere un CUIS vigente. Normalmente Supay lo renueva solo.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -686,7 +731,7 @@ await client.siat.requestCufd({
 <dl>
 <dd>
 
-**request:** `Supay.RequestCufdSiatRequest` 
+**request:** `SupayApi.RequestCufdSiatRequest` 
     
 </dd>
 </dl>
@@ -706,9 +751,23 @@ await client.siat.requestCufd({
 </dl>
 </details>
 
-<details><summary><code>client.siat.<a href="/src/api/resources/siat/client/Client.ts">syncCatalogs</a>({ ...params }) -> Supay.SyncSummary</code></summary>
+<details><summary><code>client.siat.<a href="/src/api/resources/siat/client/Client.ts">syncCatalogs</a>({ ...params }) -> SupayApi.SyncSummary</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Descarga del SIAT los catálogos de códigos del punto de venta. Revisa `operations` y `errors` en la respuesta.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -737,7 +796,7 @@ await client.siat.syncCatalogs({
 <dl>
 <dd>
 
-**request:** `Supay.SyncCatalogsSiatRequest` 
+**request:** `SupayApi.SyncCatalogsSiatRequest` 
     
 </dd>
 </dl>
@@ -757,9 +816,23 @@ await client.siat.syncCatalogs({
 </dl>
 </details>
 
-<details><summary><code>client.siat.<a href="/src/api/resources/siat/client/Client.ts">registerSignificantEvent</a>({ ...params }) -> Supay.SignificantEventResult</code></summary>
+<details><summary><code>client.siat.<a href="/src/api/resources/siat/client/Client.ts">registerEvent</a>({ ...params }) -> SupayApi.SignificantEventResult</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Informa al SIAT un periodo sin conexión (evento significativo). Necesario antes de enviar facturas `OFFLINE` en un paquete.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -770,7 +843,7 @@ await client.siat.syncCatalogs({
 <dd>
 
 ```typescript
-await client.siat.registerSignificantEvent({
+await client.siat.registerEvent({
     posId: "posId",
     codigoMotivoEvento: 1,
     descripcion: "descripcion",
@@ -793,7 +866,7 @@ await client.siat.registerSignificantEvent({
 <dl>
 <dd>
 
-**request:** `Supay.SignificantEventRequest` 
+**request:** `SupayApi.SignificantEventRequest` 
     
 </dd>
 </dl>
@@ -813,9 +886,24 @@ await client.siat.registerSignificantEvent({
 </dl>
 </details>
 
-<details><summary><code>client.siat.<a href="/src/api/resources/siat/client/Client.ts">sendPackage</a>({ ...params }) -> Supay.PackageResult</code></summary>
+<details><summary><code>client.siat.<a href="/src/api/resources/siat/client/Client.ts">sendPackage</a>({ ...params }) -> SupayApi.PackageResult</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Envía al SIAT las facturas que quedaron `OFFLINE`. No crea facturas nuevas.
+Guarda el `batchId` de la respuesta y valídalo con `siat.validatePackage`.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -844,7 +932,7 @@ await client.siat.sendPackage({
 <dl>
 <dd>
 
-**request:** `Supay.PackageRequest` 
+**request:** `SupayApi.PackageRequest` 
     
 </dd>
 </dl>
@@ -864,9 +952,23 @@ await client.siat.sendPackage({
 </dl>
 </details>
 
-<details><summary><code>client.siat.<a href="/src/api/resources/siat/client/Client.ts">validatePackage</a>({ ...params }) -> Supay.PackageResult</code></summary>
+<details><summary><code>client.siat.<a href="/src/api/resources/siat/client/Client.ts">validatePackage</a>({ ...params }) -> SupayApi.PackageResult</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Consulta al SIAT el resultado de un paquete. Después consulta cada factura por su `id`.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -895,7 +997,7 @@ await client.siat.validatePackage({
 <dl>
 <dd>
 
-**request:** `Supay.ValidatePackageSiatRequest` 
+**request:** `SupayApi.ValidatePackageSiatRequest` 
     
 </dd>
 </dl>
@@ -915,9 +1017,23 @@ await client.siat.validatePackage({
 </dl>
 </details>
 
-<details><summary><code>client.siat.<a href="/src/api/resources/siat/client/Client.ts">sendBulk</a>({ ...params }) -> Supay.PackageResult</code></summary>
+<details><summary><code>client.siat.<a href="/src/api/resources/siat/client/Client.ts">sendBulk</a>({ ...params }) -> SupayApi.PackageResult</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Envía un lote de facturas `PENDING`. Es la única vía para el sector 30.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -946,7 +1062,7 @@ await client.siat.sendBulk({
 <dl>
 <dd>
 
-**request:** `Supay.BulkRequest` 
+**request:** `SupayApi.BulkRequest` 
     
 </dd>
 </dl>
@@ -966,9 +1082,23 @@ await client.siat.sendBulk({
 </dl>
 </details>
 
-<details><summary><code>client.siat.<a href="/src/api/resources/siat/client/Client.ts">validateBulk</a>({ ...params }) -> Supay.PackageResult</code></summary>
+<details><summary><code>client.siat.<a href="/src/api/resources/siat/client/Client.ts">validateBulk</a>({ ...params }) -> SupayApi.PackageResult</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Consulta al SIAT el resultado de un lote masivo.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -997,7 +1127,7 @@ await client.siat.validateBulk({
 <dl>
 <dd>
 
-**request:** `Supay.ValidateBulkSiatRequest` 
+**request:** `SupayApi.ValidateBulkSiatRequest` 
     
 </dd>
 </dl>
@@ -1017,9 +1147,23 @@ await client.siat.validateBulk({
 </dl>
 </details>
 
-<details><summary><code>client.siat.<a href="/src/api/resources/siat/client/Client.ts">listCatalogs</a>() -> Supay.SiatCatalogsAll</code></summary>
+<details><summary><code>client.siat.<a href="/src/api/resources/siat/client/Client.ts">listCatalogs</a>() -> SupayApi.SiatCatalogsAll</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Todos los catálogos sincronizados, agrupados por tipo.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1058,9 +1202,23 @@ await client.siat.listCatalogs();
 </dl>
 </details>
 
-<details><summary><code>client.siat.<a href="/src/api/resources/siat/client/Client.ts">getCatalog</a>({ ...params }) -> Supay.SiatCatalogResult</code></summary>
+<details><summary><code>client.siat.<a href="/src/api/resources/siat/client/Client.ts">getCatalog</a>({ ...params }) -> SupayApi.SiatCatalogResult</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Un catálogo sincronizado, por su tipo.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1089,7 +1247,7 @@ await client.siat.getCatalog({
 <dl>
 <dd>
 
-**request:** `Supay.GetCatalogSiatRequest` 
+**request:** `SupayApi.GetCatalogSiatRequest` 
     
 </dd>
 </dl>
@@ -1110,9 +1268,23 @@ await client.siat.getCatalog({
 </details>
 
 ## catalogs
-<details><summary><code>client.catalogs.<a href="/src/api/resources/catalogs/client/Client.ts">getReadiness</a>({ ...params }) -> Supay.CatalogReadiness</code></summary>
+<details><summary><code>client.catalogs.<a href="/src/api/resources/catalogs/client/Client.ts">getReadiness</a>({ ...params }) -> SupayApi.CatalogReadiness</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Indica si el punto de venta tiene todo listo para emitir (`ready`) y, si no, qué falta (`missing`).
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1124,7 +1296,7 @@ await client.siat.getCatalog({
 
 ```typescript
 await client.catalogs.getReadiness({
-    id: "id"
+    companyId: "companyId"
 });
 
 ```
@@ -1141,7 +1313,7 @@ await client.catalogs.getReadiness({
 <dl>
 <dd>
 
-**request:** `Supay.GetReadinessCatalogsRequest` 
+**request:** `SupayApi.GetReadinessCatalogsRequest` 
     
 </dd>
 </dl>
@@ -1161,9 +1333,23 @@ await client.catalogs.getReadiness({
 </dl>
 </details>
 
-<details><summary><code>client.catalogs.<a href="/src/api/resources/catalogs/client/Client.ts">listProductosSin</a>({ ...params }) -> Supay.ProductosSinResult</code></summary>
+<details><summary><code>client.catalogs.<a href="/src/api/resources/catalogs/client/Client.ts">searchProducts</a>({ ...params }) -> core.Page&lt;SupayApi.SinProduct, SupayApi.ProductosSinResult&gt;</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Busca el `codigoProductoSin` que corresponde a lo que vendes.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1174,9 +1360,23 @@ await client.catalogs.getReadiness({
 <dd>
 
 ```typescript
-await client.catalogs.listProductosSin({
-    id: "id"
+const pageableResponse = await client.catalogs.searchProducts({
+    companyId: "companyId"
 });
+for await (const item of pageableResponse) {
+    console.log(item);
+}
+
+// Or you can manually iterate page-by-page
+let page = await client.catalogs.searchProducts({
+    companyId: "companyId"
+});
+while (page.hasNextPage()) {
+    page = await page.getNextPage();
+}
+
+// You can also access the underlying response
+const response = page.response;
 
 ```
 </dd>
@@ -1192,7 +1392,7 @@ await client.catalogs.listProductosSin({
 <dl>
 <dd>
 
-**request:** `Supay.ListProductosSinCatalogsRequest` 
+**request:** `SupayApi.SearchProductsCatalogsRequest` 
     
 </dd>
 </dl>
@@ -1212,9 +1412,24 @@ await client.catalogs.listProductosSin({
 </dl>
 </details>
 
-<details><summary><code>client.catalogs.<a href="/src/api/resources/catalogs/client/Client.ts">getEmisionBootstrap</a>({ ...params }) -> Supay.EmisionBootstrapResult</code></summary>
+<details><summary><code>client.catalogs.<a href="/src/api/resources/catalogs/client/Client.ts">getEmissionBootstrap</a>({ ...params }) -> SupayApi.EmisionBootstrapResult</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+En una sola llamada: actividades, sectores, leyendas, monedas, métodos de pago,
+unidades de medida, tipos de documento y motivos de anulación.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1225,8 +1440,8 @@ await client.catalogs.listProductosSin({
 <dd>
 
 ```typescript
-await client.catalogs.getEmisionBootstrap({
-    id: "id"
+await client.catalogs.getEmissionBootstrap({
+    companyId: "companyId"
 });
 
 ```
@@ -1243,7 +1458,7 @@ await client.catalogs.getEmisionBootstrap({
 <dl>
 <dd>
 
-**request:** `Supay.GetEmisionBootstrapCatalogsRequest` 
+**request:** `SupayApi.GetEmissionBootstrapCatalogsRequest` 
     
 </dd>
 </dl>
@@ -1264,9 +1479,25 @@ await client.catalogs.getEmisionBootstrap({
 </details>
 
 ## invoices
-<details><summary><code>client.invoices.<a href="/src/api/resources/invoices/client/Client.ts">list</a>({ ...params }) -> Supay.InvoiceList</code></summary>
+<details><summary><code>client.invoices.<a href="/src/api/resources/invoices/client/Client.ts">list</a>({ ...params }) -> core.Page&lt;SupayApi.Invoice, SupayApi.InvoiceList&gt;</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Devuelve una página de facturas de tu empresa, de la más reciente a la más antigua.
+Úsalo para encontrar una factura cuando no tienes su `id` (por ejemplo, tras un corte
+de conexión) antes de volver a emitir.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1277,7 +1508,19 @@ await client.catalogs.getEmisionBootstrap({
 <dd>
 
 ```typescript
-await client.invoices.list();
+const pageableResponse = await client.invoices.list();
+for await (const item of pageableResponse) {
+    console.log(item);
+}
+
+// Or you can manually iterate page-by-page
+let page = await client.invoices.list();
+while (page.hasNextPage()) {
+    page = await page.getNextPage();
+}
+
+// You can also access the underlying response
+const response = page.response;
 
 ```
 </dd>
@@ -1293,7 +1536,7 @@ await client.invoices.list();
 <dl>
 <dd>
 
-**request:** `Supay.ListInvoicesRequest` 
+**request:** `SupayApi.ListInvoicesRequest` 
     
 </dd>
 </dl>
@@ -1313,7 +1556,7 @@ await client.invoices.list();
 </dl>
 </details>
 
-<details><summary><code>client.invoices.<a href="/src/api/resources/invoices/client/Client.ts">create</a>({ ...params }) -> Supay.Invoice</code></summary>
+<details><summary><code>client.invoices.<a href="/src/api/resources/invoices/client/Client.ts">create</a>({ ...params }) -> SupayApi.Invoice</code></summary>
 <dl>
 <dd>
 
@@ -1325,8 +1568,9 @@ await client.invoices.list();
 <dl>
 <dd>
 
-Persiste una factura en estado PENDING sin enviarla al SIAT.
-Para crear y emitir en una sola llamada usa `/v1/invoices/emit`.
+Guarda la factura en estado `PENDING` sin enviarla al SIAT. Emítela después
+con `invoices.emitDraft`. Para el caso normal usa `invoices.emit`, que hace
+ambas cosas en una llamada.
 </dd>
 </dl>
 </dd>
@@ -1363,7 +1607,7 @@ await client.invoices.create({
 <dl>
 <dd>
 
-**request:** `Supay.MinimalInvoiceRequest` 
+**request:** `SupayApi.EmitInvoiceRequest` 
     
 </dd>
 </dl>
@@ -1383,7 +1627,7 @@ await client.invoices.create({
 </dl>
 </details>
 
-<details><summary><code>client.invoices.<a href="/src/api/resources/invoices/client/Client.ts">emit</a>({ ...params }) -> Supay.Invoice</code></summary>
+<details><summary><code>client.invoices.<a href="/src/api/resources/invoices/client/Client.ts">emit</a>({ ...params }) -> SupayApi.Invoice</code></summary>
 <dl>
 <dd>
 
@@ -1395,11 +1639,19 @@ await client.invoices.create({
 <dl>
 <dd>
 
-ACCEPTED/OBSERVED: respuesta SIAT. OFFLINE: timeout/caída, trae XML
-firmado + contingencyEventId. REJECTED: corregir y crear una factura nueva.
-No hay Idempotency-Key: ante timeout sin respuesta, concilie consultando
-las facturas del POS por fecha antes de reintentar. Si la respuesta trae
-`Location` o `error.invoiceId`, la factura ya existe. Sector 30 -> 400.
+Valida, crea y envía la factura al SIAT en una sola llamada.
+
+Lee `status` en la respuesta:
+- `ACCEPTED`: aceptada. Guarda `id` y `cuf`.
+- `OBSERVED`: recibida con observaciones (ver `siatMensajes`).
+- `OFFLINE`: el SIAT no respondió; la factura quedó firmada en contingencia
+  y se enviará en un paquete (`contingencyEventId`).
+
+**Cada llamada crea una factura nueva** y nunca se reintenta automáticamente.
+Si no recibes respuesta, busca la factura con `invoices.list` antes de repetir.
+Si un error trae `error.invoiceId`, la factura ya existe.
+
+El sector 30 no se emite aquí: usa `siat.sendBulk`.
 </dd>
 </dl>
 </dd>
@@ -1415,11 +1667,22 @@ las facturas del POS por fecha antes de reintentar. Si la respuesta trae
 
 ```typescript
 await client.invoices.emit({
-    posId: "posId",
+    posId: "5226da47-74da-4b27-a26d-892c62fa6d26",
+    sector: "1",
     customer: {
-        documentNumber: "documentNumber",
-        name: "name"
-    }
+        documentType: "CI",
+        documentNumber: "1234567",
+        name: "Cliente de prueba"
+    },
+    items: [{
+            sku: "PRODUCTO-001",
+            description: "Producto de prueba",
+            codigoActividad: "101010",
+            codigoProductoSin: 5113100,
+            unidadMedida: 58,
+            quantity: 1,
+            price: 150
+        }]
 });
 
 ```
@@ -1436,7 +1699,7 @@ await client.invoices.emit({
 <dl>
 <dd>
 
-**request:** `Supay.MinimalInvoiceRequest` 
+**request:** `SupayApi.EmitInvoiceRequest` 
     
 </dd>
 </dl>
@@ -1456,9 +1719,25 @@ await client.invoices.emit({
 </dl>
 </details>
 
-<details><summary><code>client.invoices.<a href="/src/api/resources/invoices/client/Client.ts">listSectors</a>() -> Supay.SectorList</code></summary>
+<details><summary><code>client.invoices.<a href="/src/api/resources/invoices/client/Client.ts">listSectors</a>() -> SupayApi.SectorList</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Perfiles de todos los sectores: qué campos acepta `data` (`camposDatosSector`) y
+`items[].data` (`camposDatosSectorDetalle`), cuáles son obligatorios y si están
+habilitados para tu empresa (`habilitado`).
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1497,7 +1776,7 @@ await client.invoices.listSectors();
 </dl>
 </details>
 
-<details><summary><code>client.invoices.<a href="/src/api/resources/invoices/client/Client.ts">emitById</a>({ ...params }) -> Supay.Invoice</code></summary>
+<details><summary><code>client.invoices.<a href="/src/api/resources/invoices/client/Client.ts">emitDraft</a>({ ...params }) -> SupayApi.Invoice</code></summary>
 <dl>
 <dd>
 
@@ -1509,7 +1788,7 @@ await client.invoices.listSectors();
 <dl>
 <dd>
 
-Emite una factura PENDING ya creada con POST /v1/invoices.
+Emite una factura `PENDING` creada con `invoices.create`. No crea una factura nueva.
 </dd>
 </dl>
 </dd>
@@ -1524,7 +1803,7 @@ Emite una factura PENDING ya creada con POST /v1/invoices.
 <dd>
 
 ```typescript
-await client.invoices.emitById({
+await client.invoices.emitDraft({
     id: "id"
 });
 
@@ -1542,7 +1821,7 @@ await client.invoices.emitById({
 <dl>
 <dd>
 
-**request:** `Supay.EmitByIdInvoicesRequest` 
+**request:** `SupayApi.EmitDraftInvoicesRequest` 
     
 </dd>
 </dl>
@@ -1562,9 +1841,23 @@ await client.invoices.emitById({
 </dl>
 </details>
 
-<details><summary><code>client.invoices.<a href="/src/api/resources/invoices/client/Client.ts">get</a>({ ...params }) -> Supay.Invoice</code></summary>
+<details><summary><code>client.invoices.<a href="/src/api/resources/invoices/client/Client.ts">get</a>({ ...params }) -> SupayApi.Invoice</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Devuelve la factura guardada en Supay. Úsalo para conocer su `status` sin crear otra.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1593,7 +1886,7 @@ await client.invoices.get({
 <dl>
 <dd>
 
-**request:** `Supay.GetInvoicesRequest` 
+**request:** `SupayApi.GetInvoicesRequest` 
     
 </dd>
 </dl>
@@ -1613,9 +1906,23 @@ await client.invoices.get({
 </dl>
 </details>
 
-<details><summary><code>client.invoices.<a href="/src/api/resources/invoices/client/Client.ts">getSiatStatus</a>({ ...params }) -> Supay.Invoice</code></summary>
+<details><summary><code>client.invoices.<a href="/src/api/resources/invoices/client/Client.ts">getSiatStatus</a>({ ...params }) -> SupayApi.Invoice</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Pregunta al SIAT por la factura y actualiza su `status`. Útil cuando el resultado de la emisión no fue claro.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1644,7 +1951,7 @@ await client.invoices.getSiatStatus({
 <dl>
 <dd>
 
-**request:** `Supay.GetSiatStatusInvoicesRequest` 
+**request:** `SupayApi.GetSiatStatusInvoicesRequest` 
     
 </dd>
 </dl>
@@ -1664,9 +1971,23 @@ await client.invoices.getSiatStatus({
 </dl>
 </details>
 
-<details><summary><code>client.invoices.<a href="/src/api/resources/invoices/client/Client.ts">annul</a>({ ...params }) -> Supay.Invoice</code></summary>
+<details><summary><code>client.invoices.<a href="/src/api/resources/invoices/client/Client.ts">annul</a>({ ...params }) -> SupayApi.Invoice</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Anula una factura emitida. `codigoMotivo` sale del catálogo `motivosAnulacion` (`catalogs.getEmissionBootstrap`).
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1695,7 +2016,7 @@ await client.invoices.annul({
 <dl>
 <dd>
 
-**request:** `Supay.AnnulRequest` 
+**request:** `SupayApi.AnnulRequest` 
     
 </dd>
 </dl>
@@ -1715,9 +2036,23 @@ await client.invoices.annul({
 </dl>
 </details>
 
-<details><summary><code>client.invoices.<a href="/src/api/resources/invoices/client/Client.ts">revertAnnul</a>({ ...params }) -> Supay.Invoice</code></summary>
+<details><summary><code>client.invoices.<a href="/src/api/resources/invoices/client/Client.ts">revertAnnul</a>({ ...params }) -> SupayApi.Invoice</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Deja sin efecto la anulación de una factura `CANCELLED`.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1746,7 +2081,7 @@ await client.invoices.revertAnnul({
 <dl>
 <dd>
 
-**request:** `Supay.RevertAnnulInvoicesRequest` 
+**request:** `SupayApi.RevertAnnulInvoicesRequest` 
     
 </dd>
 </dl>
@@ -1766,9 +2101,23 @@ await client.invoices.revertAnnul({
 </dl>
 </details>
 
-<details><summary><code>client.invoices.<a href="/src/api/resources/invoices/client/Client.ts">downloadXml</a>({ ...params }) -> void</code></summary>
+<details><summary><code>client.invoices.<a href="/src/api/resources/invoices/client/Client.ts">downloadXml</a>({ ...params }) -> core.BinaryResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+XML firmado de la factura. Si aún no existe responde 409; consulta la factura y vuelve a intentar. No vuelvas a emitir.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1797,7 +2146,7 @@ await client.invoices.downloadXml({
 <dl>
 <dd>
 
-**request:** `Supay.DownloadXmlInvoicesRequest` 
+**request:** `SupayApi.DownloadXmlInvoicesRequest` 
     
 </dd>
 </dl>
@@ -1820,6 +2169,20 @@ await client.invoices.downloadXml({
 <details><summary><code>client.invoices.<a href="/src/api/resources/invoices/client/Client.ts">downloadPdf</a>({ ...params }) -> core.BinaryResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Representación imprimible de la factura, lista para enviar al cliente.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1848,7 +2211,7 @@ await client.invoices.downloadPdf({
 <dl>
 <dd>
 
-**request:** `Supay.DownloadPdfInvoicesRequest` 
+**request:** `SupayApi.DownloadPdfInvoicesRequest` 
     
 </dd>
 </dl>

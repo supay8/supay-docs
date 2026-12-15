@@ -3,22 +3,30 @@
 [![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=Supay%2FPython)
 [![pypi](https://img.shields.io/pypi/v/supay)](https://pypi.python.org/pypi/supay)
 
-The Supay Python library provides convenient access to the Supay APIs from Python.
+Emite facturas electrónicas ante el SIAT de Bolivia con una sola llamada.
+Supay arma el XML, lo firma, gestiona CUIS/CUFD y contingencias, y te devuelve el resultado.
+
 
 ## Table of Contents
 
+- [Documentation](#documentation)
 - [Installation](#installation)
 - [Reference](#reference)
 - [Usage](#usage)
 - [Environments](#environments)
 - [Async Client](#async-client)
 - [Exception Handling](#exception-handling)
+- [Pagination](#pagination)
 - [Advanced](#advanced)
   - [Access Raw Response Data](#access-raw-response-data)
   - [Retries](#retries)
   - [Timeouts](#timeouts)
   - [Custom Client](#custom-client)
 - [Contributing](#contributing)
+
+## Documentation
+
+API reference documentation is available [here](https://docs.supay.dev).
 
 ## Installation
 
@@ -35,15 +43,31 @@ A full reference for this library is available [here](./reference.md).
 Instantiate and use the client with the following:
 
 ```python
-from supay import Supay
+from supay import Supay, CustomerInput, InvoiceItemInput
 
 client = Supay(
     api_key="<value>",
 )
 
-client.branches.create(
-    company_id="companyId",
-    name="name",
+client.invoices.emit(
+    pos_id="5226da47-74da-4b27-a26d-892c62fa6d26",
+    customer=CustomerInput(
+        document_type="CI",
+        document_number="1234567",
+        name="Cliente de prueba",
+    ),
+    items=[
+        InvoiceItemInput(
+            sku="PRODUCTO-001",
+            description="Producto de prueba",
+            codigo_actividad="101010",
+            codigo_producto_sin=5113100,
+            unidad_medida=58,
+            quantity=1,
+            price=150,
+        )
+    ],
+    sector="1",
 )
 ```
 
@@ -56,7 +80,7 @@ from supay import Supay
 from supay.environment import SupayEnvironment
 
 client = Supay(
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 ```
 
@@ -67,7 +91,7 @@ The SDK also exports an `async` client so that you can make non-blocking calls t
 ```python
 import asyncio
 
-from supay import AsyncSupay
+from supay import AsyncSupay, CustomerInput, InvoiceItemInput
 
 client = AsyncSupay(
     api_key="<value>",
@@ -75,9 +99,25 @@ client = AsyncSupay(
 
 
 async def main() -> None:
-    await client.branches.create(
-        company_id="companyId",
-        name="name",
+    await client.invoices.emit(
+        pos_id="5226da47-74da-4b27-a26d-892c62fa6d26",
+        customer=CustomerInput(
+            document_type="CI",
+            document_number="1234567",
+            name="Cliente de prueba",
+        ),
+        items=[
+            InvoiceItemInput(
+                sku="PRODUCTO-001",
+                description="Producto de prueba",
+                codigo_actividad="101010",
+                codigo_producto_sin=5113100,
+                unidad_medida=58,
+                quantity=1,
+                price=150,
+            )
+        ],
+        sector="1",
     )
 
 
@@ -93,10 +133,35 @@ will be thrown.
 from supay.core.api_error import ApiError
 
 try:
-    client.branches.create(...)
+    client.invoices.emit(...)
 except ApiError as e:
     print(e.status_code)
     print(e.body)
+```
+
+## Pagination
+
+Paginated requests will return a `SyncPager` or `AsyncPager`, which can be used as generators for the underlying object.
+
+```python
+from supay import Supay
+
+client = Supay(
+    api_key="<value>",
+)
+
+client.catalogs.search_products(
+    company_id="companyId",
+)
+```
+
+```python
+# You can also iterate through pages and access the typed response per page
+pager = client.catalogs.search_products(...)
+for page in pager.iter_pages():
+    print(page.response)  # access the typed response for each page
+    for item in page:
+        print(item)
 ```
 
 ## Advanced
@@ -110,7 +175,7 @@ The `.with_raw_response` property returns a "raw" client that can be used to acc
 from supay import Supay
 
 client = Supay(...)
-response = client.branches.with_raw_response.create(...)
+response = client.invoices.with_raw_response.emit(...)
 print(response.headers)  # access the response headers
 print(response.status_code)  # access the response status code
 print(response.data)  # access the underlying object
@@ -131,7 +196,7 @@ A request is deemed retryable when any of the following HTTP status codes is ret
 Use the `max_retries` request option to configure this behavior.
 
 ```python
-client.branches.create(..., request_options={
+client.invoices.emit(..., request_options={
     "max_retries": 1
 })
 ```
@@ -146,7 +211,7 @@ from supay import Supay
 client = Supay(..., timeout=20.0)
 
 # Override timeout for a specific method
-client.branches.create(..., request_options={
+client.invoices.emit(..., request_options={
     "timeout": 1
 })
 ```

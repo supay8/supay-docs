@@ -1,0 +1,1249 @@
+{
+  "mappings": [
+    {
+      "id": "99fb67dc-508c-47ac-bf4c-f6eac4f191d2",
+      "name": "Comprobar que la API responde - default",
+      "request": {
+        "urlPathTemplate": "/v1/health",
+        "method": "GET"
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"status\": \"ok\",\n  \"message\": \"Supay API running\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "99fb67dc-508c-47ac-bf4c-f6eac4f191d2",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "dff51c1c-f0f8-4a3a-984c-874075b56c6c",
+      "name": "Listar sucursales - default",
+      "request": {
+        "urlPathTemplate": "/v1/branches",
+        "method": "GET",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"items\": [\n    {\n      \"id\": \"id\",\n      \"companyId\": \"companyId\",\n      \"codigoSucursal\": 1,\n      \"name\": \"name\",\n      \"address\": \"address\",\n      \"active\": true,\n      \"createdAt\": \"2024-01-15T09:30:00Z\"\n    }\n  ],\n  \"total\": 1\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "dff51c1c-f0f8-4a3a-984c-874075b56c6c",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "c1c7aa8e-62e3-4eb0-8614-605d78a05a62",
+      "name": "Crear una sucursal - default",
+      "request": {
+        "urlPathTemplate": "/v1/branches",
+        "method": "POST",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": "{\n  \"id\": \"id\",\n  \"companyId\": \"companyId\",\n  \"codigoSucursal\": 1,\n  \"name\": \"name\",\n  \"address\": \"address\",\n  \"active\": true,\n  \"createdAt\": \"2024-01-15T09:30:00Z\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "c1c7aa8e-62e3-4eb0-8614-605d78a05a62",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "43ef51c0-0d65-417a-87e0-a00ccf7ffd88",
+      "name": "Obtener una sucursal - default",
+      "request": {
+        "urlPathTemplate": "/v1/branches/{id}",
+        "method": "GET",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        },
+        "pathParameters": {
+          "id": {
+            "equalTo": "id"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"id\": \"id\",\n  \"companyId\": \"companyId\",\n  \"codigoSucursal\": 1,\n  \"name\": \"name\",\n  \"address\": \"address\",\n  \"active\": true,\n  \"createdAt\": \"2024-01-15T09:30:00Z\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "43ef51c0-0d65-417a-87e0-a00ccf7ffd88",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "32c78678-f476-437f-91e3-887fd3467d49",
+      "name": "Actualizar una sucursal - default",
+      "request": {
+        "urlPathTemplate": "/v1/branches/{id}",
+        "method": "PUT",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        },
+        "pathParameters": {
+          "id": {
+            "equalTo": "id"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"id\": \"id\",\n  \"companyId\": \"companyId\",\n  \"codigoSucursal\": 1,\n  \"name\": \"name\",\n  \"address\": \"address\",\n  \"active\": true,\n  \"createdAt\": \"2024-01-15T09:30:00Z\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "32c78678-f476-437f-91e3-887fd3467d49",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "a5238b1e-f916-4c15-93ea-63fa4ce59664",
+      "name": "Eliminar una sucursal - default",
+      "request": {
+        "urlPathTemplate": "/v1/branches/{id}",
+        "method": "DELETE",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        },
+        "pathParameters": {
+          "id": {
+            "equalTo": "id"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "\"\"",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "a5238b1e-f916-4c15-93ea-63fa4ce59664",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "68da1d3e-9aff-4ace-81be-a0f1233d0541",
+      "name": "Listar puntos de venta - default",
+      "request": {
+        "urlPathTemplate": "/v1/pos",
+        "method": "GET",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"items\": [\n    {\n      \"id\": \"id\",\n      \"companyId\": \"companyId\",\n      \"branchId\": \"branchId\",\n      \"codigoSucursal\": 1,\n      \"codigoPuntoVenta\": 1,\n      \"name\": \"name\",\n      \"description\": \"description\",\n      \"tipoPuntoVenta\": 1,\n      \"cuis\": \"cuis\",\n      \"isActive\": true,\n      \"createdAt\": \"2024-01-15T09:30:00Z\"\n    }\n  ],\n  \"total\": 1\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "68da1d3e-9aff-4ace-81be-a0f1233d0541",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "4edd51a5-363f-4c67-b92b-d40e83ae50f6",
+      "name": "Crear un punto de venta - default",
+      "request": {
+        "urlPathTemplate": "/v1/pos",
+        "method": "POST",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": "{\n  \"id\": \"id\",\n  \"companyId\": \"companyId\",\n  \"branchId\": \"branchId\",\n  \"codigoSucursal\": 1,\n  \"codigoPuntoVenta\": 1,\n  \"name\": \"name\",\n  \"description\": \"description\",\n  \"tipoPuntoVenta\": 1,\n  \"cuis\": \"cuis\",\n  \"isActive\": true,\n  \"createdAt\": \"2024-01-15T09:30:00Z\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "4edd51a5-363f-4c67-b92b-d40e83ae50f6",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "64f9d1b1-e6ce-422c-9ba0-0d7d852c0477",
+      "name": "Obtener un punto de venta - default",
+      "request": {
+        "urlPathTemplate": "/v1/pos/{id}",
+        "method": "GET",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        },
+        "pathParameters": {
+          "id": {
+            "equalTo": "id"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"id\": \"id\",\n  \"companyId\": \"companyId\",\n  \"branchId\": \"branchId\",\n  \"codigoSucursal\": 1,\n  \"codigoPuntoVenta\": 1,\n  \"name\": \"name\",\n  \"description\": \"description\",\n  \"tipoPuntoVenta\": 1,\n  \"cuis\": \"cuis\",\n  \"isActive\": true,\n  \"createdAt\": \"2024-01-15T09:30:00Z\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "64f9d1b1-e6ce-422c-9ba0-0d7d852c0477",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "e7fff5d0-9b8b-4bcc-aa31-0c84594b45d4",
+      "name": "Eliminar un punto de venta - default",
+      "request": {
+        "urlPathTemplate": "/v1/pos/{id}",
+        "method": "DELETE",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        },
+        "pathParameters": {
+          "id": {
+            "equalTo": "id"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "\"\"",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "e7fff5d0-9b8b-4bcc-aa31-0c84594b45d4",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "9e3bd94f-9e47-4ecd-9311-341da0e34b50",
+      "name": "Actualizar un punto de venta - default",
+      "request": {
+        "urlPathTemplate": "/v1/pos/{id}",
+        "method": "PATCH",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        },
+        "pathParameters": {
+          "id": {
+            "equalTo": "id"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"id\": \"id\",\n  \"companyId\": \"companyId\",\n  \"branchId\": \"branchId\",\n  \"codigoSucursal\": 1,\n  \"codigoPuntoVenta\": 1,\n  \"name\": \"name\",\n  \"description\": \"description\",\n  \"tipoPuntoVenta\": 1,\n  \"cuis\": \"cuis\",\n  \"isActive\": true,\n  \"createdAt\": \"2024-01-15T09:30:00Z\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "9e3bd94f-9e47-4ecd-9311-341da0e34b50",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "a2e88d16-e1b1-44fc-b43c-ff020f62f9b1",
+      "name": "Preparar un punto de venta - default",
+      "request": {
+        "urlPathTemplate": "/v1/setup",
+        "method": "POST",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"requestId\": \"requestId\",\n  \"cuis\": {\n    \"codigo\": \"codigo\",\n    \"fechaVigencia\": \"2024-01-15T09:30:00Z\",\n    \"transaccion\": true,\n    \"mensajes\": [\n      {}\n    ]\n  },\n  \"cufd\": {\n    \"id\": \"id\",\n    \"posId\": \"posId\",\n    \"cufd\": \"cufd\",\n    \"controlCode\": \"controlCode\",\n    \"direccion\": \"direccion\",\n    \"codigoQr\": \"codigoQr\",\n    \"validFrom\": \"2024-01-15T09:30:00Z\",\n    \"validTo\": \"2024-01-15T09:30:00Z\",\n    \"active\": true,\n    \"createdAt\": \"2024-01-15T09:30:00Z\"\n  },\n  \"operations\": [\n    {\n      \"operation\": \"operation\",\n      \"transaccion\": true,\n      \"codigos\": 1,\n      \"status\": \"SUCCESS\",\n      \"rowsSaved\": 1,\n      \"fechaHora\": \"2024-01-15T09:30:00Z\"\n    }\n  ],\n  \"errors\": [\n    {\n      \"problem\": {\n        \"key\": \"value\"\n      },\n      \"operation\": \"operation\",\n      \"error\": \"error\"\n    }\n  ],\n  \"readiness\": {\n    \"ready\": true,\n    \"missing\": [\n      \"missing\"\n    ],\n    \"states\": [\n      {}\n    ]\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "a2e88d16-e1b1-44fc-b43c-ff020f62f9b1",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "3a8fcf87-5359-4437-ad92-e4d5e5aad5f7",
+      "name": "Solicitar CUIS - default",
+      "request": {
+        "urlPathTemplate": "/v1/siat/cuis/{posId}",
+        "method": "POST",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        },
+        "pathParameters": {
+          "posId": {
+            "equalTo": "posId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"success\": true,\n  \"cuis\": \"cuis\",\n  \"fechaVigencia\": \"2024-01-15T09:30:00Z\",\n  \"mensajes\": [\n    {\n      \"codigo\": 1,\n      \"descripcion\": \"descripcion\"\n    }\n  ]\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "3a8fcf87-5359-4437-ad92-e4d5e5aad5f7",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "2c4dcd2b-7510-47d3-b6b0-42f9247fea11",
+      "name": "Solicitar CUFD - default",
+      "request": {
+        "urlPathTemplate": "/v1/siat/cufd/{posId}",
+        "method": "POST",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        },
+        "pathParameters": {
+          "posId": {
+            "equalTo": "posId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"success\": true,\n  \"cufd\": \"cufd\",\n  \"fechaVigencia\": \"2024-01-15T09:30:00Z\",\n  \"codigoControl\": \"codigoControl\",\n  \"direccion\": \"direccion\",\n  \"codigoQr\": \"codigoQr\",\n  \"mensajes\": [\n    {\n      \"codigo\": 1,\n      \"descripcion\": \"descripcion\"\n    }\n  ]\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "2c4dcd2b-7510-47d3-b6b0-42f9247fea11",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "3158dc34-6e48-4bde-82d6-1bf889b260c7",
+      "name": "Sincronizar catálogos - default",
+      "request": {
+        "urlPathTemplate": "/v1/siat/sync/{posId}",
+        "method": "POST",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        },
+        "pathParameters": {
+          "posId": {
+            "equalTo": "posId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"requestId\": \"requestId\",\n  \"success\": true,\n  \"companyId\": \"companyId\",\n  \"posId\": \"posId\",\n  \"operations\": [\n    {\n      \"operation\": \"operation\",\n      \"transaccion\": true,\n      \"codigos\": 1,\n      \"status\": \"SUCCESS\",\n      \"rowsSaved\": 1,\n      \"fechaHora\": \"2024-01-15T09:30:00Z\"\n    }\n  ],\n  \"errors\": [\n    {\n      \"problem\": {\n        \"key\": \"value\"\n      },\n      \"operation\": \"operation\",\n      \"error\": \"error\"\n    }\n  ],\n  \"readiness\": {\n    \"ready\": true,\n    \"missing\": [\n      \"missing\"\n    ],\n    \"states\": [\n      {}\n    ]\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "3158dc34-6e48-4bde-82d6-1bf889b260c7",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "bb63f9e0-f307-460b-a0dc-0b4ee72ace08",
+      "name": "Registrar un evento de contingencia - default",
+      "request": {
+        "urlPathTemplate": "/v1/siat/events/{posId}",
+        "method": "POST",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        },
+        "pathParameters": {
+          "posId": {
+            "equalTo": "posId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"company\": {\n    \"id\": \"id\",\n    \"nit\": \"nit\",\n    \"businessName\": \"businessName\"\n  },\n  \"pos\": {\n    \"id\": \"id\",\n    \"codigoSucursal\": 1,\n    \"codigoPuntoVenta\": 1,\n    \"description\": \"description\"\n  },\n  \"response\": {\n    \"transaccion\": true,\n    \"codigoRecepcion\": \"codigoRecepcion\",\n    \"mensajes\": [\n      {}\n    ]\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "bb63f9e0-f307-460b-a0dc-0b4ee72ace08",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "5183e772-6ae5-44d2-9527-987559a2696d",
+      "name": "Enviar facturas OFFLINE en un paquete - default",
+      "request": {
+        "urlPathTemplate": "/v1/siat/packages/{posId}",
+        "method": "POST",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        },
+        "pathParameters": {
+          "posId": {
+            "equalTo": "posId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"company\": {\n    \"id\": \"id\",\n    \"nit\": \"nit\",\n    \"businessName\": \"businessName\"\n  },\n  \"pos\": {\n    \"id\": \"id\",\n    \"codigoSucursal\": 1,\n    \"codigoPuntoVenta\": 1,\n    \"description\": \"description\"\n  },\n  \"response\": {\n    \"transaccion\": true,\n    \"codigoEstado\": 1,\n    \"codigoRecepcion\": \"codigoRecepcion\",\n    \"mensajes\": [\n      {}\n    ],\n    \"archivo\": \"archivo\",\n    \"hashArchivo\": \"hashArchivo\",\n    \"cantidadFacturas\": 1,\n    \"cufs\": [\n      \"cufs\"\n    ]\n  },\n  \"batches\": [\n    {\n      \"batchId\": \"batchId\",\n      \"invoiceIds\": [\n        \"invoiceIds\"\n      ],\n      \"status\": \"SENT\",\n      \"error\": \"error\"\n    }\n  ]\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "5183e772-6ae5-44d2-9527-987559a2696d",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "a67e0593-7c8b-4e75-bf47-2ac05759fbaf",
+      "name": "Validar un paquete enviado - default",
+      "request": {
+        "urlPathTemplate": "/v1/siat/packages/{batchId}/validate",
+        "method": "POST",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        },
+        "pathParameters": {
+          "batchId": {
+            "equalTo": "batchId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"company\": {\n    \"id\": \"id\",\n    \"nit\": \"nit\",\n    \"businessName\": \"businessName\"\n  },\n  \"pos\": {\n    \"id\": \"id\",\n    \"codigoSucursal\": 1,\n    \"codigoPuntoVenta\": 1,\n    \"description\": \"description\"\n  },\n  \"response\": {\n    \"transaccion\": true,\n    \"codigoEstado\": 1,\n    \"codigoRecepcion\": \"codigoRecepcion\",\n    \"mensajes\": [\n      {}\n    ],\n    \"archivo\": \"archivo\",\n    \"hashArchivo\": \"hashArchivo\",\n    \"cantidadFacturas\": 1,\n    \"cufs\": [\n      \"cufs\"\n    ]\n  },\n  \"batches\": [\n    {\n      \"batchId\": \"batchId\",\n      \"invoiceIds\": [\n        \"invoiceIds\"\n      ],\n      \"status\": \"SENT\",\n      \"error\": \"error\"\n    }\n  ]\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "a67e0593-7c8b-4e75-bf47-2ac05759fbaf",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "d058bbcc-70eb-49ef-b874-12f996fc36ff",
+      "name": "Emisión masiva - default",
+      "request": {
+        "urlPathTemplate": "/v1/siat/bulk/{posId}",
+        "method": "POST",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        },
+        "pathParameters": {
+          "posId": {
+            "equalTo": "posId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"company\": {\n    \"id\": \"id\",\n    \"nit\": \"nit\",\n    \"businessName\": \"businessName\"\n  },\n  \"pos\": {\n    \"id\": \"id\",\n    \"codigoSucursal\": 1,\n    \"codigoPuntoVenta\": 1,\n    \"description\": \"description\"\n  },\n  \"response\": {\n    \"transaccion\": true,\n    \"codigoEstado\": 1,\n    \"codigoRecepcion\": \"codigoRecepcion\",\n    \"mensajes\": [\n      {}\n    ],\n    \"archivo\": \"archivo\",\n    \"hashArchivo\": \"hashArchivo\",\n    \"cantidadFacturas\": 1,\n    \"cufs\": [\n      \"cufs\"\n    ]\n  },\n  \"batches\": [\n    {\n      \"batchId\": \"batchId\",\n      \"invoiceIds\": [\n        \"invoiceIds\"\n      ],\n      \"status\": \"SENT\",\n      \"error\": \"error\"\n    }\n  ]\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "d058bbcc-70eb-49ef-b874-12f996fc36ff",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "a4a8116b-9c36-4a93-af71-a2800b7f03db",
+      "name": "Validar un lote masivo - default",
+      "request": {
+        "urlPathTemplate": "/v1/siat/bulk/{batchId}/validate",
+        "method": "POST",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        },
+        "pathParameters": {
+          "batchId": {
+            "equalTo": "batchId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"company\": {\n    \"id\": \"id\",\n    \"nit\": \"nit\",\n    \"businessName\": \"businessName\"\n  },\n  \"pos\": {\n    \"id\": \"id\",\n    \"codigoSucursal\": 1,\n    \"codigoPuntoVenta\": 1,\n    \"description\": \"description\"\n  },\n  \"response\": {\n    \"transaccion\": true,\n    \"codigoEstado\": 1,\n    \"codigoRecepcion\": \"codigoRecepcion\",\n    \"mensajes\": [\n      {}\n    ],\n    \"archivo\": \"archivo\",\n    \"hashArchivo\": \"hashArchivo\",\n    \"cantidadFacturas\": 1,\n    \"cufs\": [\n      \"cufs\"\n    ]\n  },\n  \"batches\": [\n    {\n      \"batchId\": \"batchId\",\n      \"invoiceIds\": [\n        \"invoiceIds\"\n      ],\n      \"status\": \"SENT\",\n      \"error\": \"error\"\n    }\n  ]\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "a4a8116b-9c36-4a93-af71-a2800b7f03db",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "17f137d8-82ab-4bfb-8c2b-47f0f6d6f001",
+      "name": "Listar catálogos SIAT - default",
+      "request": {
+        "urlPathTemplate": "/v1/siat/catalogs",
+        "method": "GET",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"key\": {\n    \"tipo\": \"tipo\",\n    \"cantidad\": 1,\n    \"items\": [\n      {\n        \"key\": \"value\"\n      }\n    ]\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "17f137d8-82ab-4bfb-8c2b-47f0f6d6f001",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "c51d1d7b-7c80-4be4-bc13-d0aff8831f9f",
+      "name": "Obtener un catálogo SIAT - default",
+      "request": {
+        "urlPathTemplate": "/v1/siat/catalogs/{tipo}",
+        "method": "GET",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        },
+        "pathParameters": {
+          "tipo": {
+            "equalTo": "tipo"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"tipo\": \"tipo\",\n  \"cantidad\": 1,\n  \"items\": [\n    {\n      \"key\": \"value\"\n    }\n  ]\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "c51d1d7b-7c80-4be4-bc13-d0aff8831f9f",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "b3b76217-09ee-4f4a-99ac-91d1968e174b",
+      "name": "Comprobar si se puede emitir - default",
+      "request": {
+        "urlPathTemplate": "/v1/companies/{companyId}/catalogs/readiness",
+        "method": "GET",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        },
+        "pathParameters": {
+          "companyId": {
+            "equalTo": "companyId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"ready\": true,\n  \"missing\": [\n    \"missing\"\n  ],\n  \"states\": [\n    {\n      \"companyId\": \"companyId\",\n      \"posId\": \"posId\",\n      \"operation\": \"operation\",\n      \"status\": \"SUCCESS\",\n      \"rowsSaved\": 1,\n      \"syncedAt\": \"2024-01-15T09:30:00Z\",\n      \"error\": \"error\"\n    }\n  ]\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "b3b76217-09ee-4f4a-99ac-91d1968e174b",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "4e7bf77b-867b-4927-8747-69c9bb37bbd7",
+      "name": "Buscar productos SIAT - default",
+      "request": {
+        "urlPathTemplate": "/v1/companies/{companyId}/catalogs/productos-sin",
+        "method": "GET",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        },
+        "pathParameters": {
+          "companyId": {
+            "equalTo": "companyId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"items\": [\n    {\n      \"id\": \"id\",\n      \"companyId\": \"companyId\",\n      \"codigoProductoSin\": 1000000,\n      \"codigoActividad\": \"codigoActividad\",\n      \"descripcion\": \"descripcion\",\n      \"active\": true,\n      \"syncedAt\": \"2024-01-15T09:30:00Z\",\n      \"createdAt\": \"2024-01-15T09:30:00Z\",\n      \"updatedAt\": \"2024-01-15T09:30:00Z\"\n    }\n  ],\n  \"limit\": 1,\n  \"offset\": 1,\n  \"total\": 1000000\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "4e7bf77b-867b-4927-8747-69c9bb37bbd7",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "2ce29a94-a5ef-48a6-a832-af72bd31cda1",
+      "name": "Obtener los códigos para emitir - default",
+      "request": {
+        "urlPathTemplate": "/v1/companies/{companyId}/catalogs/emision-bootstrap",
+        "method": "GET",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        },
+        "pathParameters": {
+          "companyId": {
+            "equalTo": "companyId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"actividades\": [\n    {\n      \"codigoCaeb\": \"codigoCaeb\",\n      \"descripcion\": \"descripcion\",\n      \"tipoActividad\": \"tipoActividad\"\n    }\n  ],\n  \"documentosSector\": [\n    {\n      \"codigoActividad\": \"codigoActividad\",\n      \"codigoDocumentoSector\": 1,\n      \"tipoDocumentoSector\": \"tipoDocumentoSector\",\n      \"nombre\": \"nombre\"\n    }\n  ],\n  \"leyendas\": [\n    {\n      \"codigoActividad\": \"codigoActividad\",\n      \"descripcionLeyenda\": \"descripcionLeyenda\"\n    }\n  ],\n  \"tiposMoneda\": [\n    {\n      \"codigo\": 1,\n      \"descripcion\": \"descripcion\"\n    }\n  ],\n  \"metodosPago\": [\n    {\n      \"codigo\": 1,\n      \"descripcion\": \"descripcion\"\n    }\n  ],\n  \"unidadesMedida\": [\n    {\n      \"codigo\": 1,\n      \"descripcion\": \"descripcion\"\n    }\n  ],\n  \"tiposDocumentoIdentidad\": [\n    {\n      \"codigo\": 1,\n      \"descripcion\": \"descripcion\"\n    }\n  ],\n  \"motivosAnulacion\": [\n    {\n      \"codigo\": 1,\n      \"descripcion\": \"descripcion\"\n    }\n  ]\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "2ce29a94-a5ef-48a6-a832-af72bd31cda1",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "1500d3d8-320b-44ea-9b90-680cd560c987",
+      "name": "Listar facturas - default",
+      "request": {
+        "urlPathTemplate": "/v1/invoices",
+        "method": "GET",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"items\": [\n    {\n      \"id\": \"id\",\n      \"companyId\": \"companyId\",\n      \"customerId\": \"customerId\",\n      \"posId\": \"posId\",\n      \"cufdId\": \"cufdId\",\n      \"contingencyEventId\": \"contingencyEventId\",\n      \"ajustaFacturaId\": \"ajustaFacturaId\",\n      \"invoiceNumber\": 1,\n      \"status\": \"PENDING\",\n      \"cuf\": \"cuf\",\n      \"subtotal\": 1.1,\n      \"discount\": 1.1,\n      \"total\": 1.1,\n      \"codigoMetodoPago\": 1,\n      \"codigoMoneda\": 1,\n      \"tipoCambio\": 1.1,\n      \"codigoDocumentoSector\": 1,\n      \"codigoTipoFactura\": 1,\n      \"layout\": \"layout\",\n      \"modalidad\": 1,\n      \"nombreEstudiante\": \"nombreEstudiante\",\n      \"periodoFacturado\": \"periodoFacturado\",\n      \"sectorData\": {\n        \"key\": \"value\"\n      },\n      \"emissionType\": \"EN_LINEA\",\n      \"issueDate\": \"2024-01-15T09:30:00Z\",\n      \"motivoAnulacion\": 1,\n      \"fechaAnulacion\": \"2024-01-15T09:30:00Z\",\n      \"siatReceptionCode\": \"siatReceptionCode\",\n      \"siatMensajes\": [\n        {}\n      ],\n      \"customer\": {\n        \"id\": \"id\",\n        \"name\": \"name\",\n        \"documentType\": \"CI\",\n        \"documentNumber\": \"documentNumber\"\n      },\n      \"items\": [\n        {\n          \"id\": \"id\",\n          \"code\": \"code\",\n          \"description\": \"description\",\n          \"quantity\": 1.1,\n          \"unitPrice\": 1.1,\n          \"discount\": 1.1,\n          \"subtotal\": 1.1\n        }\n      ],\n      \"createdAt\": \"2024-01-15T09:30:00Z\",\n      \"xml\": \"xml\",\n      \"xmlHash\": \"xmlHash\",\n      \"archivo\": \"archivo\",\n      \"hashArchivo\": \"hashArchivo\"\n    }\n  ],\n  \"total\": 1,\n  \"limit\": 1,\n  \"offset\": 1\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "1500d3d8-320b-44ea-9b90-680cd560c987",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "1cecb523-5f5f-4865-8662-828a41e5d964",
+      "name": "Crear una factura sin emitirla (borrador) - default",
+      "request": {
+        "urlPathTemplate": "/v1/invoices",
+        "method": "POST",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": "{\n  \"id\": \"id\",\n  \"companyId\": \"companyId\",\n  \"customerId\": \"customerId\",\n  \"posId\": \"posId\",\n  \"cufdId\": \"cufdId\",\n  \"contingencyEventId\": \"contingencyEventId\",\n  \"ajustaFacturaId\": \"ajustaFacturaId\",\n  \"invoiceNumber\": 1,\n  \"status\": \"PENDING\",\n  \"cuf\": \"cuf\",\n  \"subtotal\": 1.1,\n  \"discount\": 1.1,\n  \"total\": 1.1,\n  \"codigoMetodoPago\": 1,\n  \"codigoMoneda\": 1,\n  \"tipoCambio\": 1.1,\n  \"codigoDocumentoSector\": 1,\n  \"codigoTipoFactura\": 1,\n  \"layout\": \"layout\",\n  \"modalidad\": 1,\n  \"nombreEstudiante\": \"nombreEstudiante\",\n  \"periodoFacturado\": \"periodoFacturado\",\n  \"sectorData\": {\n    \"key\": \"value\"\n  },\n  \"emissionType\": \"EN_LINEA\",\n  \"issueDate\": \"2024-01-15T09:30:00Z\",\n  \"motivoAnulacion\": 1,\n  \"fechaAnulacion\": \"2024-01-15T09:30:00Z\",\n  \"siatReceptionCode\": \"siatReceptionCode\",\n  \"siatMensajes\": [\n    {\n      \"codigo\": 1,\n      \"descripcion\": \"descripcion\"\n    }\n  ],\n  \"customer\": {\n    \"id\": \"id\",\n    \"name\": \"name\",\n    \"documentType\": \"CI\",\n    \"documentNumber\": \"documentNumber\",\n    \"complement\": \"complement\",\n    \"email\": \"email\"\n  },\n  \"items\": [\n    {\n      \"id\": \"id\",\n      \"code\": \"code\",\n      \"description\": \"description\",\n      \"codigoActividad\": \"codigoActividad\",\n      \"codigoProductoSin\": 1000000,\n      \"unidadMedida\": 1,\n      \"quantity\": 1.1,\n      \"unitPrice\": 1.1,\n      \"discount\": 1.1,\n      \"subtotal\": 1.1,\n      \"sectorData\": {\n        \"key\": \"value\"\n      }\n    }\n  ],\n  \"createdAt\": \"2024-01-15T09:30:00Z\",\n  \"company\": {\n    \"id\": \"id\",\n    \"nit\": \"nit\",\n    \"businessName\": \"businessName\",\n    \"ambiente\": \"PILOTO\",\n    \"modalidad\": 1,\n    \"municipio\": \"municipio\",\n    \"direccion\": \"direccion\",\n    \"telefono\": \"telefono\",\n    \"codigoActividad\": \"codigoActividad\",\n    \"piePagina\": \"piePagina\",\n    \"usuarioSiat\": \"usuarioSiat\",\n    \"certificateWebhookUrl\": \"certificateWebhookUrl\",\n    \"invoiceEmailEnabled\": true,\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  },\n  \"pos\": {\n    \"id\": \"id\",\n    \"companyId\": \"companyId\",\n    \"branchId\": \"branchId\",\n    \"codigoSucursal\": 1,\n    \"codigoPuntoVenta\": 1,\n    \"name\": \"name\",\n    \"description\": \"description\",\n    \"tipoPuntoVenta\": 1,\n    \"cuis\": \"cuis\",\n    \"isActive\": true,\n    \"createdAt\": \"2024-01-15T09:30:00Z\"\n  },\n  \"cufdRecord\": {\n    \"id\": \"id\",\n    \"posId\": \"posId\",\n    \"cufd\": \"cufd\",\n    \"controlCode\": \"controlCode\",\n    \"direccion\": \"direccion\",\n    \"codigoQr\": \"codigoQr\",\n    \"validFrom\": \"2024-01-15T09:30:00Z\",\n    \"validTo\": \"2024-01-15T09:30:00Z\",\n    \"active\": true,\n    \"createdAt\": \"2024-01-15T09:30:00Z\"\n  },\n  \"xml\": \"xml\",\n  \"xmlHash\": \"xmlHash\",\n  \"archivo\": \"archivo\",\n  \"hashArchivo\": \"hashArchivo\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "1cecb523-5f5f-4865-8662-828a41e5d964",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "23b5fa6b-8b6b-4481-a17d-6d989a370009",
+      "name": "Emitir una factura - Compra-Venta",
+      "request": {
+        "urlPathTemplate": "/v1/invoices/emit",
+        "method": "POST",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"id\": \"0f8c2a6e-3b1d-4e7a-9c55-2d1f0a9b7e41\",\n  \"companyId\": \"7a1e5c2b-9d40-4f3e-8b11-6c2d9e0f1a23\",\n  \"customerId\": \"3c9d8e7f-1a2b-4c5d-8e9f-0a1b2c3d4e5f\",\n  \"posId\": \"5226da47-74da-4b27-a26d-892c62fa6d26\",\n  \"invoiceNumber\": 1,\n  \"status\": \"ACCEPTED\",\n  \"cuf\": \"46A1F0B1C3D2E5F60718293A4B5C6D7E8F9A0B1C2D3E4F5A6B7C8D9E\",\n  \"subtotal\": 150,\n  \"discount\": 0,\n  \"total\": 150,\n  \"codigoMetodoPago\": 1,\n  \"codigoMoneda\": 1,\n  \"tipoCambio\": 1,\n  \"codigoDocumentoSector\": 1,\n  \"codigoTipoFactura\": 1,\n  \"modalidad\": 1,\n  \"emissionType\": \"EN_LINEA\",\n  \"issueDate\": \"2026-12-14T10:30:00-04:00\",\n  \"customer\": {\n    \"id\": \"3c9d8e7f-1a2b-4c5d-8e9f-0a1b2c3d4e5f\",\n    \"name\": \"Cliente de prueba\",\n    \"documentType\": \"CI\",\n    \"documentNumber\": \"1234567\"\n  },\n  \"items\": [\n    {\n      \"id\": \"9b8a7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d\",\n      \"code\": \"PRODUCTO-001\",\n      \"description\": \"Producto de prueba\",\n      \"codigoActividad\": \"101010\",\n      \"codigoProductoSin\": 5113100,\n      \"unidadMedida\": 58,\n      \"quantity\": 1,\n      \"unitPrice\": 150,\n      \"discount\": 0,\n      \"subtotal\": 150\n    }\n  ],\n  \"createdAt\": \"2026-12-14T10:30:00-04:00\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "23b5fa6b-8b6b-4481-a17d-6d989a370009",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "c8e3d54d-bf62-4b31-8a3c-75f8548b1ccc",
+      "name": "Listar sectores y sus campos - default",
+      "request": {
+        "urlPathTemplate": "/v1/invoices/sectors",
+        "method": "GET",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "[\n  {\n    \"codigo\": 1,\n    \"nombre\": \"nombre\",\n    \"estado\": \"estado\",\n    \"tipoDocumento\": 1,\n    \"operacion\": \"operacion\",\n    \"fachada\": \"fachada\",\n    \"layout\": \"layout\",\n    \"modalidades\": [\n      1\n    ],\n    \"soportado\": true,\n    \"tieneBuilder\": true,\n    \"emisionIndividual\": true,\n    \"emisionMasiva\": true,\n    \"requiereArchivo\": true,\n    \"conDetalle\": true,\n    \"detalleUnico\": true,\n    \"montoSujetoIvaCero\": true,\n    \"esAjuste\": true,\n    \"habilitado\": true,\n    \"camposDatosSector\": [\n      {\n        \"json\": \"json\",\n        \"requerido\": true,\n        \"tipo\": \"tipo\"\n      }\n    ],\n    \"camposDatosSectorDetalle\": [\n      {\n        \"json\": \"json\",\n        \"requerido\": true,\n        \"tipo\": \"tipo\"\n      }\n    ]\n  }\n]",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "c8e3d54d-bf62-4b31-8a3c-75f8548b1ccc",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "f9cddc62-0db5-4d01-acb0-a5c3905064d8",
+      "name": "Emitir un borrador - default",
+      "request": {
+        "urlPathTemplate": "/v1/invoices/{id}/emit",
+        "method": "POST",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        },
+        "pathParameters": {
+          "id": {
+            "equalTo": "id"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"id\": \"id\",\n  \"companyId\": \"companyId\",\n  \"customerId\": \"customerId\",\n  \"posId\": \"posId\",\n  \"cufdId\": \"cufdId\",\n  \"contingencyEventId\": \"contingencyEventId\",\n  \"ajustaFacturaId\": \"ajustaFacturaId\",\n  \"invoiceNumber\": 1,\n  \"status\": \"PENDING\",\n  \"cuf\": \"cuf\",\n  \"subtotal\": 1.1,\n  \"discount\": 1.1,\n  \"total\": 1.1,\n  \"codigoMetodoPago\": 1,\n  \"codigoMoneda\": 1,\n  \"tipoCambio\": 1.1,\n  \"codigoDocumentoSector\": 1,\n  \"codigoTipoFactura\": 1,\n  \"layout\": \"layout\",\n  \"modalidad\": 1,\n  \"nombreEstudiante\": \"nombreEstudiante\",\n  \"periodoFacturado\": \"periodoFacturado\",\n  \"sectorData\": {\n    \"key\": \"value\"\n  },\n  \"emissionType\": \"EN_LINEA\",\n  \"issueDate\": \"2024-01-15T09:30:00Z\",\n  \"motivoAnulacion\": 1,\n  \"fechaAnulacion\": \"2024-01-15T09:30:00Z\",\n  \"siatReceptionCode\": \"siatReceptionCode\",\n  \"siatMensajes\": [\n    {\n      \"codigo\": 1,\n      \"descripcion\": \"descripcion\"\n    }\n  ],\n  \"customer\": {\n    \"id\": \"id\",\n    \"name\": \"name\",\n    \"documentType\": \"CI\",\n    \"documentNumber\": \"documentNumber\",\n    \"complement\": \"complement\",\n    \"email\": \"email\"\n  },\n  \"items\": [\n    {\n      \"id\": \"id\",\n      \"code\": \"code\",\n      \"description\": \"description\",\n      \"codigoActividad\": \"codigoActividad\",\n      \"codigoProductoSin\": 1000000,\n      \"unidadMedida\": 1,\n      \"quantity\": 1.1,\n      \"unitPrice\": 1.1,\n      \"discount\": 1.1,\n      \"subtotal\": 1.1,\n      \"sectorData\": {\n        \"key\": \"value\"\n      }\n    }\n  ],\n  \"createdAt\": \"2024-01-15T09:30:00Z\",\n  \"company\": {\n    \"id\": \"id\",\n    \"nit\": \"nit\",\n    \"businessName\": \"businessName\",\n    \"ambiente\": \"PILOTO\",\n    \"modalidad\": 1,\n    \"municipio\": \"municipio\",\n    \"direccion\": \"direccion\",\n    \"telefono\": \"telefono\",\n    \"codigoActividad\": \"codigoActividad\",\n    \"piePagina\": \"piePagina\",\n    \"usuarioSiat\": \"usuarioSiat\",\n    \"certificateWebhookUrl\": \"certificateWebhookUrl\",\n    \"invoiceEmailEnabled\": true,\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  },\n  \"pos\": {\n    \"id\": \"id\",\n    \"companyId\": \"companyId\",\n    \"branchId\": \"branchId\",\n    \"codigoSucursal\": 1,\n    \"codigoPuntoVenta\": 1,\n    \"name\": \"name\",\n    \"description\": \"description\",\n    \"tipoPuntoVenta\": 1,\n    \"cuis\": \"cuis\",\n    \"isActive\": true,\n    \"createdAt\": \"2024-01-15T09:30:00Z\"\n  },\n  \"cufdRecord\": {\n    \"id\": \"id\",\n    \"posId\": \"posId\",\n    \"cufd\": \"cufd\",\n    \"controlCode\": \"controlCode\",\n    \"direccion\": \"direccion\",\n    \"codigoQr\": \"codigoQr\",\n    \"validFrom\": \"2024-01-15T09:30:00Z\",\n    \"validTo\": \"2024-01-15T09:30:00Z\",\n    \"active\": true,\n    \"createdAt\": \"2024-01-15T09:30:00Z\"\n  },\n  \"xml\": \"xml\",\n  \"xmlHash\": \"xmlHash\",\n  \"archivo\": \"archivo\",\n  \"hashArchivo\": \"hashArchivo\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "f9cddc62-0db5-4d01-acb0-a5c3905064d8",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "6f14b49c-a0c5-4811-95db-8c8579ed7f66",
+      "name": "Obtener una factura - default",
+      "request": {
+        "urlPathTemplate": "/v1/invoices/{id}",
+        "method": "GET",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        },
+        "pathParameters": {
+          "id": {
+            "equalTo": "id"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"id\": \"id\",\n  \"companyId\": \"companyId\",\n  \"customerId\": \"customerId\",\n  \"posId\": \"posId\",\n  \"cufdId\": \"cufdId\",\n  \"contingencyEventId\": \"contingencyEventId\",\n  \"ajustaFacturaId\": \"ajustaFacturaId\",\n  \"invoiceNumber\": 1,\n  \"status\": \"PENDING\",\n  \"cuf\": \"cuf\",\n  \"subtotal\": 1.1,\n  \"discount\": 1.1,\n  \"total\": 1.1,\n  \"codigoMetodoPago\": 1,\n  \"codigoMoneda\": 1,\n  \"tipoCambio\": 1.1,\n  \"codigoDocumentoSector\": 1,\n  \"codigoTipoFactura\": 1,\n  \"layout\": \"layout\",\n  \"modalidad\": 1,\n  \"nombreEstudiante\": \"nombreEstudiante\",\n  \"periodoFacturado\": \"periodoFacturado\",\n  \"sectorData\": {\n    \"key\": \"value\"\n  },\n  \"emissionType\": \"EN_LINEA\",\n  \"issueDate\": \"2024-01-15T09:30:00Z\",\n  \"motivoAnulacion\": 1,\n  \"fechaAnulacion\": \"2024-01-15T09:30:00Z\",\n  \"siatReceptionCode\": \"siatReceptionCode\",\n  \"siatMensajes\": [\n    {\n      \"codigo\": 1,\n      \"descripcion\": \"descripcion\"\n    }\n  ],\n  \"customer\": {\n    \"id\": \"id\",\n    \"name\": \"name\",\n    \"documentType\": \"CI\",\n    \"documentNumber\": \"documentNumber\",\n    \"complement\": \"complement\",\n    \"email\": \"email\"\n  },\n  \"items\": [\n    {\n      \"id\": \"id\",\n      \"code\": \"code\",\n      \"description\": \"description\",\n      \"codigoActividad\": \"codigoActividad\",\n      \"codigoProductoSin\": 1000000,\n      \"unidadMedida\": 1,\n      \"quantity\": 1.1,\n      \"unitPrice\": 1.1,\n      \"discount\": 1.1,\n      \"subtotal\": 1.1,\n      \"sectorData\": {\n        \"key\": \"value\"\n      }\n    }\n  ],\n  \"createdAt\": \"2024-01-15T09:30:00Z\",\n  \"company\": {\n    \"id\": \"id\",\n    \"nit\": \"nit\",\n    \"businessName\": \"businessName\",\n    \"ambiente\": \"PILOTO\",\n    \"modalidad\": 1,\n    \"municipio\": \"municipio\",\n    \"direccion\": \"direccion\",\n    \"telefono\": \"telefono\",\n    \"codigoActividad\": \"codigoActividad\",\n    \"piePagina\": \"piePagina\",\n    \"usuarioSiat\": \"usuarioSiat\",\n    \"certificateWebhookUrl\": \"certificateWebhookUrl\",\n    \"invoiceEmailEnabled\": true,\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  },\n  \"pos\": {\n    \"id\": \"id\",\n    \"companyId\": \"companyId\",\n    \"branchId\": \"branchId\",\n    \"codigoSucursal\": 1,\n    \"codigoPuntoVenta\": 1,\n    \"name\": \"name\",\n    \"description\": \"description\",\n    \"tipoPuntoVenta\": 1,\n    \"cuis\": \"cuis\",\n    \"isActive\": true,\n    \"createdAt\": \"2024-01-15T09:30:00Z\"\n  },\n  \"cufdRecord\": {\n    \"id\": \"id\",\n    \"posId\": \"posId\",\n    \"cufd\": \"cufd\",\n    \"controlCode\": \"controlCode\",\n    \"direccion\": \"direccion\",\n    \"codigoQr\": \"codigoQr\",\n    \"validFrom\": \"2024-01-15T09:30:00Z\",\n    \"validTo\": \"2024-01-15T09:30:00Z\",\n    \"active\": true,\n    \"createdAt\": \"2024-01-15T09:30:00Z\"\n  },\n  \"xml\": \"xml\",\n  \"xmlHash\": \"xmlHash\",\n  \"archivo\": \"archivo\",\n  \"hashArchivo\": \"hashArchivo\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "6f14b49c-a0c5-4811-95db-8c8579ed7f66",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "bbcb48d1-8b48-4ab6-b7ef-eecea24f6d3b",
+      "name": "Consultar el estado en el SIAT - default",
+      "request": {
+        "urlPathTemplate": "/v1/invoices/{id}/siat-status",
+        "method": "GET",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        },
+        "pathParameters": {
+          "id": {
+            "equalTo": "id"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"id\": \"id\",\n  \"companyId\": \"companyId\",\n  \"customerId\": \"customerId\",\n  \"posId\": \"posId\",\n  \"cufdId\": \"cufdId\",\n  \"contingencyEventId\": \"contingencyEventId\",\n  \"ajustaFacturaId\": \"ajustaFacturaId\",\n  \"invoiceNumber\": 1,\n  \"status\": \"PENDING\",\n  \"cuf\": \"cuf\",\n  \"subtotal\": 1.1,\n  \"discount\": 1.1,\n  \"total\": 1.1,\n  \"codigoMetodoPago\": 1,\n  \"codigoMoneda\": 1,\n  \"tipoCambio\": 1.1,\n  \"codigoDocumentoSector\": 1,\n  \"codigoTipoFactura\": 1,\n  \"layout\": \"layout\",\n  \"modalidad\": 1,\n  \"nombreEstudiante\": \"nombreEstudiante\",\n  \"periodoFacturado\": \"periodoFacturado\",\n  \"sectorData\": {\n    \"key\": \"value\"\n  },\n  \"emissionType\": \"EN_LINEA\",\n  \"issueDate\": \"2024-01-15T09:30:00Z\",\n  \"motivoAnulacion\": 1,\n  \"fechaAnulacion\": \"2024-01-15T09:30:00Z\",\n  \"siatReceptionCode\": \"siatReceptionCode\",\n  \"siatMensajes\": [\n    {\n      \"codigo\": 1,\n      \"descripcion\": \"descripcion\"\n    }\n  ],\n  \"customer\": {\n    \"id\": \"id\",\n    \"name\": \"name\",\n    \"documentType\": \"CI\",\n    \"documentNumber\": \"documentNumber\",\n    \"complement\": \"complement\",\n    \"email\": \"email\"\n  },\n  \"items\": [\n    {\n      \"id\": \"id\",\n      \"code\": \"code\",\n      \"description\": \"description\",\n      \"codigoActividad\": \"codigoActividad\",\n      \"codigoProductoSin\": 1000000,\n      \"unidadMedida\": 1,\n      \"quantity\": 1.1,\n      \"unitPrice\": 1.1,\n      \"discount\": 1.1,\n      \"subtotal\": 1.1,\n      \"sectorData\": {\n        \"key\": \"value\"\n      }\n    }\n  ],\n  \"createdAt\": \"2024-01-15T09:30:00Z\",\n  \"company\": {\n    \"id\": \"id\",\n    \"nit\": \"nit\",\n    \"businessName\": \"businessName\",\n    \"ambiente\": \"PILOTO\",\n    \"modalidad\": 1,\n    \"municipio\": \"municipio\",\n    \"direccion\": \"direccion\",\n    \"telefono\": \"telefono\",\n    \"codigoActividad\": \"codigoActividad\",\n    \"piePagina\": \"piePagina\",\n    \"usuarioSiat\": \"usuarioSiat\",\n    \"certificateWebhookUrl\": \"certificateWebhookUrl\",\n    \"invoiceEmailEnabled\": true,\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  },\n  \"pos\": {\n    \"id\": \"id\",\n    \"companyId\": \"companyId\",\n    \"branchId\": \"branchId\",\n    \"codigoSucursal\": 1,\n    \"codigoPuntoVenta\": 1,\n    \"name\": \"name\",\n    \"description\": \"description\",\n    \"tipoPuntoVenta\": 1,\n    \"cuis\": \"cuis\",\n    \"isActive\": true,\n    \"createdAt\": \"2024-01-15T09:30:00Z\"\n  },\n  \"cufdRecord\": {\n    \"id\": \"id\",\n    \"posId\": \"posId\",\n    \"cufd\": \"cufd\",\n    \"controlCode\": \"controlCode\",\n    \"direccion\": \"direccion\",\n    \"codigoQr\": \"codigoQr\",\n    \"validFrom\": \"2024-01-15T09:30:00Z\",\n    \"validTo\": \"2024-01-15T09:30:00Z\",\n    \"active\": true,\n    \"createdAt\": \"2024-01-15T09:30:00Z\"\n  },\n  \"xml\": \"xml\",\n  \"xmlHash\": \"xmlHash\",\n  \"archivo\": \"archivo\",\n  \"hashArchivo\": \"hashArchivo\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "bbcb48d1-8b48-4ab6-b7ef-eecea24f6d3b",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "b5b70dd4-89f2-4d00-852f-b4760ae41218",
+      "name": "Anular una factura - default",
+      "request": {
+        "urlPathTemplate": "/v1/invoices/{id}/annul",
+        "method": "POST",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        },
+        "pathParameters": {
+          "id": {
+            "equalTo": "id"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"id\": \"id\",\n  \"companyId\": \"companyId\",\n  \"customerId\": \"customerId\",\n  \"posId\": \"posId\",\n  \"cufdId\": \"cufdId\",\n  \"contingencyEventId\": \"contingencyEventId\",\n  \"ajustaFacturaId\": \"ajustaFacturaId\",\n  \"invoiceNumber\": 1,\n  \"status\": \"PENDING\",\n  \"cuf\": \"cuf\",\n  \"subtotal\": 1.1,\n  \"discount\": 1.1,\n  \"total\": 1.1,\n  \"codigoMetodoPago\": 1,\n  \"codigoMoneda\": 1,\n  \"tipoCambio\": 1.1,\n  \"codigoDocumentoSector\": 1,\n  \"codigoTipoFactura\": 1,\n  \"layout\": \"layout\",\n  \"modalidad\": 1,\n  \"nombreEstudiante\": \"nombreEstudiante\",\n  \"periodoFacturado\": \"periodoFacturado\",\n  \"sectorData\": {\n    \"key\": \"value\"\n  },\n  \"emissionType\": \"EN_LINEA\",\n  \"issueDate\": \"2024-01-15T09:30:00Z\",\n  \"motivoAnulacion\": 1,\n  \"fechaAnulacion\": \"2024-01-15T09:30:00Z\",\n  \"siatReceptionCode\": \"siatReceptionCode\",\n  \"siatMensajes\": [\n    {\n      \"codigo\": 1,\n      \"descripcion\": \"descripcion\"\n    }\n  ],\n  \"customer\": {\n    \"id\": \"id\",\n    \"name\": \"name\",\n    \"documentType\": \"CI\",\n    \"documentNumber\": \"documentNumber\",\n    \"complement\": \"complement\",\n    \"email\": \"email\"\n  },\n  \"items\": [\n    {\n      \"id\": \"id\",\n      \"code\": \"code\",\n      \"description\": \"description\",\n      \"codigoActividad\": \"codigoActividad\",\n      \"codigoProductoSin\": 1000000,\n      \"unidadMedida\": 1,\n      \"quantity\": 1.1,\n      \"unitPrice\": 1.1,\n      \"discount\": 1.1,\n      \"subtotal\": 1.1,\n      \"sectorData\": {\n        \"key\": \"value\"\n      }\n    }\n  ],\n  \"createdAt\": \"2024-01-15T09:30:00Z\",\n  \"company\": {\n    \"id\": \"id\",\n    \"nit\": \"nit\",\n    \"businessName\": \"businessName\",\n    \"ambiente\": \"PILOTO\",\n    \"modalidad\": 1,\n    \"municipio\": \"municipio\",\n    \"direccion\": \"direccion\",\n    \"telefono\": \"telefono\",\n    \"codigoActividad\": \"codigoActividad\",\n    \"piePagina\": \"piePagina\",\n    \"usuarioSiat\": \"usuarioSiat\",\n    \"certificateWebhookUrl\": \"certificateWebhookUrl\",\n    \"invoiceEmailEnabled\": true,\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  },\n  \"pos\": {\n    \"id\": \"id\",\n    \"companyId\": \"companyId\",\n    \"branchId\": \"branchId\",\n    \"codigoSucursal\": 1,\n    \"codigoPuntoVenta\": 1,\n    \"name\": \"name\",\n    \"description\": \"description\",\n    \"tipoPuntoVenta\": 1,\n    \"cuis\": \"cuis\",\n    \"isActive\": true,\n    \"createdAt\": \"2024-01-15T09:30:00Z\"\n  },\n  \"cufdRecord\": {\n    \"id\": \"id\",\n    \"posId\": \"posId\",\n    \"cufd\": \"cufd\",\n    \"controlCode\": \"controlCode\",\n    \"direccion\": \"direccion\",\n    \"codigoQr\": \"codigoQr\",\n    \"validFrom\": \"2024-01-15T09:30:00Z\",\n    \"validTo\": \"2024-01-15T09:30:00Z\",\n    \"active\": true,\n    \"createdAt\": \"2024-01-15T09:30:00Z\"\n  },\n  \"xml\": \"xml\",\n  \"xmlHash\": \"xmlHash\",\n  \"archivo\": \"archivo\",\n  \"hashArchivo\": \"hashArchivo\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "b5b70dd4-89f2-4d00-852f-b4760ae41218",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "c219b2ce-3097-4756-b166-b929730c1871",
+      "name": "Revertir una anulación - default",
+      "request": {
+        "urlPathTemplate": "/v1/invoices/{id}/annul/revert",
+        "method": "POST",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        },
+        "pathParameters": {
+          "id": {
+            "equalTo": "id"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"id\": \"id\",\n  \"companyId\": \"companyId\",\n  \"customerId\": \"customerId\",\n  \"posId\": \"posId\",\n  \"cufdId\": \"cufdId\",\n  \"contingencyEventId\": \"contingencyEventId\",\n  \"ajustaFacturaId\": \"ajustaFacturaId\",\n  \"invoiceNumber\": 1,\n  \"status\": \"PENDING\",\n  \"cuf\": \"cuf\",\n  \"subtotal\": 1.1,\n  \"discount\": 1.1,\n  \"total\": 1.1,\n  \"codigoMetodoPago\": 1,\n  \"codigoMoneda\": 1,\n  \"tipoCambio\": 1.1,\n  \"codigoDocumentoSector\": 1,\n  \"codigoTipoFactura\": 1,\n  \"layout\": \"layout\",\n  \"modalidad\": 1,\n  \"nombreEstudiante\": \"nombreEstudiante\",\n  \"periodoFacturado\": \"periodoFacturado\",\n  \"sectorData\": {\n    \"key\": \"value\"\n  },\n  \"emissionType\": \"EN_LINEA\",\n  \"issueDate\": \"2024-01-15T09:30:00Z\",\n  \"motivoAnulacion\": 1,\n  \"fechaAnulacion\": \"2024-01-15T09:30:00Z\",\n  \"siatReceptionCode\": \"siatReceptionCode\",\n  \"siatMensajes\": [\n    {\n      \"codigo\": 1,\n      \"descripcion\": \"descripcion\"\n    }\n  ],\n  \"customer\": {\n    \"id\": \"id\",\n    \"name\": \"name\",\n    \"documentType\": \"CI\",\n    \"documentNumber\": \"documentNumber\",\n    \"complement\": \"complement\",\n    \"email\": \"email\"\n  },\n  \"items\": [\n    {\n      \"id\": \"id\",\n      \"code\": \"code\",\n      \"description\": \"description\",\n      \"codigoActividad\": \"codigoActividad\",\n      \"codigoProductoSin\": 1000000,\n      \"unidadMedida\": 1,\n      \"quantity\": 1.1,\n      \"unitPrice\": 1.1,\n      \"discount\": 1.1,\n      \"subtotal\": 1.1,\n      \"sectorData\": {\n        \"key\": \"value\"\n      }\n    }\n  ],\n  \"createdAt\": \"2024-01-15T09:30:00Z\",\n  \"company\": {\n    \"id\": \"id\",\n    \"nit\": \"nit\",\n    \"businessName\": \"businessName\",\n    \"ambiente\": \"PILOTO\",\n    \"modalidad\": 1,\n    \"municipio\": \"municipio\",\n    \"direccion\": \"direccion\",\n    \"telefono\": \"telefono\",\n    \"codigoActividad\": \"codigoActividad\",\n    \"piePagina\": \"piePagina\",\n    \"usuarioSiat\": \"usuarioSiat\",\n    \"certificateWebhookUrl\": \"certificateWebhookUrl\",\n    \"invoiceEmailEnabled\": true,\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  },\n  \"pos\": {\n    \"id\": \"id\",\n    \"companyId\": \"companyId\",\n    \"branchId\": \"branchId\",\n    \"codigoSucursal\": 1,\n    \"codigoPuntoVenta\": 1,\n    \"name\": \"name\",\n    \"description\": \"description\",\n    \"tipoPuntoVenta\": 1,\n    \"cuis\": \"cuis\",\n    \"isActive\": true,\n    \"createdAt\": \"2024-01-15T09:30:00Z\"\n  },\n  \"cufdRecord\": {\n    \"id\": \"id\",\n    \"posId\": \"posId\",\n    \"cufd\": \"cufd\",\n    \"controlCode\": \"controlCode\",\n    \"direccion\": \"direccion\",\n    \"codigoQr\": \"codigoQr\",\n    \"validFrom\": \"2024-01-15T09:30:00Z\",\n    \"validTo\": \"2024-01-15T09:30:00Z\",\n    \"active\": true,\n    \"createdAt\": \"2024-01-15T09:30:00Z\"\n  },\n  \"xml\": \"xml\",\n  \"xmlHash\": \"xmlHash\",\n  \"archivo\": \"archivo\",\n  \"hashArchivo\": \"hashArchivo\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "c219b2ce-3097-4756-b166-b929730c1871",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "038b2ad1-ed6c-46de-be04-bf15c17a8708",
+      "name": "Descargar el XML - default",
+      "request": {
+        "urlPathTemplate": "/v1/invoices/{id}/xml",
+        "method": "GET",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        },
+        "pathParameters": {
+          "id": {
+            "equalTo": "id"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "base64Body": "JVBERi0xLjQKJeLjz9MKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSA+PgplbmRvYmoKeHJlZgowIDQKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDE1IDAwMDAwIG4gCjAwMDAwMDAwNjQgMDAwMDAgbiAKMDAwMDAwMDEyMSAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDQgL1Jvb3QgMSAwIFIgPj4Kc3RhcnR4cmVmCjE5MgolJUVPRgo=",
+        "headers": {
+          "Content-Type": "application/octet-stream"
+        }
+      },
+      "uuid": "038b2ad1-ed6c-46de-be04-bf15c17a8708",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "6c861b6d-a57d-40a4-a819-83842ed584ec",
+      "name": "Descargar el PDF - default",
+      "request": {
+        "urlPathTemplate": "/v1/invoices/{id}/pdf",
+        "method": "GET",
+        "headers": {
+          "X-API-Key": {
+            "matches": ".+"
+          }
+        },
+        "pathParameters": {
+          "id": {
+            "equalTo": "id"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "base64Body": "JVBERi0xLjQKJeLjz9MKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSA+PgplbmRvYmoKeHJlZgowIDQKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDE1IDAwMDAwIG4gCjAwMDAwMDAwNjQgMDAwMDAgbiAKMDAwMDAwMDEyMSAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDQgL1Jvb3QgMSAwIFIgPj4Kc3RhcnR4cmVmCjE5MgolJUVPRgo=",
+        "headers": {
+          "Content-Type": "application/octet-stream"
+        }
+      },
+      "uuid": "6c861b6d-a57d-40a4-a819-83842ed584ec",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    }
+  ],
+  "meta": {
+    "total": 36
+  }
+}

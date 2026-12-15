@@ -1,17 +1,23 @@
 # Supay TypeScript Library
 
 [![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=Supay%2FTypeScript)
+[![npm shield](https://img.shields.io/npm/v/)](https://www.npmjs.com/package/)
 
-The Supay TypeScript library provides convenient access to the Supay APIs from TypeScript.
+Emite facturas electrónicas ante el SIAT de Bolivia con una sola llamada.
+Supay arma el XML, lo firma, gestiona CUIS/CUFD y contingencias, y te devuelve el resultado.
+
 
 ## Table of Contents
 
+- [Documentation](#documentation)
+- [Installation](#installation)
 - [Reference](#reference)
 - [Usage](#usage)
 - [Environments](#environments)
 - [Request and Response Types](#request-and-response-types)
 - [Exception Handling](#exception-handling)
 - [Binary Response](#binary-response)
+- [Pagination](#pagination)
 - [Advanced](#advanced)
   - [Subpackage Exports](#subpackage-exports)
   - [Additional Headers](#additional-headers)
@@ -25,6 +31,16 @@ The Supay TypeScript library provides convenient access to the Supay APIs from T
   - [Runtime Compatibility](#runtime-compatibility)
 - [Contributing](#contributing)
 
+## Documentation
+
+API reference documentation is available [here](https://docs.supay.dev).
+
+## Installation
+
+```sh
+npm i -s supay
+```
+
 ## Reference
 
 A full reference for this library is available [here](./reference.md).
@@ -34,12 +50,26 @@ A full reference for this library is available [here](./reference.md).
 Instantiate and use the client with the following:
 
 ```typescript
-import { SupayClient } from "./src/Client";
+import { Supay } from "supay";
 
-const client = new SupayClient({ apiKey: "YOUR_API_KEY" });
-await client.branches.create({
-    companyId: "companyId",
-    name: "name"
+const client = new Supay({ apiKey: "YOUR_API_KEY" });
+await client.invoices.emit({
+    posId: "5226da47-74da-4b27-a26d-892c62fa6d26",
+    sector: "1",
+    customer: {
+        documentType: "CI",
+        documentNumber: "1234567",
+        name: "Cliente de prueba"
+    },
+    items: [{
+            sku: "PRODUCTO-001",
+            description: "Producto de prueba",
+            codigoActividad: "101010",
+            codigoProductoSin: 5113100,
+            unidadMedida: 58,
+            quantity: 1,
+            price: 150
+        }]
 });
 ```
 
@@ -48,10 +78,10 @@ await client.branches.create({
 This SDK allows you to configure different environments for API requests.
 
 ```typescript
-import { SupayClient, SupayEnvironment } from "Supay";
+import { Supay, SupayApiEnvironment } from "SupayApi";
 
-const client = new SupayClient({
-    environment: SupayEnvironment.Default,
+const client = new Supay({
+    environment: SupayApiEnvironment.Production,
 });
 ```
 
@@ -61,9 +91,9 @@ The SDK exports all request and response types as TypeScript interfaces. Simply 
 following namespace:
 
 ```typescript
-import { Supay } from "Supay";
+import { SupayApi } from "SupayApi";
 
-const request: Supay.ListBranchesRequest = {
+const request: SupayApi.ListBranchesRequest = {
     ...
 };
 ```
@@ -74,10 +104,10 @@ When the API returns a non-success status code (4xx or 5xx response), a subclass
 will be thrown.
 
 ```typescript
-import { SupayError } from "Supay";
+import { SupayError } from "SupayApi";
 
 try {
-    await client.branches.create(...);
+    await client.invoices.emit(...);
 } catch (err) {
     if (err instanceof SupayError) {
         console.log(err.statusCode);
@@ -93,7 +123,7 @@ try {
 You can consume binary data from endpoints using the `BinaryResponse` type which lets you choose how to consume the data:
 
 ```typescript
-const response = await client.invoices.downloadPdf(...);
+const response = await client.invoices.downloadXml(...);
 const stream: ReadableStream<Uint8Array> = response.stream();
 // const arrayBuffer: ArrayBuffer = await response.arrayBuffer();
 // const blob: Blob = response.blob();
@@ -118,7 +148,7 @@ import { createWriteStream } from 'fs';
 import { Readable } from 'stream';
 import { pipeline } from 'stream/promises';
 
-const response = await client.invoices.downloadPdf(...);
+const response = await client.invoices.downloadXml(...);
 
 const stream = response.stream();
 const nodeStream = Readable.fromWeb(stream);
@@ -137,7 +167,7 @@ await pipeline(nodeStream, writeStream);
 ```ts
 import { writeFile } from 'fs/promises';
 
-const response = await client.invoices.downloadPdf(...);
+const response = await client.invoices.downloadXml(...);
 
 const arrayBuffer = await response.arrayBuffer();
 await writeFile('path/to/file', Buffer.from(arrayBuffer));
@@ -153,7 +183,7 @@ await writeFile('path/to/file', Buffer.from(arrayBuffer));
 ```ts
 import { writeFile } from 'fs/promises';
 
-const response = await client.invoices.downloadPdf(...);
+const response = await client.invoices.downloadXml(...);
 
 const blob = await response.blob();
 const arrayBuffer = await blob.arrayBuffer();
@@ -170,7 +200,7 @@ await writeFile('output.bin', Buffer.from(arrayBuffer));
 ```ts
 import { writeFile } from 'fs/promises';
 
-const response = await client.invoices.downloadPdf(...);
+const response = await client.invoices.downloadXml(...);
 
 const bytes = await response.bytes();
 await writeFile('path/to/file', bytes);
@@ -191,7 +221,7 @@ await writeFile('path/to/file', bytes);
 <summary>ReadableStream (most-efficient)</summary>
 
 ```ts
-const response = await client.invoices.downloadPdf(...);
+const response = await client.invoices.downloadXml(...);
 
 const stream = response.stream();
 await Bun.write('path/to/file', stream);
@@ -205,7 +235,7 @@ await Bun.write('path/to/file', stream);
 <summary>ArrayBuffer</summary>
 
 ```ts
-const response = await client.invoices.downloadPdf(...);
+const response = await client.invoices.downloadXml(...);
 
 const arrayBuffer = await response.arrayBuffer();
 await Bun.write('path/to/file', arrayBuffer);
@@ -219,7 +249,7 @@ await Bun.write('path/to/file', arrayBuffer);
 <summary>Blob</summary>
 
 ```ts
-const response = await client.invoices.downloadPdf(...);
+const response = await client.invoices.downloadXml(...);
 
 const blob = await response.blob();
 await Bun.write('path/to/file', blob);
@@ -233,7 +263,7 @@ await Bun.write('path/to/file', blob);
 <summary>Bytes (UIntArray8)</summary>
 
 ```ts
-const response = await client.invoices.downloadPdf(...);
+const response = await client.invoices.downloadXml(...);
 
 const bytes = await response.bytes();
 await Bun.write('path/to/file', bytes);
@@ -254,7 +284,7 @@ await Bun.write('path/to/file', bytes);
 <summary>ReadableStream (most-efficient)</summary>
 
 ```ts
-const response = await client.invoices.downloadPdf(...);
+const response = await client.invoices.downloadXml(...);
 
 const stream = response.stream();
 const file = await Deno.open('path/to/file', { write: true, create: true });
@@ -269,7 +299,7 @@ await stream.pipeTo(file.writable);
 <summary>ArrayBuffer</summary>
 
 ```ts
-const response = await client.invoices.downloadPdf(...);
+const response = await client.invoices.downloadXml(...);
 
 const arrayBuffer = await response.arrayBuffer();
 await Deno.writeFile('path/to/file', new Uint8Array(arrayBuffer));
@@ -283,7 +313,7 @@ await Deno.writeFile('path/to/file', new Uint8Array(arrayBuffer));
 <summary>Blob</summary>
 
 ```ts
-const response = await client.invoices.downloadPdf(...);
+const response = await client.invoices.downloadXml(...);
 
 const blob = await response.blob();
 const arrayBuffer = await blob.arrayBuffer();
@@ -298,7 +328,7 @@ await Deno.writeFile('path/to/file', new Uint8Array(arrayBuffer));
 <summary>Bytes (UIntArray8)</summary>
 
 ```ts
-const response = await client.invoices.downloadPdf(...);
+const response = await client.invoices.downloadXml(...);
 
 const bytes = await response.bytes();
 await Deno.writeFile('path/to/file', bytes);
@@ -319,7 +349,7 @@ await Deno.writeFile('path/to/file', bytes);
 <summary>Blob (most-efficient)</summary>
 
 ```ts
-const response = await client.invoices.downloadPdf(...);
+const response = await client.invoices.downloadXml(...);
 
 const blob = await response.blob();
 const url = URL.createObjectURL(blob);
@@ -340,7 +370,7 @@ URL.revokeObjectURL(url);
 <summary>ReadableStream</summary>
 
 ```ts
-const response = await client.invoices.downloadPdf(...);
+const response = await client.invoices.downloadXml(...);
 
 const stream = response.stream();
 const reader = stream.getReader();
@@ -371,7 +401,7 @@ URL.revokeObjectURL(url);
 <summary>ArrayBuffer</summary>
 
 ```ts
-const response = await client.invoices.downloadPdf(...);
+const response = await client.invoices.downloadXml(...);
 
 const arrayBuffer = await response.arrayBuffer();
 const blob = new Blob([arrayBuffer]);
@@ -393,7 +423,7 @@ URL.revokeObjectURL(url);
 <summary>Bytes (UIntArray8)</summary>
 
 ```ts
-const response = await client.invoices.downloadPdf(...);
+const response = await client.invoices.downloadXml(...);
 
 const bytes = await response.bytes();
 const blob = new Blob([bytes]);
@@ -424,7 +454,7 @@ URL.revokeObjectURL(url);
 <summary>ReadableStream</summary>
 
 ```ts
-const response = await client.invoices.downloadPdf(...);
+const response = await client.invoices.downloadXml(...);
 
 const stream = response.stream();
 const text = await new Response(stream).text();
@@ -438,7 +468,7 @@ const text = await new Response(stream).text();
 <summary>ArrayBuffer</summary>
 
 ```ts
-const response = await client.invoices.downloadPdf(...);
+const response = await client.invoices.downloadXml(...);
 
 const arrayBuffer = await response.arrayBuffer();
 const text = new TextDecoder().decode(arrayBuffer);
@@ -452,7 +482,7 @@ const text = new TextDecoder().decode(arrayBuffer);
 <summary>Blob</summary>
 
 ```ts
-const response = await client.invoices.downloadPdf(...);
+const response = await client.invoices.downloadXml(...);
 
 const blob = await response.blob();
 const text = await blob.text();
@@ -466,7 +496,7 @@ const text = await blob.text();
 <summary>Bytes (UIntArray8)</summary>
 
 ```ts
-const response = await client.invoices.downloadPdf(...);
+const response = await client.invoices.downloadXml(...);
 
 const bytes = await response.bytes();
 const text = new TextDecoder().decode(bytes);
@@ -477,6 +507,33 @@ const text = new TextDecoder().decode(bytes);
 
 </details>
 
+## Pagination
+
+List endpoints are paginated. The SDK provides an iterator so that you can simply loop over the items:
+
+```typescript
+import { Supay } from "supay";
+
+const client = new Supay({ apiKey: "YOUR_API_KEY" });
+const pageableResponse = await client.catalogs.searchProducts({
+    companyId: "companyId"
+});
+for await (const item of pageableResponse) {
+    console.log(item);
+}
+
+// Or you can manually iterate page-by-page
+let page = await client.catalogs.searchProducts({
+    companyId: "companyId"
+});
+while (page.hasNextPage()) {
+    page = await page.getNextPage();
+}
+
+// You can also access the underlying response
+const response = page.response;
+```
+
 ## Advanced
 
 ### Subpackage Exports
@@ -484,7 +541,7 @@ const text = new TextDecoder().decode(bytes);
 This SDK supports direct imports of subpackage clients, which allows JavaScript bundlers to tree-shake and include only the imported subpackage code. This results in much smaller bundle sizes.
 
 ```typescript
-import { SystemClient } from 'Supay/system';
+import { SystemClient } from 'SupayApi/system';
 
 const client = new SystemClient({...});
 ```
@@ -494,16 +551,16 @@ const client = new SystemClient({...});
 If you would like to send additional headers as part of the request, use the `headers` request option.
 
 ```typescript
-import { SupayClient } from "Supay";
+import { Supay } from "SupayApi";
 
-const client = new SupayClient({
+const client = new Supay({
     ...
     headers: {
         'X-Custom-Header': 'custom value'
     }
 });
 
-const response = await client.branches.create(..., {
+const response = await client.invoices.emit(..., {
     headers: {
         'X-Custom-Header': 'custom value'
     }
@@ -515,7 +572,7 @@ const response = await client.branches.create(..., {
 If you would like to send additional query string parameters as part of the request, use the `queryParams` request option.
 
 ```typescript
-const response = await client.branches.create(..., {
+const response = await client.invoices.emit(..., {
     queryParams: {
         'customQueryParamKey': 'custom query param value'
     }
@@ -538,7 +595,7 @@ A request is deemed retryable when any of the following HTTP status codes is ret
 Use the `maxRetries` request option to configure this behavior.
 
 ```typescript
-const response = await client.branches.create(..., {
+const response = await client.invoices.emit(..., {
     maxRetries: 0 // override maxRetries at the request level
 });
 ```
@@ -548,7 +605,7 @@ const response = await client.branches.create(..., {
 The SDK defaults to a 60 second timeout. Use the `timeoutInSeconds` option to configure this behavior.
 
 ```typescript
-const response = await client.branches.create(..., {
+const response = await client.invoices.emit(..., {
     timeoutInSeconds: 30 // override timeout to 30s
 });
 ```
@@ -559,7 +616,7 @@ The SDK allows users to abort requests at any point by passing in an abort signa
 
 ```typescript
 const controller = new AbortController();
-const response = await client.branches.create(..., {
+const response = await client.invoices.emit(..., {
     abortSignal: controller.signal
 });
 controller.abort(); // aborts the request
@@ -571,7 +628,7 @@ The SDK provides access to raw response data, including headers, through the `.w
 The `.withRawResponse()` method returns a promise that results to an object with a `data` and a `rawResponse` property.
 
 ```typescript
-const { data, rawResponse } = await client.branches.create(...).withRawResponse();
+const { data, rawResponse } = await client.invoices.emit(...).withRawResponse();
 
 console.log(data);
 console.log(rawResponse.headers.get('X-My-Header'));
@@ -582,9 +639,9 @@ console.log(rawResponse.headers.get('X-My-Header'));
 The SDK supports logging. You can configure the logger by passing in a `logging` object to the client options.
 
 ```typescript
-import { SupayClient, logging } from "Supay";
+import { Supay, logging } from "SupayApi";
 
-const client = new SupayClient({
+const client = new Supay({
     ...
     logging: {
         level: logging.LogLevel.Debug, // defaults to logging.LogLevel.Info
@@ -611,7 +668,7 @@ To provide a custom logger, you can pass in an object that implements the `loggi
 
 Here's an example using the popular `winston` logging library.
 ```ts
-import { logging } from "Supay";
+import { logging } from "SupayApi";
 import winston from 'winston';
 
 const winstonLogger = winston.createLogger({...});
@@ -627,7 +684,7 @@ const logger: logging.ILogger = {
 Here's an example using the popular `pino` logging library.
 
 ```ts
-import { logging } from "Supay";
+import { logging } from "SupayApi";
 import pino from 'pino';
 
 const pinoLogger = pino({...});
@@ -675,6 +732,12 @@ The SDK works in the following runtimes:
 - Deno v1.25+
 - Bun 1.0+
 - React Native
+
+
+The client reads default credentials from environment variables through `process.env`, which is only
+defined in Node.js-compatible runtimes. To construct the client in runtimes that don't define `process`
+(for example Cloudflare Workers or browsers), pass the credentials explicitly or generate the SDK with
+`guardProcessEnvAccess: true`.
 
 
 

@@ -1,15 +1,20 @@
 {
-  "cliVersion": "5.131.1",
+  "cliVersion": "5.250.0",
   "generatorName": "fernapi/fern-python-sdk",
-  "generatorVersion": "5.42.4",
+  "generatorVersion": "5.43.3",
   "generatorConfig": {
-    "client_class_name": "Supay",
-    "include_union_utils": true,
+    "package_name": "supay",
+    "client": {
+      "class_name": "Supay"
+    },
     "pydantic_config": {
+      "version": "v2",
       "use_pydantic_field_aliases": true
     }
   },
-  "originGitCommit": "fed77800c129606983c607c7bdb55063822b5851",
+  "originGitCommit": "ce8af1eba679eb8aeee11b4f5583e7ae90b52ed4",
   "originGitCommitIsDirty": true,
-  "invokedBy": "manual"
+  "invokedBy": "manual",
+  "requestedVersion": "0.1.0",
+  "sdkVersion": "0.1.0"
 }

@@ -3,16 +3,20 @@
 [![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=Supay%2FC%23)
 [![nuget shield](https://img.shields.io/nuget/v/Supay)](https://nuget.org/packages/Supay)
 
-The Supay C# library provides convenient access to the Supay APIs from C#.
+Emite facturas electrónicas ante el SIAT de Bolivia con una sola llamada.
+Supay arma el XML, lo firma, gestiona CUIS/CUFD y contingencias, y te devuelve el resultado.
+
 
 ## Table of Contents
 
+- [Documentation](#documentation)
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Reference](#reference)
 - [Usage](#usage)
 - [Environments](#environments)
 - [Exception Handling](#exception-handling)
+- [Pagination](#pagination)
 - [Advanced](#advanced)
   - [Retries](#retries)
   - [Timeouts](#timeouts)
@@ -22,6 +26,10 @@ The Supay C# library provides convenient access to the Supay APIs from C#.
   - [Additional Body Properties](#additional-body-properties)
   - [Forward Compatible Enums](#forward-compatible-enums)
 - [Contributing](#contributing)
+
+## Documentation
+
+API reference documentation is available [here](https://docs.supay.dev).
 
 ## Requirements
 
@@ -45,11 +53,34 @@ A full reference for this library is available [here](./reference.md).
 Instantiate and use the client with the following:
 
 ```csharp
-using Supay;
+using SupaySdk;
 
-var client = new SupayClient("API_KEY");
-await client.Branches.CreateAsync(
-    new CreateBranchRequest { CompanyId = "companyId", Name = "name" }
+var client = new Supay("API_KEY");
+await client.Invoices.EmitAsync(
+    new EmitInvoiceRequest
+    {
+        PosId = "5226da47-74da-4b27-a26d-892c62fa6d26",
+        Sector = "1",
+        Customer = new CustomerInput
+        {
+            DocumentType = DocumentType.Ci,
+            DocumentNumber = "1234567",
+            Name = "Cliente de prueba",
+        },
+        Items = new List<InvoiceItemInput>()
+        {
+            new InvoiceItemInput
+            {
+                Sku = "PRODUCTO-001",
+                Description = "Producto de prueba",
+                CodigoActividad = "101010",
+                CodigoProductoSin = 5113100,
+                UnidadMedida = 58,
+                Quantity = 1,
+                Price = 150,
+            },
+        },
+    }
 );
 ```
 
@@ -58,11 +89,11 @@ await client.Branches.CreateAsync(
 This SDK allows you to configure different environments for API requests.
 
 ```csharp
-using Supay;
+using SupaySdk;
 
-var client = new SupayClient(clientOptions: new ClientOptions
+var client = new Supay(clientOptions: new ClientOptions
 {
-    BaseUrl = SupayClientEnvironment.Default
+    BaseUrl = SupayEnvironment.Production
 });
 ```
 
@@ -72,11 +103,11 @@ When the API returns a non-success status code (4xx or 5xx response), a subclass
 will be thrown.
 
 ```csharp
-using Supay;
+using SupaySdk;
 
 try {
-    var response = await client.Branches.CreateAsync(...);
-} catch (SupayClientApiException e) {
+    var response = await client.Invoices.EmitAsync(...);
+} catch (SupayApiException e) {
     System.Console.WriteLine(e.Body);
     System.Console.WriteLine(e.StatusCode);
 
@@ -90,6 +121,24 @@ try {
             System.Console.WriteLine($"Request ID: {requestId}");
         }
     }
+}
+```
+
+## Pagination
+
+List endpoints are paginated. The SDK provides an async enumerable so that you can simply loop over the items:
+
+```csharp
+using SupaySdk;
+
+var client = new Supay("API_KEY");
+var items = await client.Catalogs.SearchProductsAsync(
+    new SearchProductsCatalogsRequest { CompanyId = "companyId" }
+);
+
+await foreach (var item in items)
+{
+    // do something with item
 }
 ```
 
@@ -109,7 +158,7 @@ A request is deemed retryable when any of the following HTTP status codes is ret
 Use the `MaxRetries` request option to configure this behavior.
 
 ```csharp
-var response = await client.Branches.CreateAsync(
+var response = await client.Invoices.EmitAsync(
     ...,
     new RequestOptions {
         MaxRetries = 0 // Override MaxRetries at the request level
@@ -122,7 +171,7 @@ var response = await client.Branches.CreateAsync(
 The SDK defaults to a 30 second timeout. Use the `Timeout` option to configure this behavior.
 
 ```csharp
-var response = await client.Branches.CreateAsync(
+var response = await client.Invoices.EmitAsync(
     ...,
     new RequestOptions {
         Timeout = TimeSpan.FromSeconds(3) // Override timeout to 3s
@@ -135,10 +184,10 @@ var response = await client.Branches.CreateAsync(
 Access raw HTTP response data (status code, headers, URL) alongside parsed response data using the `.WithRawResponse()` method.
 
 ```csharp
-using Supay;
+using SupaySdk;
 
 // Access raw response data (status code, headers, etc.) alongside the parsed response
-var result = await client.Branches.CreateAsync(...).WithRawResponse();
+var result = await client.Invoices.EmitAsync(...).WithRawResponse();
 
 // Access the parsed data
 var data = result.Data;
@@ -155,7 +204,7 @@ if (headers.TryGetValue("X-Request-Id", out var requestId))
 }
 
 // For the default behavior, simply await without .WithRawResponse()
-var parsedData = await client.Branches.CreateAsync(...);
+var parsedData = await client.Invoices.EmitAsync(...);
 
 // .WithRawResponse() also works on streaming endpoints (returns IAsyncEnumerable<T> + RawResponse)
 // and on endpoints with no response body (returns RawResponse only).
@@ -166,7 +215,7 @@ var parsedData = await client.Branches.CreateAsync(...);
 If you would like to send additional headers as part of the request, use the `AdditionalHeaders` request option.
 
 ```csharp
-var response = await client.Branches.CreateAsync(
+var response = await client.Invoices.EmitAsync(
     ...,
     new RequestOptions {
         AdditionalHeaders = new Dictionary<string, string?>
@@ -182,7 +231,7 @@ var response = await client.Branches.CreateAsync(
 If you would like to send additional query parameters as part of the request, use the `AdditionalQueryParameters` request option.
 
 ```csharp
-var response = await client.Branches.CreateAsync(
+var response = await client.Invoices.EmitAsync(
     ...,
     new RequestOptions {
         AdditionalQueryParameters = new Dictionary<string, string>
@@ -202,7 +251,7 @@ are sent as the JSON body. Form-urlencoded requests merge the additional propert
 multipart (file upload) requests are not supported.
 
 ```csharp
-var response = await client.Branches.CreateAsync(
+var response = await client.Invoices.EmitAsync(
     ...,
     new RequestOptions {
         AdditionalBodyProperties = new Dictionary<string, object>
@@ -218,7 +267,7 @@ var response = await client.Branches.CreateAsync(
 This SDK uses forward-compatible enums that can handle unknown values gracefully.
 
 ```csharp
-using Supay;
+using SupaySdk;
 
 // Using a built-in value
 var syncOperationResultStatus = SyncOperationResultStatus.Success;

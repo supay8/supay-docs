@@ -1,6 +1,6 @@
 # Reference
 ## system
-<details><summary><code>client.system.<a href="src/supay/system/client.py">health_check</a>() -> HealthStatus</code></summary>
+<details><summary><code>client.system.<a href="src/supay/system/client.py#L26-L48">health</a>() -> HealthStatus</code></summary>
 <dl>
 <dd>
 
@@ -18,10 +18,10 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
-client.system.health_check()
+client.system.health()
 
 ```
 </dd>
@@ -50,7 +50,7 @@ client.system.health_check()
 </details>
 
 ## branches
-<details><summary><code>client.branches.<a href="src/supay/branches/client.py">list</a>(...) -> BranchList</code></summary>
+<details><summary><code>client.branches.<a href="src/supay/branches/client.py#L30-L56">list</a>(...) -> BranchList</code></summary>
 <dl>
 <dd>
 
@@ -68,7 +68,7 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.branches.list()
@@ -107,7 +107,7 @@ client.branches.list()
 </dl>
 </details>
 
-<details><summary><code>client.branches.<a href="src/supay/branches/client.py">create</a>(...) -> Branch</code></summary>
+<details><summary><code>client.branches.<a href="src/supay/branches/client.py#L58-L105">create</a>(...) -> Branch</code></summary>
 <dl>
 <dd>
 
@@ -125,7 +125,7 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.branches.create(
@@ -191,7 +191,7 @@ client.branches.create(
 </dl>
 </details>
 
-<details><summary><code>client.branches.<a href="src/supay/branches/client.py">get</a>(...) -> Branch</code></summary>
+<details><summary><code>client.branches.<a href="src/supay/branches/client.py#L107-L133">get</a>(...) -> Branch</code></summary>
 <dl>
 <dd>
 
@@ -209,7 +209,7 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.branches.get(
@@ -250,7 +250,7 @@ client.branches.get(
 </dl>
 </details>
 
-<details><summary><code>client.branches.<a href="src/supay/branches/client.py">update</a>(...) -> Branch</code></summary>
+<details><summary><code>client.branches.<a href="src/supay/branches/client.py#L135-L185">update</a>(...) -> Branch</code></summary>
 <dl>
 <dd>
 
@@ -268,7 +268,7 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.branches.update(
@@ -341,7 +341,7 @@ client.branches.update(
 </dl>
 </details>
 
-<details><summary><code>client.branches.<a href="src/supay/branches/client.py">delete</a>(...)</code></summary>
+<details><summary><code>client.branches.<a href="src/supay/branches/client.py#L187-L212">delete</a>(...)</code></summary>
 <dl>
 <dd>
 
@@ -359,7 +359,7 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.branches.delete(
@@ -401,7 +401,7 @@ client.branches.delete(
 </details>
 
 ## pos
-<details><summary><code>client.pos.<a href="src/supay/pos/client.py">list</a>(...) -> PointOfSaleList</code></summary>
+<details><summary><code>client.pos.<a href="src/supay/pos/client.py#L30-L56">list</a>(...) -> PointOfSaleList</code></summary>
 <dl>
 <dd>
 
@@ -419,7 +419,7 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.pos.list()
@@ -458,7 +458,7 @@ client.pos.list()
 </dl>
 </details>
 
-<details><summary><code>client.pos.<a href="src/supay/pos/client.py">create</a>(...) -> PointOfSale</code></summary>
+<details><summary><code>client.pos.<a href="src/supay/pos/client.py#L58-L110">create</a>(...) -> PointOfSale</code></summary>
 <dl>
 <dd>
 
@@ -476,7 +476,7 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.pos.create(
@@ -551,7 +551,7 @@ client.pos.create(
 </dl>
 </details>
 
-<details><summary><code>client.pos.<a href="src/supay/pos/client.py">get</a>(...) -> PointOfSale</code></summary>
+<details><summary><code>client.pos.<a href="src/supay/pos/client.py#L112-L138">get</a>(...) -> PointOfSale</code></summary>
 <dl>
 <dd>
 
@@ -569,7 +569,7 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.pos.get(
@@ -610,7 +610,7 @@ client.pos.get(
 </dl>
 </details>
 
-<details><summary><code>client.pos.<a href="src/supay/pos/client.py">delete</a>(...)</code></summary>
+<details><summary><code>client.pos.<a href="src/supay/pos/client.py#L140-L165">delete</a>(...)</code></summary>
 <dl>
 <dd>
 
@@ -628,7 +628,7 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.pos.delete(
@@ -669,7 +669,7 @@ client.pos.delete(
 </dl>
 </details>
 
-<details><summary><code>client.pos.<a href="src/supay/pos/client.py">update</a>(...) -> PointOfSale</code></summary>
+<details><summary><code>client.pos.<a href="src/supay/pos/client.py#L167-L221">update</a>(...) -> PointOfSale</code></summary>
 <dl>
 <dd>
 
@@ -687,7 +687,7 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.pos.update(
@@ -769,9 +769,26 @@ client.pos.update(
 </details>
 
 ## siat
-<details><summary><code>client.siat.<a href="src/supay/siat/client.py">setup</a>(...) -> SetupResult</code></summary>
+<details><summary><code>client.siat.<a href="src/supay/siat/client.py#L37-L68">setup</a>(...) -> SetupResult</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Deja el punto de venta listo para emitir en una sola llamada: solicita CUIS,
+sincroniza catálogos y solicita CUFD. Puedes repetirlo sin riesgo: reutiliza lo vigente.
+
+Un HTTP 200 no garantiza que todo salió bien: revisa `readiness.ready` y `errors`.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -787,7 +804,7 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.siat.setup(
@@ -828,9 +845,23 @@ client.siat.setup(
 </dl>
 </details>
 
-<details><summary><code>client.siat.<a href="src/supay/siat/client.py">request_cuis</a>(...) -> CuisResult</code></summary>
+<details><summary><code>client.siat.<a href="src/supay/siat/client.py#L70-L98">request_cuis</a>(...) -> CuisResult</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Fuerza la renovación del CUIS del punto de venta. Normalmente basta con `siat.setup`.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -846,7 +877,7 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.siat.request_cuis(
@@ -887,9 +918,23 @@ client.siat.request_cuis(
 </dl>
 </details>
 
-<details><summary><code>client.siat.<a href="src/supay/siat/client.py">request_cufd</a>(...) -> CufdResult</code></summary>
+<details><summary><code>client.siat.<a href="src/supay/siat/client.py#L100-L128">request_cufd</a>(...) -> CufdResult</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Fuerza la renovación del CUFD (código diario). Requiere un CUIS vigente. Normalmente Supay lo renueva solo.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -905,7 +950,7 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.siat.request_cufd(
@@ -946,9 +991,23 @@ client.siat.request_cufd(
 </dl>
 </details>
 
-<details><summary><code>client.siat.<a href="src/supay/siat/client.py">sync_catalogs</a>(...) -> SyncSummary</code></summary>
+<details><summary><code>client.siat.<a href="src/supay/siat/client.py#L130-L167">sync_catalogs</a>(...) -> SyncSummary</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Descarga del SIAT los catálogos de códigos del punto de venta. Revisa `operations` y `errors` en la respuesta.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -964,7 +1023,7 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.siat.sync_catalogs(
@@ -993,7 +1052,7 @@ client.siat.sync_catalogs(
 <dl>
 <dd>
 
-**operation:** `typing.Optional[str]` — Si se omite sincroniza todo; si no solo esa operación.
+**operation:** `typing.Optional[str]` — Sincroniza solo esta operación. Si se omite, sincroniza todo.
     
 </dd>
 </dl>
@@ -1013,9 +1072,23 @@ client.siat.sync_catalogs(
 </dl>
 </details>
 
-<details><summary><code>client.siat.<a href="src/supay/siat/client.py">register_significant_event</a>(...) -> SignificantEventResult</code></summary>
+<details><summary><code>client.siat.<a href="src/supay/siat/client.py#L169-L236">register_event</a>(...) -> SignificantEventResult</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Informa al SIAT un periodo sin conexión (evento significativo). Necesario antes de enviar facturas `OFFLINE` en un paquete.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1032,10 +1105,10 @@ import datetime
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
-client.siat.register_significant_event(
+client.siat.register_event(
     pos_id="posId",
     codigo_motivo_evento=1,
     descripcion="descripcion",
@@ -1118,9 +1191,24 @@ client.siat.register_significant_event(
 </dl>
 </details>
 
-<details><summary><code>client.siat.<a href="src/supay/siat/client.py">send_package</a>(...) -> PackageResult</code></summary>
+<details><summary><code>client.siat.<a href="src/supay/siat/client.py#L238-L276">send_package</a>(...) -> PackageResult</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Envía al SIAT las facturas que quedaron `OFFLINE`. No crea facturas nuevas.
+Guarda el `batchId` de la respuesta y valídalo con `siat.validatePackage`.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1136,7 +1224,7 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.siat.send_package(
@@ -1185,9 +1273,23 @@ client.siat.send_package(
 </dl>
 </details>
 
-<details><summary><code>client.siat.<a href="src/supay/siat/client.py">validate_package</a>(...) -> PackageResult</code></summary>
+<details><summary><code>client.siat.<a href="src/supay/siat/client.py#L278-L308">validate_package</a>(...) -> PackageResult</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Consulta al SIAT el resultado de un paquete. Después consulta cada factura por su `id`.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1203,7 +1305,7 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.siat.validate_package(
@@ -1244,9 +1346,23 @@ client.siat.validate_package(
 </dl>
 </details>
 
-<details><summary><code>client.siat.<a href="src/supay/siat/client.py">send_bulk</a>(...) -> PackageResult</code></summary>
+<details><summary><code>client.siat.<a href="src/supay/siat/client.py#L310-L347">send_bulk</a>(...) -> PackageResult</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Envía un lote de facturas `PENDING`. Es la única vía para el sector 30.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1262,7 +1378,7 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.siat.send_bulk(
@@ -1311,9 +1427,23 @@ client.siat.send_bulk(
 </dl>
 </details>
 
-<details><summary><code>client.siat.<a href="src/supay/siat/client.py">validate_bulk</a>(...) -> PackageResult</code></summary>
+<details><summary><code>client.siat.<a href="src/supay/siat/client.py#L349-L377">validate_bulk</a>(...) -> PackageResult</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Consulta al SIAT el resultado de un lote masivo.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1329,7 +1459,7 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.siat.validate_bulk(
@@ -1370,9 +1500,23 @@ client.siat.validate_bulk(
 </dl>
 </details>
 
-<details><summary><code>client.siat.<a href="src/supay/siat/client.py">list_catalogs</a>() -> SiatCatalogsAll</code></summary>
+<details><summary><code>client.siat.<a href="src/supay/siat/client.py#L379-L403">list_catalogs</a>() -> SiatCatalogsAll</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Todos los catálogos sincronizados, agrupados por tipo.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1388,7 +1532,7 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.siat.list_catalogs()
@@ -1419,9 +1563,23 @@ client.siat.list_catalogs()
 </dl>
 </details>
 
-<details><summary><code>client.siat.<a href="src/supay/siat/client.py">get_catalog</a>(...) -> SiatCatalogResult</code></summary>
+<details><summary><code>client.siat.<a href="src/supay/siat/client.py#L405-L433">get_catalog</a>(...) -> SiatCatalogResult</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Un catálogo sincronizado, por su tipo.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1437,7 +1595,7 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.siat.get_catalog(
@@ -1479,9 +1637,23 @@ client.siat.get_catalog(
 </details>
 
 ## catalogs
-<details><summary><code>client.catalogs.<a href="src/supay/catalogs/client.py">get_readiness</a>(...) -> CatalogReadiness</code></summary>
+<details><summary><code>client.catalogs.<a href="src/supay/catalogs/client.py#L30-L67">get_readiness</a>(...) -> CatalogReadiness</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Indica si el punto de venta tiene todo listo para emitir (`ready`) y, si no, qué falta (`missing`).
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1497,11 +1669,11 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.catalogs.get_readiness(
-    id="id",
+    company_id="companyId",
 )
 
 ```
@@ -1518,7 +1690,7 @@ client.catalogs.get_readiness(
 <dl>
 <dd>
 
-**id:** `str` 
+**company_id:** `str` — ID de la empresa.
     
 </dd>
 </dl>
@@ -1546,9 +1718,23 @@ client.catalogs.get_readiness(
 </dl>
 </details>
 
-<details><summary><code>client.catalogs.<a href="src/supay/catalogs/client.py">list_productos_sin</a>(...) -> ProductosSinResult</code></summary>
+<details><summary><code>client.catalogs.<a href="src/supay/catalogs/client.py#L69-L128">search_products</a>(...) -> ProductosSinResult</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Busca el `codigoProductoSin` que corresponde a lo que vendes.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1564,11 +1750,11 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
-client.catalogs.list_productos_sin(
-    id="id",
+client.catalogs.search_products(
+    company_id="companyId",
 )
 
 ```
@@ -1585,7 +1771,7 @@ client.catalogs.list_productos_sin(
 <dl>
 <dd>
 
-**id:** `str` 
+**company_id:** `str` — ID de la empresa.
     
 </dd>
 </dl>
@@ -1593,7 +1779,7 @@ client.catalogs.list_productos_sin(
 <dl>
 <dd>
 
-**codigo_actividad:** `typing.Optional[str]` 
+**codigo_actividad:** `typing.Optional[str]` — Solo productos de esta actividad.
     
 </dd>
 </dl>
@@ -1601,7 +1787,7 @@ client.catalogs.list_productos_sin(
 <dl>
 <dd>
 
-**q:** `typing.Optional[str]` 
+**q:** `typing.Optional[str]` — Texto a buscar en la descripción.
     
 </dd>
 </dl>
@@ -1637,9 +1823,24 @@ client.catalogs.list_productos_sin(
 </dl>
 </details>
 
-<details><summary><code>client.catalogs.<a href="src/supay/catalogs/client.py">get_emision_bootstrap</a>(...) -> EmisionBootstrapResult</code></summary>
+<details><summary><code>client.catalogs.<a href="src/supay/catalogs/client.py#L130-L170">get_emission_bootstrap</a>(...) -> EmisionBootstrapResult</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+En una sola llamada: actividades, sectores, leyendas, monedas, métodos de pago,
+unidades de medida, tipos de documento y motivos de anulación.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1655,11 +1856,11 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
-client.catalogs.get_emision_bootstrap(
-    id="id",
+client.catalogs.get_emission_bootstrap(
+    company_id="companyId",
 )
 
 ```
@@ -1676,7 +1877,7 @@ client.catalogs.get_emision_bootstrap(
 <dl>
 <dd>
 
-**id:** `str` 
+**company_id:** `str` — ID de la empresa.
     
 </dd>
 </dl>
@@ -1705,9 +1906,25 @@ client.catalogs.get_emision_bootstrap(
 </details>
 
 ## invoices
-<details><summary><code>client.invoices.<a href="src/supay/invoices/client.py">list</a>(...) -> InvoiceList</code></summary>
+<details><summary><code>client.invoices.<a href="src/supay/invoices/client.py#L37-L108">list</a>(...) -> InvoiceList</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Devuelve una página de facturas de tu empresa, de la más reciente a la más antigua.
+Úsalo para encontrar una factura cuando no tienes su `id` (por ejemplo, tras un corte
+de conexión) antes de volver a emitir.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1723,7 +1940,7 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.invoices.list()
@@ -1742,7 +1959,7 @@ client.invoices.list()
 <dl>
 <dd>
 
-**pos_id:** `typing.Optional[str]` 
+**pos_id:** `typing.Optional[str]` — Solo facturas de este punto de venta.
     
 </dd>
 </dl>
@@ -1750,7 +1967,7 @@ client.invoices.list()
 <dl>
 <dd>
 
-**status:** `typing.Optional[str]` — Uno o varios estados separados por coma.
+**status:** `typing.Optional[str]` — Uno o varios estados separados por coma, por ejemplo `PENDING,OFFLINE`.
     
 </dd>
 </dl>
@@ -1758,7 +1975,7 @@ client.invoices.list()
 <dl>
 <dd>
 
-**q:** `typing.Optional[str]` 
+**q:** `typing.Optional[str]` — Busca por número
     
 </dd>
 </dl>
@@ -1766,7 +1983,7 @@ client.invoices.list()
 <dl>
 <dd>
 
-**from:** `typing.Optional[datetime.datetime]` 
+**from:** `typing.Optional[datetime.datetime]` — Desde esta fecha (RFC3339).
     
 </dd>
 </dl>
@@ -1774,7 +1991,7 @@ client.invoices.list()
 <dl>
 <dd>
 
-**to:** `typing.Optional[datetime.datetime]` 
+**to:** `typing.Optional[datetime.datetime]` — Hasta esta fecha (RFC3339).
     
 </dd>
 </dl>
@@ -1782,7 +1999,7 @@ client.invoices.list()
 <dl>
 <dd>
 
-**limit:** `typing.Optional[int]` 
+**limit:** `typing.Optional[int]` — Facturas por página (máximo 200).
     
 </dd>
 </dl>
@@ -1790,7 +2007,7 @@ client.invoices.list()
 <dl>
 <dd>
 
-**offset:** `typing.Optional[int]` 
+**offset:** `typing.Optional[int]` — Cuántas facturas saltar.
     
 </dd>
 </dl>
@@ -1810,7 +2027,7 @@ client.invoices.list()
 </dl>
 </details>
 
-<details><summary><code>client.invoices.<a href="src/supay/invoices/client.py">create</a>(...) -> Invoice</code></summary>
+<details><summary><code>client.invoices.<a href="src/supay/invoices/client.py#L110-L196">create</a>(...) -> Invoice</code></summary>
 <dl>
 <dd>
 
@@ -1822,8 +2039,9 @@ client.invoices.list()
 <dl>
 <dd>
 
-Persiste una factura en estado PENDING sin enviarla al SIAT.
-Para crear y emitir en una sola llamada usa `/v1/invoices/emit`.
+Guarda la factura en estado `PENDING` sin enviarla al SIAT. Emítela después
+con `invoices.emitDraft`. Para el caso normal usa `invoices.emit`, que hace
+ambas cosas en una llamada.
 </dd>
 </dl>
 </dd>
@@ -1838,17 +2056,17 @@ Para crear y emitir en una sola llamada usa `/v1/invoices/emit`.
 <dd>
 
 ```python
-from supay import Supay, MinimalInvoiceCustomer
+from supay import Supay, CustomerInput
 from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.invoices.create(
     pos_id="posId",
-    customer=MinimalInvoiceCustomer(
+    customer=CustomerInput(
         document_number="documentNumber",
         name="name",
     ),
@@ -1868,7 +2086,7 @@ client.invoices.create(
 <dl>
 <dd>
 
-**request:** `MinimalInvoiceRequest` 
+**request:** `EmitInvoiceRequest` 
     
 </dd>
 </dl>
@@ -1888,7 +2106,7 @@ client.invoices.create(
 </dl>
 </details>
 
-<details><summary><code>client.invoices.<a href="src/supay/invoices/client.py">emit</a>(...) -> Invoice</code></summary>
+<details><summary><code>client.invoices.<a href="src/supay/invoices/client.py#L198-L307">emit</a>(...) -> Invoice</code></summary>
 <dl>
 <dd>
 
@@ -1900,11 +2118,19 @@ client.invoices.create(
 <dl>
 <dd>
 
-ACCEPTED/OBSERVED: respuesta SIAT. OFFLINE: timeout/caída, trae XML
-firmado + contingencyEventId. REJECTED: corregir y crear una factura nueva.
-No hay Idempotency-Key: ante timeout sin respuesta, concilie consultando
-las facturas del POS por fecha antes de reintentar. Si la respuesta trae
-`Location` o `error.invoiceId`, la factura ya existe. Sector 30 -> 400.
+Valida, crea y envía la factura al SIAT en una sola llamada.
+
+Lee `status` en la respuesta:
+- `ACCEPTED`: aceptada. Guarda `id` y `cuf`.
+- `OBSERVED`: recibida con observaciones (ver `siatMensajes`).
+- `OFFLINE`: el SIAT no respondió; la factura quedó firmada en contingencia
+  y se enviará en un paquete (`contingencyEventId`).
+
+**Cada llamada crea una factura nueva** y nunca se reintenta automáticamente.
+Si no recibes respuesta, busca la factura con `invoices.list` antes de repetir.
+Si un error trae `error.invoiceId`, la factura ya existe.
+
+El sector 30 no se emite aquí: usa `siat.sendBulk`.
 </dd>
 </dl>
 </dd>
@@ -1919,20 +2145,33 @@ las facturas del POS por fecha antes de reintentar. Si la respuesta trae
 <dd>
 
 ```python
-from supay import Supay, MinimalInvoiceCustomer
+from supay import Supay, CustomerInput, InvoiceItemInput
 from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.invoices.emit(
-    pos_id="posId",
-    customer=MinimalInvoiceCustomer(
-        document_number="documentNumber",
-        name="name",
+    pos_id="5226da47-74da-4b27-a26d-892c62fa6d26",
+    customer=CustomerInput(
+        document_type="CI",
+        document_number="1234567",
+        name="Cliente de prueba",
     ),
+    items=[
+        InvoiceItemInput(
+            sku="PRODUCTO-001",
+            description="Producto de prueba",
+            codigo_actividad="101010",
+            codigo_producto_sin=5113100,
+            unidad_medida=58,
+            quantity=1,
+            price=150,
+        )
+    ],
+    sector="1",
 )
 
 ```
@@ -1949,7 +2188,7 @@ client.invoices.emit(
 <dl>
 <dd>
 
-**request:** `MinimalInvoiceRequest` 
+**request:** `EmitInvoiceRequest` 
     
 </dd>
 </dl>
@@ -1969,9 +2208,25 @@ client.invoices.emit(
 </dl>
 </details>
 
-<details><summary><code>client.invoices.<a href="src/supay/invoices/client.py">list_sectors</a>() -> SectorList</code></summary>
+<details><summary><code>client.invoices.<a href="src/supay/invoices/client.py#L309-L335">list_sectors</a>() -> SectorList</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Perfiles de todos los sectores: qué campos acepta `data` (`camposDatosSector`) y
+`items[].data` (`camposDatosSectorDetalle`), cuáles son obligatorios y si están
+habilitados para tu empresa (`habilitado`).
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1987,7 +2242,7 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.invoices.list_sectors()
@@ -2018,7 +2273,7 @@ client.invoices.list_sectors()
 </dl>
 </details>
 
-<details><summary><code>client.invoices.<a href="src/supay/invoices/client.py">emit_by_id</a>(...) -> Invoice</code></summary>
+<details><summary><code>client.invoices.<a href="src/supay/invoices/client.py#L337-L365">emit_draft</a>(...) -> Invoice</code></summary>
 <dl>
 <dd>
 
@@ -2030,7 +2285,7 @@ client.invoices.list_sectors()
 <dl>
 <dd>
 
-Emite una factura PENDING ya creada con POST /v1/invoices.
+Emite una factura `PENDING` creada con `invoices.create`. No crea una factura nueva.
 </dd>
 </dl>
 </dd>
@@ -2050,10 +2305,10 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
-client.invoices.emit_by_id(
+client.invoices.emit_draft(
     id="id",
 )
 
@@ -2091,9 +2346,23 @@ client.invoices.emit_by_id(
 </dl>
 </details>
 
-<details><summary><code>client.invoices.<a href="src/supay/invoices/client.py">get</a>(...) -> Invoice</code></summary>
+<details><summary><code>client.invoices.<a href="src/supay/invoices/client.py#L367-L400">get</a>(...) -> Invoice</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Devuelve la factura guardada en Supay. Úsalo para conocer su `status` sin crear otra.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2109,7 +2378,7 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.invoices.get(
@@ -2138,7 +2407,7 @@ client.invoices.get(
 <dl>
 <dd>
 
-**include:** `typing.Optional[str]` — xml,company,pos,cufd,archivo,all.
+**include:** `typing.Optional[str]` — Datos extra separados por coma: `xml`, `company`, `pos`, `cufd`, `archivo` o `all`.
     
 </dd>
 </dl>
@@ -2158,9 +2427,23 @@ client.invoices.get(
 </dl>
 </details>
 
-<details><summary><code>client.invoices.<a href="src/supay/invoices/client.py">get_siat_status</a>(...) -> Invoice</code></summary>
+<details><summary><code>client.invoices.<a href="src/supay/invoices/client.py#L402-L435">get_siat_status</a>(...) -> Invoice</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Pregunta al SIAT por la factura y actualiza su `status`. Útil cuando el resultado de la emisión no fue claro.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2176,7 +2459,7 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.invoices.get_siat_status(
@@ -2205,7 +2488,7 @@ client.invoices.get_siat_status(
 <dl>
 <dd>
 
-**include:** `typing.Optional[str]` — xml,company,pos,cufd,archivo,all.
+**include:** `typing.Optional[str]` — Datos extra separados por coma: `xml`, `company`, `pos`, `cufd`, `archivo` o `all`.
     
 </dd>
 </dl>
@@ -2225,9 +2508,23 @@ client.invoices.get_siat_status(
 </dl>
 </details>
 
-<details><summary><code>client.invoices.<a href="src/supay/invoices/client.py">annul</a>(...) -> Invoice</code></summary>
+<details><summary><code>client.invoices.<a href="src/supay/invoices/client.py#L437-L474">annul</a>(...) -> Invoice</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Anula una factura emitida. `codigoMotivo` sale del catálogo `motivosAnulacion` (`catalogs.getEmissionBootstrap`).
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2243,7 +2540,7 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.invoices.annul(
@@ -2272,7 +2569,7 @@ client.invoices.annul(
 <dl>
 <dd>
 
-**codigo_motivo:** `typing.Optional[int]` 
+**codigo_motivo:** `typing.Optional[int]` — Código del motivo de anulación (catálogo `motivosAnulacion`).
     
 </dd>
 </dl>
@@ -2292,9 +2589,23 @@ client.invoices.annul(
 </dl>
 </details>
 
-<details><summary><code>client.invoices.<a href="src/supay/invoices/client.py">revert_annul</a>(...) -> Invoice</code></summary>
+<details><summary><code>client.invoices.<a href="src/supay/invoices/client.py#L476-L504">revert_annul</a>(...) -> Invoice</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Deja sin efecto la anulación de una factura `CANCELLED`.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2310,7 +2621,7 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.invoices.revert_annul(
@@ -2351,9 +2662,23 @@ client.invoices.revert_annul(
 </dl>
 </details>
 
-<details><summary><code>client.invoices.<a href="src/supay/invoices/client.py">download_xml</a>(...)</code></summary>
+<details><summary><code>client.invoices.<a href="src/supay/invoices/client.py#L506-L536">download_xml</a>(...) -> typing.Iterator[bytes]</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+XML firmado de la factura. Si aún no existe responde 409; consulta la factura y vuelve a intentar. No vuelvas a emitir.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2369,7 +2694,7 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.invoices.download_xml(
@@ -2410,9 +2735,23 @@ client.invoices.download_xml(
 </dl>
 </details>
 
-<details><summary><code>client.invoices.<a href="src/supay/invoices/client.py">download_pdf</a>(...) -> typing.Iterator[bytes]</code></summary>
+<details><summary><code>client.invoices.<a href="src/supay/invoices/client.py#L538-L568">download_pdf</a>(...) -> typing.Iterator[bytes]</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Representación imprimible de la factura, lista para enviar al cliente.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2428,7 +2767,7 @@ from supay.environment import SupayEnvironment
 
 client = Supay(
     api_key="<value>",
-    environment=SupayEnvironment.DEFAULT,
+    environment=SupayEnvironment.PRODUCTION,
 )
 
 client.invoices.download_pdf(

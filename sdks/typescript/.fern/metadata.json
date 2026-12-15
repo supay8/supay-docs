@@ -1,0 +1,30 @@
+{
+    "cliVersion": "5.250.0",
+    "generatorName": "fernapi/fern-typescript-sdk",
+    "generatorVersion": "3.110.1",
+    "generatorConfig": {
+        "naming": {
+            "namespace": "SupayApi",
+            "client": "Supay",
+            "error": "SupayError",
+            "timeoutError": "SupayTimeoutError",
+            "environment": "SupayEnvironment"
+        },
+        "packageJson": {
+            "name": "supay",
+            "description": "SDK oficial de Supay para facturación electrónica en Bolivia (SIAT).",
+            "homepage": "https://docs.supay.dev",
+            "license": "SEE LICENSE IN LICENSE",
+            "keywords": ["supay", "siat", "facturacion", "factura-electronica", "bolivia", "impuestos"],
+            "repository": {
+                "type": "git",
+                "url": "https://github.com/supay8/supay-node"
+            }
+        }
+    },
+    "originGitCommit": "ce8af1eba679eb8aeee11b4f5583e7ae90b52ed4",
+    "originGitCommitIsDirty": true,
+    "invokedBy": "manual",
+    "requestedVersion": "0.1.0",
+    "sdkVersion": "0.1.0"
+}

@@ -1,0 +1,19 @@
+{
+  "cliVersion": "5.250.0",
+  "generatorName": "fernapi/fern-go-sdk",
+  "generatorVersion": "1.74.1",
+  "generatorConfig": {
+    "packageName": "supay",
+    "clientName": "Supay",
+    "clientConstructorName": "New",
+    "module": {
+      "path": "github.com/supay8/supay-go",
+      "version": "1.21"
+    }
+  },
+  "originGitCommit": "ce8af1eba679eb8aeee11b4f5583e7ae90b52ed4",
+  "originGitCommitIsDirty": true,
+  "invokedBy": "manual",
+  "requestedVersion": "0.1.0",
+  "sdkVersion": "v0.1.0"
+}
