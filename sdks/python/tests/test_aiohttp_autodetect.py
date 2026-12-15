@@ -95,7 +95,7 @@ class TestDefaultClientsWithoutAiohttp(unittest.TestCase):
 
             with self.assertRaises(RuntimeError) as ctx:
                 supay._default_clients.DefaultAioHttpClient()
-            self.assertIn("pip install supay[aiohttp]", str(ctx.exception))
+            self.assertIn("pip install supay-sdk[aiohttp]", str(ctx.exception))
 
         importlib.reload(supay._default_clients)
 

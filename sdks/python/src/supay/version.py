@@ -1,3 +1,3 @@
 from importlib import metadata
 
-__version__ = metadata.version("supay")
+__version__ = metadata.version("supay-sdk")

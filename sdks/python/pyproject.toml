@@ -1,9 +1,9 @@
 [project]
-name = "supay"
+name = "supay-sdk"
 dynamic = ["version"]
 
 [tool.poetry]
-name = "supay"
+name = "supay-sdk"
 version = "0.1.0"
 description = "SDK oficial de Supay para facturación electrónica en Bolivia (SIAT)."
 readme = "README.md"

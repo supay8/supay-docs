@@ -1,7 +1,7 @@
 # Supay Python Library
 
 [![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=Supay%2FPython)
-[![pypi](https://img.shields.io/pypi/v/supay)](https://pypi.python.org/pypi/supay)
+[![pypi](https://img.shields.io/pypi/v/supay-sdk)](https://pypi.python.org/pypi/supay-sdk)
 
 Emite facturas electrónicas ante el SIAT de Bolivia con una sola llamada.
 Supay arma el XML, lo firma, gestiona CUIS/CUFD y contingencias, y te devuelve el resultado.
@@ -31,7 +31,7 @@ API reference documentation is available [here](https://docs.supay.dev).
 ## Installation
 
 ```sh
-pip install supay
+pip install supay-sdk
 ```
 
 ## Reference

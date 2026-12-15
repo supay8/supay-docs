@@ -67,3 +67,52 @@ publishing {
     }
 }
 
+
+// ---- Agregado por scripts/generate-sdks.sh: datos para Maven Central ----
+group = 'dev.supay'
+version = '0.1.0'
+
+apply plugin: 'signing'
+
+publishing {
+    publications.named('maven', MavenPublication) {
+        artifactId = 'supay'
+        pom {
+            name = 'Supay'
+            licenses {
+                license {
+                    name = 'MIT License'
+                    url = 'https://opensource.org/licenses/MIT'
+                }
+            }
+            developers {
+                developer {
+                    id = 'supay'
+                    name = 'Supay'
+                    url = 'https://supay.dev'
+                }
+            }
+            scm {
+                connection = 'scm:git:https://github.com/supay8/supay-docs.git'
+                developerConnection = 'scm:git:ssh://git@github.com/supay8/supay-docs.git'
+                url = 'https://github.com/supay8/supay-docs'
+            }
+        }
+    }
+    repositories {
+        // El workflow empaqueta esta carpeta y la sube a Maven Central.
+        maven {
+            name = 'staging'
+            url = layout.buildDirectory.dir('staging-deploy')
+        }
+    }
+}
+
+// Solo firma si se pasa la llave (en CI llega por ORG_GRADLE_PROJECT_signingKey).
+def signingKey = findProperty('signingKey')
+if (signingKey) {
+    signing {
+        useInMemoryPgpKeys(signingKey, findProperty('signingPassword'))
+        sign publishing.publications.maven
+    }
+}

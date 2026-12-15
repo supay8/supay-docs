@@ -79,7 +79,9 @@ groups:
         version: 5.43.3
         output:
           location: pypi
-          package-name: supay
+          # `supay` en PyPI ya es de otro proyecto. Se instala con
+          # `pip install supay-sdk`, pero se importa igual: `from supay import Supay`.
+          package-name: supay-sdk
         config:
           package_name: supay
           client:

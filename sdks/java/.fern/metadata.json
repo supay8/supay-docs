@@ -7,7 +7,7 @@
     "package-prefix": "dev.supay",
     "enable-inline-types": true
   },
-  "originGitCommit": "ce8af1eba679eb8aeee11b4f5583e7ae90b52ed4",
+  "originGitCommit": "57c03f1615d7a97aca69f569d57a1a06b03b9ac0",
   "originGitCommitIsDirty": true,
   "invokedBy": "manual",
   "requestedVersion": "0.1.0",

@@ -47,6 +47,9 @@ fix_readme() {
   if [ "$group" = ruby ]; then
     fix_ruby "$dest"
   fi
+  if [ "$group" = java ]; then
+    fix_java "$dest"
+  fi
 }
 
 # El generador de Ruby nombra los archivos con el módulo (lib/Supay.rb), así que
@@ -92,6 +95,66 @@ fix_go() {
     echo "fix_go: el generador cambió el código de paginación; revisa scripts/generate-sdks.sh" >&2
     exit 1
   fi
+}
+
+# En modo preview el build.gradle de Java sale sin groupId, versión ni los datos
+# que Maven Central exige (licencia, desarrolladores, scm, firma). Se agregan aquí
+# para que .github/workflows/publish-sdks.yml pueda publicarlo.
+fix_java() {
+  local d="$1"
+  grep -q "rootProject.name" "$d/settings.gradle" ||
+    sed -i "1i rootProject.name = 'supay'" "$d/settings.gradle"
+  cat >>"$d/build.gradle" <<GRADLE
+
+// ---- Agregado por scripts/generate-sdks.sh: datos para Maven Central ----
+group = 'dev.supay'
+version = '$VERSION'
+
+apply plugin: 'signing'
+
+publishing {
+    publications.named('maven', MavenPublication) {
+        artifactId = 'supay'
+        pom {
+            name = 'Supay'
+            licenses {
+                license {
+                    name = 'MIT License'
+                    url = 'https://opensource.org/licenses/MIT'
+                }
+            }
+            developers {
+                developer {
+                    id = 'supay'
+                    name = 'Supay'
+                    url = 'https://supay.dev'
+                }
+            }
+            scm {
+                connection = 'scm:git:https://github.com/supay8/supay-docs.git'
+                developerConnection = 'scm:git:ssh://git@github.com/supay8/supay-docs.git'
+                url = 'https://github.com/supay8/supay-docs'
+            }
+        }
+    }
+    repositories {
+        // El workflow empaqueta esta carpeta y la sube a Maven Central.
+        maven {
+            name = 'staging'
+            url = layout.buildDirectory.dir('staging-deploy')
+        }
+    }
+}
+
+// Solo firma si se pasa la llave (en CI llega por ORG_GRADLE_PROJECT_signingKey).
+def signingKey = findProperty('signingKey')
+if (signingKey) {
+    signing {
+        useInMemoryPgpKeys(signingKey, findProperty('signingPassword'))
+        sign publishing.publications.maven
+    }
+}
+GRADLE
 }
 
 groups=("$@")
