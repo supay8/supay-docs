@@ -13,7 +13,7 @@ client = Supay(
 )
 
 def main():
-    print(client.system.health_check())
+    client.i
 
 if __name__ == "__main__":
     main()

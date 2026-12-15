@@ -7,3 +7,14 @@ sdks/typescript/node_modules/
 sdks/typescript/dist/
 *.log
 .DS_Store
+
+# artefactos de compilación de los SDKs
+sdks/*/node_modules/
+sdks/*/dist/
+sdks/*/vendor/
+sdks/*/build/
+sdks/*/.gradle/
+sdks/**/bin/
+sdks/**/obj/
+sdks/**/__pycache__/
+*.gem

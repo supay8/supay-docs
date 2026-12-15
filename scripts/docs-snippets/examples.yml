@@ -1,0 +1,435 @@
+# Ejemplos de código de la documentación.
+#
+# Cada ejemplo se convierte en un bloque <CodeBlocks> con 8 pestañas
+# (cURL + los 7 SDKs). Para cambiar un ejemplo edita este archivo y ejecuta:
+#
+#   python3 scripts/docs-snippets/generate.py
+#
+# Campos:
+#   op:     recurso.método del SDK (como en x-fern-sdk-group-name / method-name)
+#   path:   parámetros de ruta
+#   query:  parámetros de consulta
+#   body:   cuerpo JSON (claves de la API, en camelCase)
+#   result: qué hacer con la respuesta:
+#             invoice      imprime id y estado de la factura
+#             print        imprime la respuesta completa (en la variable `var`)
+#             list         recorre los elementos (`var` es cada elemento, `fields` lo que se imprime)
+#             file:<name>  guarda el archivo descargado
+#             switch       consulta la factura y decide según `status` (`cases`)
+#             errors       captura el error tipado del SDK (usa un ID que no existe)
+#             options      tiempo de espera y reintentos solo para esa llamada
+#
+# Los IDs son textos en mayúsculas (POS_ID, INVOICE_ID...) para que se vea qué
+# hay que reemplazar.
+
+customer: &customer
+  documentType: CI
+  documentNumber: "1234567"
+  name: Cliente de prueba
+
+item: &item
+  sku: PRODUCTO-001
+  description: Producto de prueba
+  codigoActividad: "101010"
+  codigoProductoSin: 5113100
+  unidadMedida: 58
+  quantity: 1
+  price: 150
+
+examples:
+  health:
+    op: system.health
+    result: print
+    var: health
+
+  list-pos:
+    op: pos.list
+    result: print
+    var: pointsOfSale
+
+  create-branch:
+    op: branches.create
+    body:
+      companyId: COMPANY_ID
+      name: Casa matriz
+      codigoSucursal: 0
+    result: print
+    var: branch
+
+  create-pos:
+    op: pos.create
+    body:
+      branchId: BRANCH_ID
+      name: Caja de pruebas
+      description: Integración en PILOTO
+    result: print
+    var: pointOfSale
+
+  setup:
+    op: siat.setup
+    body:
+      posId: POS_ID
+    result: print
+    var: setup
+
+  request-cuis:
+    op: siat.requestCuis
+    path: { posId: POS_ID }
+    result: print
+    var: cuis
+
+  request-cufd:
+    op: siat.requestCufd
+    path: { posId: POS_ID }
+    result: print
+    var: cufd
+
+  readiness:
+    op: catalogs.getReadiness
+    path: { companyId: COMPANY_ID }
+    query: { posId: POS_ID }
+    result: print
+    var: readiness
+
+  sync-catalogs:
+    op: siat.syncCatalogs
+    path: { posId: POS_ID }
+    result: print
+    var: summary
+
+  search-products:
+    op: catalogs.searchProducts
+    path: { companyId: COMPANY_ID }
+    query: { q: celular, codigoActividad: "101010" }
+    result: list
+    var: product
+    fields: [codigoProductoSin, descripcion]
+
+  emission-bootstrap:
+    op: catalogs.getEmissionBootstrap
+    path: { companyId: COMPANY_ID }
+    result: print
+    var: bootstrap
+
+  list-sectors:
+    op: invoices.listSectors
+    result: list
+    var: sector
+    fields: [codigo, nombre]
+
+  emit-basic:
+    op: invoices.emit
+    body:
+      posId: POS_ID
+      sector: "1"
+      customer: *customer
+      items: [*item]
+    result: invoice
+
+  get-invoice:
+    op: invoices.get
+    path: { id: INVOICE_ID }
+    result: invoice
+
+  status-switch:
+    op: invoices.get
+    path: { id: INVOICE_ID }
+    result: switch
+    cases:
+      - [[ACCEPTED], "Lista: guarda id y cuf."]
+      - [[OBSERVED, REJECTED], "Muestra los mensajes al usuario."]
+      - [[OFFLINE], "Contingencia: se enviará en un paquete."]
+      - [[PENDING, SENDING, SENT], "Todavía no: vuelve a consultar más tarde."]
+      - [[CANCELLED], "Anulada."]
+
+  find-invoice:
+    op: invoices.list
+    query: { posId: POS_ID, q: "1234567", limit: 20 }
+    result: list
+    var: invoice
+    fields: [id, status]
+
+  handle-errors:
+    op: invoices.get
+    path: { id: ID_QUE_NO_EXISTE }
+    result: errors
+
+  call-options:
+    op: invoices.get
+    path: { id: INVOICE_ID }
+    result: options
+
+  siat-status:
+    op: invoices.getSiatStatus
+    path: { id: INVOICE_ID }
+    result: invoice
+
+  download-pdf:
+    op: invoices.downloadPdf
+    path: { id: INVOICE_ID }
+    result: file:factura.pdf
+
+  download-xml:
+    op: invoices.downloadXml
+    path: { id: INVOICE_ID }
+    result: file:factura.xml
+
+  list-invoices:
+    op: invoices.list
+    query: { posId: POS_ID, status: "PENDING,OFFLINE", limit: 20 }
+    result: list
+    var: invoice
+    fields: [id, status]
+
+  motivos-anulacion:
+    op: siat.getCatalog
+    path: { tipo: motivoAnulacion }
+    result: print
+    var: motivos
+
+  annul:
+    op: invoices.annul
+    path: { id: INVOICE_ID }
+    body: { codigoMotivo: 1 }
+    result: invoice
+
+  revert-annul:
+    op: invoices.revertAnnul
+    path: { id: INVOICE_ID }
+    result: invoice
+
+  register-event:
+    op: siat.registerEvent
+    path: { posId: POS_ID }
+    body:
+      codigoMotivoEvento: 1
+      descripcion: Corte de internet en la sucursal
+      cufdEvento: CUFD_DEL_EVENTO
+      fechaHoraInicioEvento: "2026-10-01T10:00:00-04:00"
+      fechaHoraFinEvento: "2026-10-01T10:30:00-04:00"
+    result: print
+    var: registeredEvent
+
+  send-package:
+    op: siat.sendPackage
+    path: { posId: POS_ID }
+    body:
+      invoiceIds: [INVOICE_ID]
+    result: print
+    var: batch
+
+  validate-package:
+    op: siat.validatePackage
+    path: { batchId: BATCH_ID }
+    result: print
+    var: batch
+
+  # ---------------------------------------------------------------- sectores
+  emit-sector-1:
+    op: invoices.emit
+    body:
+      posId: POS_ID
+      sector: "1"
+      customer: *customer
+      items:
+        - sku: CEL-001
+          description: Celular de prueba
+          codigoActividad: "101010"
+          codigoProductoSin: 5113100
+          unidadMedida: 58
+          quantity: 1
+          price: 2500
+          data:
+            numero_serie: SN-001
+            numero_imei: "355000000000001"
+    result: invoice
+
+  emit-sector-2:
+    op: invoices.emit
+    body:
+      posId: POS_ID
+      sector: "2"
+      customer: *customer
+      items:
+        - sku: ALQ-OFICINA
+          description: Alquiler de oficina, octubre 2026
+          codigoActividad: "101010"
+          codigoProductoSin: 5113100
+          unidadMedida: 58
+          quantity: 1
+          price: 3500
+      data:
+        periodo_facturado: "2026-10"
+    result: invoice
+
+  emit-sector-11:
+    op: invoices.emit
+    body:
+      posId: POS_ID
+      sector: "11"
+      invoiceType: education
+      customer: *customer
+      items:
+        - sku: PENSION-OCT
+          description: Pensión escolar, octubre 2026
+          codigoActividad: "101010"
+          codigoProductoSin: 5113100
+          unidadMedida: 58
+          quantity: 1
+          price: 900
+      data:
+        nombre_estudiante: Estudiante de prueba
+        periodo_facturado: "2026-10"
+    result: invoice
+
+  emit-sector-13:
+    op: invoices.emit
+    body:
+      posId: POS_ID
+      sector: "13"
+      customer: *customer
+      items:
+        - sku: SERV-OCT
+          description: Servicio básico octubre 2026
+          codigoActividad: "101010"
+          codigoProductoSin: 5113100
+          unidadMedida: 58
+          quantity: 1
+          price: 180
+      data:
+        numero_medidor: M-88412
+        domicilio_cliente: Calle de prueba 123
+        ciudad: La Paz
+        zona: Centro
+        mes: "10"
+        gestion: "2026"
+        consumo_periodo: 220
+        tasa_alumbrado: 12
+        tasa_aseo: 8
+    result: invoice
+
+  emit-sector-16:
+    op: invoices.emit
+    body:
+      posId: POS_ID
+      sector: "16"
+      customer: *customer
+      items:
+        - sku: HAB-DOBLE
+          description: Habitación doble por noche
+          codigoActividad: "101010"
+          codigoProductoSin: 5113100
+          unidadMedida: 58
+          quantity: 3
+          price: 400
+          data:
+            codigo_tipo_habitacion: 1
+      data:
+        fecha_ingreso_hospedaje: "2026-10-01"
+        cantidad_habitaciones: 1
+        cantidad_huespedes: 2
+        cantidad_mayores: 2
+        cantidad_menores: 0
+    result: invoice
+
+  emit-sector-17:
+    op: invoices.emit
+    body:
+      posId: POS_ID
+      sector: "17"
+      customer: *customer
+      items:
+        - sku: CONS-CARD
+          description: Consulta de cardiología
+          codigoActividad: "101010"
+          codigoProductoSin: 5113100
+          unidadMedida: 58
+          quantity: 1
+          price: 350
+          data:
+            nombre_apellido_medico: Dra. de prueba
+            nit_documento_medico: "1234567"
+            nro_matricula_medico: M-1234
+            especialidad: Cardiología
+      data:
+        modalidad_servicio: Ambulatorio
+    result: invoice
+
+  emit-sector-24:
+    op: invoices.emit
+    body:
+      posId: POS_ID
+      sector: "24"
+      invoiceType: credit_note
+      layout: nota_fiscal_credito_debito
+      referenceInvoiceId: FACTURA_ORIGINAL_ID
+      customer: *customer
+      items:
+        - sku: PRODUCTO-001
+          description: Producto de la factura original
+          codigoActividad: "101010"
+          codigoProductoSin: 5113100
+          unidadMedida: 58
+          quantity: 1
+          price: 150
+    result: invoice
+
+  emit-sector-28:
+    op: invoices.emit
+    body:
+      posId: POS_ID
+      sector: "28"
+      customer: *customer
+      items:
+        - sku: DEV-OCT
+          description: Desarrollo de software, octubre 2026
+          codigoActividad: "101010"
+          codigoProductoSin: 5113100
+          unidadMedida: 58
+          quantity: 1
+          price: 4000
+      data:
+        nim: "12345"
+        direccion_comprador: Dirección de prueba del comprador
+        pais_destino: Chile
+        lugar_destino: Santiago
+        incoterm: N/A
+        informacion_adicional: Servicio de desarrollo de software
+    result: invoice
+
+  emit-sector-34:
+    op: invoices.emit
+    body:
+      posId: POS_ID
+      sector: "34"
+      customer: *customer
+      items:
+        - sku: POL-AUTO
+          description: Póliza de automóvil anual
+          codigoActividad: "101010"
+          codigoProductoSin: 5113100
+          unidadMedida: 58
+          quantity: 1
+          price: 1200
+      data:
+        ajuste_afectacion_iva: 0
+    result: invoice
+
+  emit-sector-47:
+    op: invoices.emit
+    body:
+      posId: POS_ID
+      sector: "47"
+      invoiceType: credit_note
+      referenceInvoiceId: FACTURA_ORIGINAL_ID
+      customer: *customer
+      items:
+        - sku: PRODUCTO-001
+          description: Producto de la factura original
+          codigoActividad: "101010"
+          codigoProductoSin: 5113100
+          unidadMedida: 58
+          quantity: 1
+          price: 150
+          discount: 15
+    result: invoice
