@@ -50,6 +50,7 @@ jobs:
   typescript:
     if: github.event_name == 'push' || inputs.sdk == 'todos' || inputs.sdk == 'typescript'
     runs-on: ubuntu-latest
+    environment: sdks
     permissions:
       contents: read
       id-token: write
@@ -123,6 +124,7 @@ jobs:
   go:
     if: github.event_name == 'push' || inputs.sdk == 'todos' || inputs.sdk == 'go'
     runs-on: ubuntu-latest
+    environment: sdks
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -152,6 +154,7 @@ jobs:
   php:
     if: github.event_name == 'push' || inputs.sdk == 'todos' || inputs.sdk == 'php'
     runs-on: ubuntu-latest
+    environment: sdks
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
