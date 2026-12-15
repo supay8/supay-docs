@@ -1,0 +1,285 @@
+# Publica los SDKs de Supay en sus registros.
+#
+# Cómo se usa:
+#   1. Genera los SDKs con la versión nueva:
+#        SDK_VERSION=0.2.0 ./scripts/generate-sdks.sh
+#   2. Haz commit y push.
+#   3. Publica de una de estas dos formas:
+#        - GitHub → Actions → "Publicar SDKs" → Run workflow (eliges cuál o todos)
+#        - o crea un tag:  git tag sdk-v0.2.0 && git push origin sdk-v0.2.0
+#
+# Cada SDK publica la versión que trae su propio manifiesto. Si esa versión ya
+# está en el registro, el job la salta sin fallar, así que puedes correrlo
+# para todos aunque solo hayas regenerado uno.
+#
+# Go y PHP no tienen registro propio: se copian a sus repos
+# (supay8/supay-go y supay8/supay-php) y se les pone el tag. Packagist toma
+# el tag de PHP por su cuenta.
+#
+# Secrets que hay que configurar en el repo (Settings → Secrets → Actions):
+#   NPM_TOKEN              TypeScript (solo si no usas trusted publishing en npm)
+#   NUGET_API_KEY          .NET
+#   MAVEN_CENTRAL_USERNAME Java (user token de central.sonatype.com)
+#   MAVEN_CENTRAL_PASSWORD Java
+#   GPG_PRIVATE_KEY        Java (llave privada en formato ASCII armor)
+#   GPG_PASSPHRASE         Java
+#   SDK_REPOS_TOKEN        Go y PHP (token con permiso de escritura en supay-go y supay-php)
+# PyPI y RubyGems no usan secrets: usan "trusted publishing" con este workflow.
+
+name: Publicar SDKs
+
+on:
+  push:
+    tags: ["sdk-v*"]
+  workflow_dispatch:
+    inputs:
+      sdk:
+        description: SDK a publicar
+        type: choice
+        default: todos
+        options: [todos, typescript, python, go, java, dotnet, ruby, php]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-sdks
+  cancel-in-progress: false
+
+jobs:
+  typescript:
+    if: github.event_name == 'push' || inputs.sdk == 'todos' || inputs.sdk == 'typescript'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: sdks/typescript
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: sdks/typescript/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: Versión
+        id: v
+        run: |
+          name=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if npm view "$name@$version" version >/dev/null 2>&1; then
+            echo "::notice::$name@$version ya está en npm, se salta."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.v.outputs.skip != 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.v.outputs.skip != 'true'
+        run: pnpm build
+      - name: Publicar en npm
+        if: steps.v.outputs.skip != 'true'
+        run: |
+          npm install -g npm@latest
+          npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  python:
+    if: github.event_name == 'push' || inputs.sdk == 'todos' || inputs.sdk == 'python'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Versión
+        id: v
+        working-directory: sdks/python
+        run: |
+          read -r name version < <(python -c "import tomllib; p=tomllib.load(open('pyproject.toml','rb'))['tool']['poetry']; print(p['name'], p['version'])")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if curl -sfo /dev/null "https://pypi.org/pypi/$name/$version/json"; then
+            echo "::notice::$name $version ya está en PyPI, se salta."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Construir
+        if: steps.v.outputs.skip != 'true'
+        working-directory: sdks/python
+        run: |
+          rm -rf dist
+          pipx run build
+      - name: Publicar en PyPI
+        if: steps.v.outputs.skip != 'true'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: sdks/python/dist
+
+  go:
+    if: github.event_name == 'push' || inputs.sdk == 'todos' || inputs.sdk == 'go'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: sdks/go/go.mod
+      - name: Versión
+        id: v
+        run: |
+          version=$(grep -oP '"X-Fern-SDK-Version", "\Kv[0-9][^"]*' sdks/go/core/request_option.go)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags "https://x-access-token:${TOKEN}@github.com/supay8/supay-go.git" "refs/tags/$version" >/dev/null; then
+            echo "::notice::supay-go $version ya existe, se salta."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          TOKEN: ${{ secrets.SDK_REPOS_TOKEN }}
+      - name: Compilar
+        if: steps.v.outputs.skip != 'true'
+        working-directory: sdks/go
+        run: go build ./...
+      - name: Copiar a supay8/supay-go y poner tag
+        if: steps.v.outputs.skip != 'true'
+        run: ./.github/scripts/mirror-sdk.sh sdks/go supay8/supay-go "${{ steps.v.outputs.version }}"
+        env:
+          TOKEN: ${{ secrets.SDK_REPOS_TOKEN }}
+
+  php:
+    if: github.event_name == 'push' || inputs.sdk == 'todos' || inputs.sdk == 'php'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+      - name: Versión
+        id: v
+        run: |
+          version="v$(jq -r .version sdks/php/composer.json)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags "https://x-access-token:${TOKEN}@github.com/supay8/supay-php.git" "refs/tags/$version" >/dev/null; then
+            echo "::notice::supay-php $version ya existe, se salta."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          TOKEN: ${{ secrets.SDK_REPOS_TOKEN }}
+      - name: Compilar
+        if: steps.v.outputs.skip != 'true'
+        working-directory: sdks/php
+        run: |
+          composer install --no-interaction
+          composer build
+      - name: Copiar a supay8/supay-php y poner tag
+        if: steps.v.outputs.skip != 'true'
+        run: |
+          rm -rf sdks/php/vendor
+          ./.github/scripts/mirror-sdk.sh sdks/php supay8/supay-php "${{ steps.v.outputs.version }}"
+        env:
+          TOKEN: ${{ secrets.SDK_REPOS_TOKEN }}
+
+  java:
+    if: github.event_name == 'push' || inputs.sdk == 'todos' || inputs.sdk == 'java'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sdks/java
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Versión
+        id: v
+        run: |
+          version=$(grep -oP "^version = '\K[^']+" build.gradle)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          published=$(curl -s -u "$USER:$PASS" \
+            "https://central.sonatype.com/api/v1/publisher/published?namespace=dev.supay&name=supay&version=$version" | jq -r .published)
+          if [ "$published" = "true" ]; then
+            echo "::notice::dev.supay:supay:$version ya está en Maven Central, se salta."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          USER: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          PASS: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+      - name: Construir y firmar
+        if: steps.v.outputs.skip != 'true'
+        run: ./gradlew --no-daemon publishMavenPublicationToStagingRepository
+        env:
+          ORG_GRADLE_PROJECT_signingKey: ${{ secrets.GPG_PRIVATE_KEY }}
+          ORG_GRADLE_PROJECT_signingPassword: ${{ secrets.GPG_PASSPHRASE }}
+      - name: Subir a Maven Central
+        if: steps.v.outputs.skip != 'true'
+        run: |
+          cd build/staging-deploy
+          zip -qr ../bundle.zip dev -x '*maven-metadata*' -x '*.asc.md5' -x '*.asc.sha*'
+          cd ..
+          auth=$(printf '%s:%s' "$USER" "$PASS" | base64 -w0)
+          curl --fail-with-body -sS \
+            -H "Authorization: Bearer $auth" \
+            -F "bundle=@bundle.zip" \
+            "https://central.sonatype.com/api/v1/publisher/upload?publishingType=AUTOMATIC&name=supay-${{ steps.v.outputs.version }}"
+          echo
+          echo "::notice::Subido. Maven Central lo valida y lo publica en unos minutos (míralo en central.sonatype.com → Deployments)."
+        env:
+          USER: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          PASS: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+
+  dotnet:
+    if: github.event_name == 'push' || inputs.sdk == 'todos' || inputs.sdk == 'dotnet'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sdks/dotnet
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            9.x
+            10.x
+      - name: Empaquetar
+        run: dotnet pack src/SupaySdk/SupaySdk.csproj -c Release -o out
+      - name: Publicar en NuGet
+        # --skip-duplicate: si la versión ya existe, no falla.
+        run: dotnet nuget push "out/*.nupkg" --api-key "$KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+        env:
+          KEY: ${{ secrets.NUGET_API_KEY }}
+
+  ruby:
+    if: github.event_name == 'push' || inputs.sdk == 'todos' || inputs.sdk == 'ruby'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: sdks/ruby
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - name: Versión
+        id: v
+        run: |
+          version=$(ruby -e 'require "./lib/supay/version"; print Supay::VERSION')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if curl -sfo /dev/null "https://rubygems.org/api/v2/rubygems/supay/versions/$version.json"; then
+            echo "::notice::supay $version ya está en RubyGems, se salta."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Credenciales de RubyGems (trusted publishing)
+        if: steps.v.outputs.skip != 'true'
+        uses: rubygems/configure-rubygems-credentials@v1.0.0
+      - name: Publicar en RubyGems
+        if: steps.v.outputs.skip != 'true'
+        run: |
+          gem build supay.gemspec
+          gem push "supay-${{ steps.v.outputs.version }}.gem"
