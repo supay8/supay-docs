@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ejecuta cada ejemplo de la documentación en los 7 SDKs y comprueba la petición.
+"""Ejecuta cada ejemplo de la documentación en los 4 SDKs y comprueba la petición.
 
 Para cada ejemplo de `examples.yml` y cada lenguaje:
   1. genera el snippet (el mismo que ve el lector),
@@ -7,12 +7,12 @@ Para cada ejemplo de `examples.yml` y cada lenguaje:
   3. lo ejecuta contra un servidor de prueba que responde según el contrato OpenAPI,
   4. compara la petición recibida (método, ruta, query, cuerpo y API key) con la esperada.
 
-Requiere: Go, Node.js (npx), Python 3 y Docker (Java, .NET, Ruby y PHP corren en contenedores).
+Requiere: Go, Node.js (npx), Python 3 y Docker (PHP corre en un contenedor).
 
 Uso:
-    python3 scripts/docs-snippets/verify.py                 # los 7 lenguajes
+    python3 scripts/docs-snippets/verify.py                 # los 4 lenguajes
     python3 scripts/docs-snippets/verify.py ts py           # solo algunos
-Lenguajes: ts py go java cs rb php
+Lenguajes: ts py go php
 """
 from __future__ import annotations
 
@@ -208,7 +208,6 @@ def mark_lines(lang: str, name: str) -> str:
     return {
         "ts": f'await fetch("{url}", {{ method: "POST" }});\n',
         "py": f'import urllib.request\nurllib.request.urlopen(urllib.request.Request("{url}", method="POST"))\n',
-        "rb": f'require "net/http"\nNet::HTTP.post(URI("{url}"), "")\n',
         "php": f"file_get_contents('{url}', false, stream_context_create(['http' => ['method' => 'POST']]));\n",
     }[lang]
 
@@ -314,93 +313,6 @@ def go(data, snips):
     return "\n".join(out)
 
 
-def java(data, snips):
-    work = CACHE / "java"
-    if stale(work, SDKS / "java") or not (work / "build.gradle").exists():
-        fresh(work)
-        shutil.copytree(SDKS / "java", work, dirs_exist_ok=True,
-                        ignore=shutil.ignore_patterns("build", ".gradle"))
-        with open(work / "build.gradle", "a") as f:
-            f.write("\ntask copyDeps(type: Copy) { from configurations.runtimeClasspath; into 'build/deps' }\n")
-    pkg = fresh(work / "src/main/java/snippets")
-    names = list(snips)
-    for n in names:
-        lines = snips[n]["java"].split("\n")
-        imports = [ln for ln in lines if ln.startswith("import ")]
-        body = [ln for ln in lines if not ln.startswith("import ")]
-        body = [ln.replace(".build();", f'.url("{STUB}").build();') if "Supay supay = Supay.builder()" in ln else ln for ln in body]
-        cls = "Ex" + "".join(p.title() for p in n.split("-"))
-        indented = "\n".join("        " + ln if ln else "" for ln in "\n".join(body).strip("\n").split("\n"))
-        (pkg / f"{cls}.java").write_text(
-            "package snippets;\n\n" + "\n".join(imports) +
-            f"\n\npublic class {cls} {{\n    public static void run() throws Exception {{\n{indented}\n    }}\n}}\n")
-    cases = "\n".join(f'            case "{n}": Ex{"".join(p.title() for p in n.split("-"))}.run(); break;' for n in names)
-    (pkg / "Main.java").write_text(
-        "package snippets;\n\nimport java.net.HttpURLConnection;\nimport java.net.URL;\n\n"
-        "public class Main {\n    public static void main(String[] args) throws Exception {\n"
-        f'        HttpURLConnection c = (HttpURLConnection) new URL("{STUB}/__mark/" + args[0]).openConnection();\n'
-        '        c.setRequestMethod("POST"); c.getResponseCode();\n'
-        f"        switch (args[0]) {{\n{cases}\n            default: throw new IllegalArgumentException(args[0]);\n"
-        "        }\n    }\n}\n")
-    loop = " ; ".join(f'java -cp "build/libs/*:build/deps/*" snippets.Main {n} >/dev/null 2>/tmp/e; '
-                      f'echo "EXIT {n} $?"; tail -c 600 /tmp/e' for n in names)
-    gh = CACHE / "gradle-home"
-    gh.mkdir(exist_ok=True)
-    r = docker("eclipse-temurin:17-jdk", [(work, "/w"), (gh, "/gh")], "/w",
-               f"export GRADLE_USER_HOME=/gh; ./gradlew -q jar copyDeps -x javadoc && {loop}")
-    return r.stdout + r.stderr
-
-
-def cs(data, snips):
-    work = CACHE / "cs"
-    sdk = CACHE / "cs-sdk"
-    if stale(sdk, SDKS / "dotnet") or not sdk.exists():
-        shutil.rmtree(sdk, ignore_errors=True)
-        shutil.copytree(SDKS / "dotnet", sdk, ignore=shutil.ignore_patterns("bin", "obj"))
-    fresh(work)
-    proj = next((sdk / "src/SupaySdk").glob("*.csproj")).relative_to(CACHE)
-    (work / "Snips.csproj").write_text(
-        '<Project Sdk="Microsoft.NET.Sdk">\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n'
-        "    <TargetFramework>net9.0</TargetFramework>\n    <ImplicitUsings>enable</ImplicitUsings>\n"
-        "    <Nullable>enable</Nullable>\n    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>\n"
-        f'  </PropertyGroup>\n  <ItemGroup>\n    <ProjectReference Include="../{proj}" />\n'
-        "  </ItemGroup>\n</Project>\n")
-    names = list(snips)
-    for n in names:
-        lines = snips[n]["cs"].split("\n")
-        usings = [ln for ln in lines if ln.startswith("using ") and ln.endswith(";") and "var" not in ln]
-        body = [ln for ln in lines if ln not in usings]
-        body = [ln.replace('GetEnvironmentVariable("SUPAY_API_KEY"))', f'GetEnvironmentVariable("SUPAY_API_KEY"), new ClientOptions {{ BaseUrl = "{STUB}" }})')
-                for ln in body]
-        indented = "\n".join("        " + ln if ln else "" for ln in "\n".join(body).strip("\n").split("\n"))
-        (work / f"{ident(n)}.cs").write_text(
-            "\n".join(usings) + f"\n\nnamespace Snips;\n\npublic static class {ident(n)}\n{{\n"
-            f"    public static async Task Run()\n    {{\n{indented}\n    }}\n}}\n")
-    cases = "\n".join(f'    case "{n}": await Snips.{ident(n)}.Run(); break;' for n in names)
-    (work / "Program.cs").write_text(
-        f'await new HttpClient().PostAsync("{STUB}/__mark/" + args[0], null);\n'
-        f"switch (args[0])\n{{\n{cases}\n    default: throw new ArgumentException(args[0]);\n}}\n")
-    loop = " ; ".join(f'dotnet bin/out/Snips.dll {n} >/dev/null 2>/tmp/e; echo "EXIT {n} $?"; tail -c 600 /tmp/e'
-                      for n in names)
-    r = docker("mcr.microsoft.com/dotnet/sdk:9.0", [(CACHE, "/c")], "/c/cs",
-               "export DOTNET_CLI_HOME=/tmp DOTNET_NOLOGO=1 NUGET_PACKAGES=/c/nuget; "
-               f"dotnet build -c Release -o bin/out -v q -nologo 2>&1 | grep -E 'error|rror\\(s\\)' ; {loop}")
-    if "error CS" in r.stdout:
-        raise RuntimeError(r.stdout[-6000:])
-    return r.stdout + r.stderr
-
-
-def rb(data, snips):
-    ex = fresh(CACHE / "rb")
-    for n, s in snips.items():
-        code = s["rb"].replace('Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))', f'Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"), base_url: "{STUB}")')
-        (ex / f"{n}.rb").write_text(mark_lines("rb", n) + code + "\n")
-    loop = " ; ".join(f'ruby -I/sdk/lib {n}.rb >/dev/null 2>/tmp/e; echo "EXIT {n} $?"; tail -c 600 /tmp/e'
-                      for n in snips)
-    r = docker("ruby:3.3", [(SDKS / "ruby", "/sdk:ro"), (ex, "/ex")], "/ex", loop)
-    return r.stdout + r.stderr
-
-
 def php(data, snips):
     sdk = CACHE / "php-sdk"
     if stale(sdk, SDKS / "php") or not (sdk / "vendor").exists():
@@ -417,7 +329,7 @@ def php(data, snips):
     return r.stdout + r.stderr
 
 
-RUNNERS = {"ts": ts, "py": py, "go": go, "java": java, "cs": cs, "rb": rb, "php": php}
+RUNNERS = {"ts": ts, "py": py, "go": go, "php": php}
 
 
 def main(argv):

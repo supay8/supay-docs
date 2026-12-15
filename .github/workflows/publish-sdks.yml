@@ -18,13 +18,8 @@
 #
 # Secrets que hay que configurar en el repo (Settings → Secrets → Actions):
 #   NPM_TOKEN              TypeScript (solo si no usas trusted publishing en npm)
-#   NUGET_API_KEY          .NET
-#   MAVEN_CENTRAL_USERNAME Java (user token de central.sonatype.com)
-#   MAVEN_CENTRAL_PASSWORD Java
-#   GPG_PRIVATE_KEY        Java (llave privada en formato ASCII armor)
-#   GPG_PASSPHRASE         Java
 #   SDK_REPOS_TOKEN        Go y PHP (token con permiso de escritura en supay-go y supay-php)
-# PyPI y RubyGems no usan secrets: usan "trusted publishing" con este workflow.
+# PyPI no usa secrets: usa "trusted publishing" con este workflow.
 
 name: Publicar SDKs
 
@@ -37,7 +32,7 @@ on:
         description: SDK a publicar
         type: choice
         default: todos
-        options: [todos, typescript, python, go, java, dotnet, ruby, php]
+        options: [todos, typescript, python, go, php]
 
 permissions:
   contents: read
@@ -199,105 +194,3 @@ jobs:
           ./.github/scripts/mirror-sdk.sh sdks/php supay8/supay-php "${{ steps.v.outputs.version }}"
         env:
           TOKEN: ${{ secrets.SDK_REPOS_TOKEN }}
-
-  java:
-    if: github.event_name == 'push' || inputs.sdk == 'todos' || inputs.sdk == 'java'
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: sdks/java
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-      - name: Versión
-        id: v
-        run: |
-          version=$(grep -oP "^version = '\K[^']+" build.gradle)
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          published=$(curl -s -u "$USER:$PASS" \
-            "https://central.sonatype.com/api/v1/publisher/published?namespace=dev.supay&name=supay&version=$version" | jq -r .published)
-          if [ "$published" = "true" ]; then
-            echo "::notice::dev.supay:supay:$version ya está en Maven Central, se salta."
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-          fi
-        env:
-          USER: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
-          PASS: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
-      - name: Construir y firmar
-        if: steps.v.outputs.skip != 'true'
-        run: ./gradlew --no-daemon publishMavenPublicationToStagingRepository
-        env:
-          ORG_GRADLE_PROJECT_signingKey: ${{ secrets.GPG_PRIVATE_KEY }}
-          ORG_GRADLE_PROJECT_signingPassword: ${{ secrets.GPG_PASSPHRASE }}
-      - name: Subir a Maven Central
-        if: steps.v.outputs.skip != 'true'
-        run: |
-          cd build/staging-deploy
-          zip -qr ../bundle.zip dev -x '*maven-metadata*' -x '*.asc.md5' -x '*.asc.sha*'
-          cd ..
-          auth=$(printf '%s:%s' "$USER" "$PASS" | base64 -w0)
-          curl --fail-with-body -sS \
-            -H "Authorization: Bearer $auth" \
-            -F "bundle=@bundle.zip" \
-            "https://central.sonatype.com/api/v1/publisher/upload?publishingType=AUTOMATIC&name=supay-${{ steps.v.outputs.version }}"
-          echo
-          echo "::notice::Subido. Maven Central lo valida y lo publica en unos minutos (míralo en central.sonatype.com → Deployments)."
-        env:
-          USER: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
-          PASS: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
-
-  dotnet:
-    if: github.event_name == 'push' || inputs.sdk == 'todos' || inputs.sdk == 'dotnet'
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: sdks/dotnet
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: |
-            9.x
-            10.x
-      - name: Empaquetar
-        run: dotnet pack src/SupaySdk/SupaySdk.csproj -c Release -o out
-      - name: Publicar en NuGet
-        # --skip-duplicate: si la versión ya existe, no falla.
-        run: dotnet nuget push "out/*.nupkg" --api-key "$KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
-        env:
-          KEY: ${{ secrets.NUGET_API_KEY }}
-
-  ruby:
-    if: github.event_name == 'push' || inputs.sdk == 'todos' || inputs.sdk == 'ruby'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      id-token: write
-    defaults:
-      run:
-        working-directory: sdks/ruby
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "3.3"
-      - name: Versión
-        id: v
-        run: |
-          version=$(ruby -e 'require "./lib/supay/version"; print Supay::VERSION')
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          if curl -sfo /dev/null "https://rubygems.org/api/v2/rubygems/supay/versions/$version.json"; then
-            echo "::notice::supay $version ya está en RubyGems, se salta."
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Credenciales de RubyGems (trusted publishing)
-        if: steps.v.outputs.skip != 'true'
-        uses: rubygems/configure-rubygems-credentials@v1.0.0
-      - name: Publicar en RubyGems
-        if: steps.v.outputs.skip != 'true'
-        run: |
-          gem build supay.gemspec
-          gem push "supay-${{ steps.v.outputs.version }}.gem"

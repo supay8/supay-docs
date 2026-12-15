@@ -8,7 +8,8 @@ Documentación de Supay para `docs.supay.dev`, construida con Fern. Las guías e
 - **Guías:** empresa, claves de acceso, emisión, consulta, anulación y contingencia.
 - **Sectores:** Compra-Venta, Servicios Básicos, Alquiler de Bienes Inmuebles, Seguros, Hospitales/Clínicas, Exportación de Servicios, Hoteles, Sectores Educativos y Notas de Crédito-Débito (24 y 47).
 - **Sandbox:** configuración del ambiente `PILOTO` y lista de pruebas.
-- **SDK:** estado del cliente TypeScript y ejemplos de uso.
+- **SDKs:** guías de TypeScript, Python, Go y PHP.
+- **Self-host y licencia:** instalación en servidor propio y resumen de la SupayAPI License.
 
 ## Estructura
 
@@ -20,10 +21,10 @@ fern/
   assets/                    # Identidad visual
   fonts/                     # Fuentes locales
   fern.config.json           # Organización y versión de Fern
-  generators.yml             # Configuración de los 7 SDKs
+  generators.yml             # Configuración de los 4 SDKs
   supay-v1.openapi.yml       # Contrato canónico de la API (fuente de docs y SDKs)
 sdks/                        # SDKs generados; no editar a mano
-  typescript/ python/ go/ java/ dotnet/ ruby/ php/
+  typescript/ python/ go/ php/
 scripts/generate-sdks.sh     # Regenera los SDKs
 ```
 
@@ -43,22 +44,19 @@ La documentación usa `PILOTO` para las pruebas. La URL de la API depende de la 
 
 ## SDKs
 
-Hay 7 SDKs oficiales generados con Fern desde `fern/supay-v1.openapi.yml`. En todos el cliente se llama `Supay`:
+Hay 4 SDKs oficiales generados con Fern desde `fern/supay-v1.openapi.yml`. En todos el cliente se llama `Supay`:
 
 | Lenguaje | Paquete | Uso |
 | --- | --- | --- |
-| TypeScript | `supay` (npm) | `import { Supay } from "supay"` → `new Supay()` |
-| Python | `supay` (PyPI) | `from supay import Supay` → `Supay()` |
+| TypeScript | `@supay8/sdk` (npm) | `import { Supay } from "@supay8/sdk"` → `new Supay()` |
+| Python | `supay-sdk` (PyPI) | `from supay import Supay` → `Supay()` |
 | Go | `github.com/supay8/supay-go` | `client.New()` → `*client.Supay` |
-| Java | `dev.supay:supay` (Maven) | `Supay.builder().build()` |
-| .NET | `Supay` (NuGet) | `using SupaySdk;` → `new Supay()` |
-| Ruby | `supay` (RubyGems) | `require "supay"` → `Supay.new` |
-| PHP | `supay/supay` (Composer) | `use Supay\Supay;` → `new Supay()` |
+| PHP | `supay/supay` (Packagist) | `use Supay\Supay;` → `new Supay()` |
 
 Cada carpeta de `sdks/` es un proyecto completo (manifiesto, tests y CI). Para regenerarlos tras cambiar el contrato (requiere Docker):
 
 ```bash
-./scripts/generate-sdks.sh            # los 7
+./scripts/generate-sdks.sh            # los 4
 ./scripts/generate-sdks.sh ts python  # solo algunos
 SDK_VERSION=1.0.0 ./scripts/generate-sdks.sh
 ```
@@ -69,7 +67,7 @@ Los generadores usan las últimas versiones públicas (imágenes `fernapi/*`). L
 
 ## Ejemplos de código
 
-Cada ejemplo de la documentación se muestra en 8 pestañas: cURL, TypeScript, Python, Go, Java, .NET, Ruby y PHP. No se escriben a mano: se generan desde `scripts/docs-snippets/examples.yml` y el contrato OpenAPI.
+Cada ejemplo de la documentación se muestra en 5 pestañas: cURL, TypeScript, Python, Go y PHP. No se escriben a mano: se generan desde `scripts/docs-snippets/examples.yml` y el contrato OpenAPI.
 
 En las páginas, cada ejemplo va entre dos marcadores y el script reemplaza lo que haya entre ellos:
 
@@ -81,7 +79,7 @@ En las páginas, cada ejemplo va entre dos marcadores y el script reemplaza lo q
 ```bash
 python3 scripts/docs-snippets/generate.py           # actualiza las páginas
 python3 scripts/docs-snippets/generate.py --check   # falla si alguna quedó desactualizada
-python3 scripts/docs-snippets/verify.py             # ejecuta cada ejemplo en los 7 SDKs
+python3 scripts/docs-snippets/verify.py             # ejecuta cada ejemplo en los 4 SDKs
 ```
 
 `verify.py` compila y ejecuta cada ejemplo contra un servidor de prueba y comprueba que la petición (método, ruta, query, cuerpo y API key) sea la misma que la del cURL. Necesita Go, Node.js, Python y Docker. Ejecútalo después de regenerar los SDKs o de cambiar `examples.yml`.

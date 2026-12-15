@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Genera los ejemplos de código de la documentación en 8 pestañas.
+"""Genera los ejemplos de código de la documentación en 5 pestañas.
 
 Lee `examples.yml` (qué llama cada ejemplo) y el contrato OpenAPI (rutas,
 tipos y campos obligatorios) y escribe un bloque <CodeBlocks> con cURL,
-TypeScript, Python, Go, Java, .NET, Ruby y PHP.
+TypeScript, Python, Go y PHP.
 
 En las páginas MDX, cada ejemplo va entre dos marcadores:
 
@@ -42,9 +42,6 @@ LANGS = [
     ("ts", "typescript", "TypeScript"),
     ("py", "python", "Python"),
     ("go", "go", "Go"),
-    ("java", "java", "Java"),
-    ("cs", "csharp", ".NET"),
-    ("rb", "ruby", "Ruby"),
     ("php", "php", "PHP"),
 ]
 
@@ -296,10 +293,10 @@ class TS(Lang):
         fields = c.path_fields() + c.query_fields() + c.body_fields()
         args = self.obj([(f, v, k) for f, v, k, _ in fields], 0) if fields else ""
         call = f"supay.{c.op['group']}.{c.op['method']}({args})"
-        head = ['import { Supay } from "supay";']
+        head = ['import { Supay } from "@supay8/sdk";']
         out: list[str] = []
         if c.result == "errors":
-            head = ['import { Supay, SupayError } from "supay";']
+            head = ['import { Supay, SupayError } from "@supay8/sdk";']
             out += ["try {", f"  const {c.var} = await {call};", f"  console.log({c.var}.status);",
                     "} catch (err) {", "  if (err instanceof SupayError) {",
                     "    console.log(err.statusCode, err.body); // 404 { error: { code, message, ... } }",
@@ -526,241 +523,6 @@ def gofmt(body: list[str]) -> list[str]:
     return [ln[1:] if ln.startswith("\t") else ln for ln in inner]
 
 
-# ------------------------------------------------------------------------ Java
-JAVA_SRC = SDKS / "java" / "src" / "main" / "java"
-
-
-def java_import(name: str) -> str:
-    hits = list(JAVA_SRC.rglob(f"{name}.java"))
-    if len(hits) != 1:
-        raise SystemExit(f"Java: no encuentro la clase {name} ({len(hits)} resultados)")
-    return ".".join(hits[0].relative_to(JAVA_SRC).with_suffix("").parts)
-
-
-class JAVA(Lang):
-    def builder(self, model: str, items: list[tuple[str, object, tuple]], required: list[str], lvl: int):
-        self.imports.add(model)
-        order = [x for x in items if x[0] in required] + [x for x in items if x[0] not in required]
-        if not order:
-            return f"{model}.builder().build()"
-        calls = [f".{f}({self.val(v, k, lvl + 1)})" for f, v, k in order]
-        one = f"{model}.builder()" + "".join(calls) + ".build()"
-        if "\n" not in one and len(self.ind * lvl) + len(one) <= INLINE_MAX:
-            return one
-        pad = self.ind * (lvl + 1)
-        return f"{model}.builder()\n" + "\n".join(pad + x for x in calls) + f"\n{pad}.build()"
-
-    def val(self, v, k, lvl):
-        t = k[0]
-        if t == "model":
-            props, req = fields_of(k[1])
-            return self.builder(k[1], [(f, x, kind(props[f])) for f, x in v.items()], req, lvl)
-        if t == "map":
-            self.imports.add("java.util.Map")
-            items = [f"{jstr(f)}, {self.val(x, guess_kind(x), lvl + 1)}" for f, x in v.items()]
-            return block("Map.of(", items, ")", self.ind, lvl, trailing=False)
-        if t == "array":
-            self.imports.add("java.util.List")
-            return block("List.of(", [self.val(x, k[1], lvl + 1) for x in v], ")", self.ind, lvl,
-                         trailing=False, inline_ok=not is_complex(k[1]))
-        if t == "enum":
-            self.imports.add(k[1])
-            return f"{k[1]}.{enum_member(str(v), 'upper')}"
-        if t == "datetime":
-            self.imports.add("java.time.OffsetDateTime")
-            return f"OffsetDateTime.parse({jstr(v)})"
-        if t == "int64":
-            return f"{num(v)}L"
-        if t == "float":
-            return f"{float(v)}"
-        if t == "int":
-            return num(v)
-        if t == "bool":
-            return "true" if v else "false"
-        return jstr(v)
-
-    def render(self):
-        c = self.c
-        op = c.op
-        args = [jstr(c.path[p]) for p in op["path_params"]]
-        extra = c.query_fields() + c.body_fields()
-        if extra:
-            req = fields_of(op["body"])[1] if op["body"] else []
-            args.append(self.builder(c.request_class, [(f, v, k) for f, v, k, _ in extra], req, 1))
-        call = block(f"supay.{op['group']}().{op['method']}(", args, ")", self.ind, 0, trailing=False,
-                     inline_sep=", ")
-        out: list[str] = []
-        rtype = op["response"]
-        if c.result == "errors":
-            self.imports |= {"dev.supay.core.SupayApiException", rtype}
-            out += ["try {", f"    {rtype} {c.var} = {call};", f"    System.out.println({c.var}.getStatus());",
-                    "} catch (SupayApiException e) {",
-                    '    System.out.println(e.statusCode() + " " + e.body()); // 404 {error={code=..., message=...}}',
-                    "}"]
-        elif c.result == "options":
-            self.imports |= {"dev.supay.core.RequestOptions", rtype}
-            call = call[:-1] + ", RequestOptions.builder().timeout(30).build())"
-            out += [f"{rtype} {c.var} = {call};", f"System.out.println({c.var}.getStatus());"]
-        elif c.result == "file":
-            self.imports |= {"java.io.InputStream", "java.nio.file.Files", "java.nio.file.Paths",
-                             "java.nio.file.StandardCopyOption"}
-            out += [f"try (InputStream file = {call}) {{",
-                    f'    Files.copy(file, Paths.get("{c.filename}"), StandardCopyOption.REPLACE_EXISTING);', "}"]
-        elif c.result == "list":
-            it = item_type(op)
-            self.imports.add(it)
-            getters = ' + " " + '.join(f"{c.var}.get{pascal(f)}()" for f in c.fields)
-            out += [f"for ({it} {c.var} : {call}) {{", f"    System.out.println({getters});", "}"]
-        else:
-            self.imports.add(rtype)
-            out.append(f"{rtype} {c.var} = {call};")
-            if c.result == "switch":
-                out += ["", f"switch ({c.var}.getStatus().getEnumValue()) {{"]
-                for statuses, note in c.cases:
-                    out += [f"    case {st}:" for st in statuses] + [f"        // {note}", "        break;"]
-                out += ["    default:", "        break;", "}"]
-            elif c.result == "invoice":
-                out.append(f'System.out.println({c.var}.getId() + " " + {c.var}.getStatus());')
-            else:
-                out.append(f"System.out.println({c.var});")
-        imps = sorted({i if "." in i else java_import(i) for i in self.imports} | {"dev.supay.Supay"})
-        head = [f"import {i};" for i in imps]
-        return "\n".join(head + ["", 'Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();', ""] + out)
-
-
-# ------------------------------------------------------------------------ .NET
-class CS(Lang):
-    def val(self, v, k, lvl):
-        t = k[0]
-        if t == "model":
-            props, _ = fields_of(k[1])
-            items = [f"{pascal(f)} = {self.val(x, kind(props[f]), lvl + 1)}" for f, x in v.items()]
-            return self.init(f"new {k[1]}", items, lvl, not any(is_complex(kind(props[f])) for f in v))
-        if t == "map":
-            items = [f"[{jstr(f)}] = {self.val(x, guess_kind(x), lvl + 1)}" for f, x in v.items()]
-            return self.init("new Dictionary<string, object?>", items, lvl, False)
-        if t == "array":
-            sub = k[1]
-            typ = sub[1] if sub[0] in ("model", "enum") else {"string": "string", "int": "int",
-                                                               "float": "double"}.get(sub[0], "object")
-            return self.init(f"new List<{typ}>", [self.val(x, sub, lvl + 1) for x in v], lvl,
-                             not is_complex(sub))
-        if t == "enum":
-            return f"{k[1]}.{enum_member(str(v), 'pascal')}"
-        if t == "datetime":
-            return f"DateTime.Parse({jstr(v)})"
-        if t in ("int", "int64", "float"):
-            return num(v)
-        if t == "bool":
-            return "true" if v else "false"
-        return jstr(v)
-
-    def init(self, head, items, lvl, inline_ok):
-        if not items:
-            return head + "()"
-        return block(head + "\n" + self.ind * lvl + "{", items, "}", self.ind, lvl,
-                     inline_open=head + " { ", inline_close=" }", inline_ok=inline_ok)
-
-    def render(self):
-        c = self.c
-        op = c.op
-        args = ""
-        if c.has_params:
-            items = [f"{pascal(f)} = {self.val(v, k, 1)}" for f, v, k, _ in
-                     c.path_fields() + c.query_fields() + c.body_fields()]
-            args = self.init(f"new {c.request_class}", items, 0,
-                             not any(is_complex(k) for _, _, k, _ in c.body_fields()))
-        call = f"await supay.{pascal(op['group'])}.{pascal(op['method'])}Async({args})"
-        out: list[str] = []
-        if c.result == "errors":
-            out += ["try", "{", f"    var {c.var} = {call};", f"    Console.WriteLine({c.var}.Status);", "}",
-                    "catch (SupayApiException e)", "{",
-                    '    Console.WriteLine($"{e.StatusCode} {e.Body}"); // 404 y el cuerpo del error', "}"]
-        elif c.result == "options":
-            call = call[:-1] + ", new RequestOptions { Timeout = TimeSpan.FromSeconds(30), MaxRetries = 2 })"
-            out += [f"var {c.var} = {call};", f"Console.WriteLine({c.var}.Status);"]
-        elif c.result == "file":
-            out += [f"await using var file = {call};",
-                    f'await using var output = File.Create("{c.filename}");',
-                    "await file.CopyToAsync(output);"]
-        elif c.result == "list":
-            loop = "await foreach" if op["paged"] else "foreach"
-            printed = " ".join("{" + f"{c.var}.{pascal(f)}" + "}" for f in c.fields)
-            out += [f"var {c.var}s = {call};", "", f"{loop} (var {c.var} in {c.var}s)", "{",
-                    f'    Console.WriteLine($"{printed}");', "}"]
-        elif c.result == "switch":
-            enum = op["response"] + "Status"
-            out += [f"var {c.var} = {call};", "", f"switch ({c.var}.Status.Value)", "{"]
-            for statuses, note in c.cases:
-                out += [f"    case {enum}.Values.{enum_member(st, 'pascal')}:" for st in statuses]
-                out += [f"        // {note}", "        break;"]
-            out.append("}")
-        elif c.result == "invoice":
-            out += [f"var {c.var} = {call};", f'Console.WriteLine($"{{{c.var}.Id}} {{{c.var}.Status}}");']
-        else:
-            out += [f"var {c.var} = {call};", f"Console.WriteLine({c.var});"]
-        return "\n".join(["using SupaySdk;", "", 'var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));', ""] + out)
-
-
-# ------------------------------------------------------------------------ Ruby
-class RB(Lang):
-    ind = "  "
-
-    def val(self, v, k, lvl):
-        t = k[0]
-        if t == "model":
-            props, _ = fields_of(k[1])
-            items = [f"{snake(f)}: {self.val(x, kind(props[f]), lvl + 1)}" for f, x in v.items()]
-            return block("{", items, "}", self.ind, lvl, inline_open="{ ", inline_close=" }",
-                         inline_ok=not any(is_complex(kind(props[f])) for f in v))
-        if t == "map":
-            items = [f"{jstr(f)} => {self.val(x, guess_kind(x), lvl + 1)}" for f, x in v.items()]
-            return block("{", items, "}", self.ind, lvl, inline_open="{ ", inline_close=" }")
-        if t == "array":
-            return block("[", [self.val(x, k[1], lvl + 1) for x in v], "]", self.ind, lvl,
-                         inline_ok=not is_complex(k[1]))
-        if t in ("int", "int64", "float"):
-            return num(v)
-        if t == "bool":
-            return "true" if v else "false"
-        return jstr(v)
-
-    def render(self):
-        c = self.c
-        op = c.op
-        fields = c.path_fields() + c.query_fields() + c.body_fields()
-        args = [f"{snake(f)}: {self.val(v, k, 1)}" for f, v, k, _ in fields]
-        fn = f"supay.{snake(op['group'])}.{snake(op['method'])}"
-        call = block(fn + "(", args, ")", self.ind, 0, inline_ok=not any(is_complex(k) for _, _, k, _ in fields)) \
-            if args else fn
-        out: list[str] = []
-        if c.result == "errors":
-            out += ["begin", f"  {c.var} = {call}", f"  puts {c.var}.status",
-                    "rescue Supay::Errors::ResponseError => e", '  puts "#{e.code} #{e.message}" # 404 y el mensaje', "end"]
-        elif c.result == "options":
-            call = call[:-1] + ", request_options: { timeout_in_seconds: 30 })"
-            out += [f"{c.var} = {call}", f"puts {c.var}.status"]
-        elif c.result == "file":
-            out.append(f'File.binwrite("{c.filename}", {call})')
-        elif c.result == "list":
-            v = snake(c.var)
-            # El SDK de Ruby deja como hashes las respuestas que son un arreglo sin envoltorio.
-            access = (lambda f: f'{v}["{f}"]') if not op["paged"] else (lambda f: f"{v}.{snake(f)}")
-            printed = " ".join("#{" + access(f) + "}" for f in c.fields)
-            out += [f"{call}.each do |{v}|", f'  puts "{printed}"', "end"]
-        elif c.result == "switch":
-            out += [f"{c.var} = {call}", "", f"case {c.var}.status"]
-            for statuses, note in c.cases:
-                out += ["when " + ", ".join(f'"{st}"' for st in statuses), f"  # {note}"]
-            out.append("end")
-        elif c.result == "invoice":
-            out += [f"{c.var} = {call}", f'puts "#{{{c.var}.id}} #{{{c.var}.status}}"']
-        else:
-            v = snake(c.var)
-            out += [f"{v} = {call}", f"puts {v}.to_h"]
-        return "\n".join(['require "supay"', "", 'supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))', ""] + out)
-
-
 # ------------------------------------------------------------------------- PHP
 PHP_SRC = SDKS / "php" / "src"
 
@@ -873,7 +635,7 @@ def render_curl(c: Call) -> str:
     return " \\\n  ".join(lines)
 
 
-RENDERERS = {"ts": TS, "py": PY, "go": GO, "java": JAVA, "cs": CS, "rb": RB, "php": PHP}
+RENDERERS = {"ts": TS, "py": PY, "go": GO, "php": PHP}
 
 
 def render(name: str, ex: dict) -> dict[str, str]:
@@ -906,12 +668,10 @@ def methods_table(lang: str) -> str:
     order = ["invoices", "siat", "catalogs", "pos", "branches", "system"]
     resource = {
         "ts": lambda g: f"supay.{g}", "py": lambda g: f"supay.{snake(g)}", "go": lambda g: f"client.{go_name(g)}",
-        "java": lambda g: f"supay.{g}()", "cs": lambda g: f"supay.{pascal(g)}", "rb": lambda g: f"supay.{snake(g)}",
         "php": lambda g: f"$supay->{g}",
     }[lang]
     method = {
-        "ts": lambda m: m, "py": snake, "go": go_name, "java": lambda m: m, "cs": lambda m: pascal(m) + "Async",
-        "rb": snake, "php": lambda m: m,
+        "ts": lambda m: m, "py": snake, "go": go_name, "php": lambda m: m,
     }[lang]
     rows = ["| Recurso | Métodos |", "| --- | --- |"]
     for g in sorted(groups, key=lambda g: order.index(g) if g in order else len(order)):
@@ -928,22 +688,16 @@ def single(snips: dict[str, str], lang: str) -> str:
 STATIC = {
     "install": {
         "curl": "# cURL ya viene instalado en macOS, Linux y Windows 10 o superior.\ncurl --version",
-        "ts": "npm install supay",
-        "py": "pip install supay",
+        "ts": "npm i @supay8/sdk",
+        "py": "pip install supay-sdk",
         "go": "go get github.com/supay8/supay-go",
-        "java": "// build.gradle\nimplementation(\"dev.supay:supay:0.1.0\")",
-        "cs": "dotnet add package Supay",
-        "rb": "bundle add supay",
         "php": "composer require supay/supay guzzlehttp/guzzle",
     },
     "client": {
         "curl": "curl https://api.supay.dev/v1/pos \\\n  -H \"X-API-Key: $SUPAY_API_KEY\"",
-        "ts": 'import { Supay } from "supay";\n\nconst supay = new Supay({\n  apiKey: process.env.SUPAY_API_KEY,\n  // Solo si usas tu propio servidor (por defecto, Supay Cloud):\n  baseUrl: "http://localhost:8081",\n});',
+        "ts": 'import { Supay } from "@supay8/sdk";\n\nconst supay = new Supay({\n  apiKey: process.env.SUPAY_API_KEY,\n  // Solo si usas tu propio servidor (por defecto, Supay Cloud):\n  baseUrl: "http://localhost:8081",\n});',
         "py": 'import os\n\nfrom supay import Supay\n\nsupay = Supay(\n    api_key=os.environ["SUPAY_API_KEY"],\n    # Solo si usas tu propio servidor (por defecto, Supay Cloud):\n    base_url="http://localhost:8081",\n)',
         "go": 'import (\n\t"os"\n\n\t"github.com/supay8/supay-go/client"\n\t"github.com/supay8/supay-go/option"\n)\n\nclient := client.New(\n\toption.WithAPIKey(os.Getenv("SUPAY_API_KEY")),\n\t// Solo si usas tu propio servidor (por defecto, Supay Cloud):\n\toption.WithBaseURL("http://localhost:8081"),\n)',
-        "java": 'import dev.supay.Supay;\n\nSupay supay = Supay.builder()\n    .apiKey(System.getenv("SUPAY_API_KEY"))\n    // Solo si usas tu propio servidor (por defecto, Supay Cloud):\n    .url("http://localhost:8081")\n    .build();',
-        "cs": 'using SupaySdk;\n\nvar supay = new Supay(\n    Environment.GetEnvironmentVariable("SUPAY_API_KEY"),\n    // Solo si usas tu propio servidor (por defecto, Supay Cloud):\n    new ClientOptions { BaseUrl = "http://localhost:8081" }\n);',
-        "rb": 'require "supay"\n\nsupay = Supay.new(\n  api_key: ENV.fetch("SUPAY_API_KEY"),\n  # Solo si usas tu propio servidor (por defecto, Supay Cloud):\n  base_url: "http://localhost:8081",\n)',
         "php": "<?php\n\nuse Supay\\Supay;\n\n$supay = new Supay(\n    apiKey: getenv('SUPAY_API_KEY'),\n    // Solo si usas tu propio servidor (por defecto, Supay Cloud):\n    options: ['baseUrl' => 'http://localhost:8081'],\n);",
     },
 }
@@ -957,8 +711,7 @@ def main(argv: list[str]) -> int:
 
     if argv[:1] == ["--dump"]:
         out = pathlib.Path(argv[1])
-        ext = {"curl": "sh", "ts": "ts", "py": "py", "go": "go", "java": "java", "cs": "cs", "rb": "rb",
-               "php": "php"}
+        ext = {"curl": "sh", "ts": "ts", "py": "py", "go": "go", "php": "php"}
         for n, snips in dumpable.items():
             for lang, code in snips.items():
                 d = out / lang

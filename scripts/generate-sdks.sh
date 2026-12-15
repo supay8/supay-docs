@@ -5,7 +5,7 @@
 # (manifiesto, tests, CI), no solo el código fuente.
 #
 # Uso:
-#   ./scripts/generate-sdks.sh                  # los 7 SDKs
+#   ./scripts/generate-sdks.sh                  # los 4 SDKs
 #   ./scripts/generate-sdks.sh ts python        # solo algunos
 #   SDK_VERSION=1.2.0 ./scripts/generate-sdks.sh
 #
@@ -16,7 +16,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FERN_DIR="$ROOT/fern"
 SDKS_DIR="$ROOT/sdks"
 VERSION="${SDK_VERSION:-0.1.0}"
-ALL=(ts python go java dotnet ruby php)
+ALL=(ts python go php)
 
 # grupo de generators.yml -> carpeta en sdks/
 dir_for() {
@@ -27,8 +27,7 @@ dir_for() {
 }
 
 # Go y PHP se escriben directo en sdks/ (local-file-system ya trae go.mod y
-# composer.json). El resto se genera como "preview" de su registro (npm, PyPI,
-# Maven, NuGet, RubyGems) para obtener el proyecto completo.
+# composer.json). El resto se genera como "preview" de su registro (npm, PyPI) para obtener el proyecto completo.
 uses_preview() {
   case "$1" in
     go | php) return 1 ;;
@@ -41,44 +40,9 @@ uses_preview() {
 fix_readme() {
   local group="$1" dest="$2"
   if [ "$group" = ts ]; then
-    sed -i -e 's/^npm i -s $/npm i -s supay/' -e 's/ from "";/ from "supay";/' \
+    sed -i -e 's#^npm i -s $#npm i -s @supay8/sdk#' -e 's# from "";# from "@supay8/sdk";#' \
       "$dest/README.md" "$dest/reference.md"
   fi
-  if [ "$group" = ruby ]; then
-    fix_ruby "$dest"
-  fi
-  if [ "$group" = java ]; then
-    fix_java "$dest"
-  fi
-}
-
-# El generador de Ruby nombra los archivos con el módulo (lib/Supay.rb), así que
-# `require "supay"` fallaría en Linux. Se pasa todo a minúsculas, como en
-# cualquier gema, y se añade el atajo `Supay.new(...)`.
-fix_ruby() {
-  local d="$1"
-  mv "$d/lib/Supay" "$d/lib/supay"
-  mv "$d/lib/Supay.rb" "$d/lib/supay.rb"
-  mv "$d/Supay.gemspec" "$d/supay.gemspec"
-  grep -rlE 'Supay(/|\.rb|\.gemspec|")' "$d" --include='*.rb' --include='*.gemspec' \
-    --include='*.md' --include=Rakefile --include='Gemfile*' --include='*.yml' |
-    xargs -r sed -i -E \
-      -e 's#(["/])Supay/#\1supay/#g' \
-      -e 's#lib/Supay"#lib/supay"#g' \
-      -e 's#require "Supay"#require "supay"#g' \
-      -e 's#require_relative "((\.\./)*)Supay"#require_relative "\1supay"#g' \
-      -e 's#"-r", "Supay"#"-r", "supay"#g' \
-      -e 's#Supay\.gemspec#supay.gemspec#g' \
-      -e 's#^Supay = Supay::Client\.new\(#client = Supay::Client.new(#'
-  cat >>"$d/lib/supay.rb" <<'RUBY'
-
-module Supay
-  # Atajo: `Supay.new(api_key: "...")` equivale a `Supay::Client.new(api_key: "...")`.
-  def self.new(**kwargs)
-    Client.new(**kwargs)
-  end
-end
-RUBY
 }
 
 # El generador de Go trata el offset como número de página: empieza en 1 y suma 1
@@ -95,66 +59,6 @@ fix_go() {
     echo "fix_go: el generador cambió el código de paginación; revisa scripts/generate-sdks.sh" >&2
     exit 1
   fi
-}
-
-# En modo preview el build.gradle de Java sale sin groupId, versión ni los datos
-# que Maven Central exige (licencia, desarrolladores, scm, firma). Se agregan aquí
-# para que .github/workflows/publish-sdks.yml pueda publicarlo.
-fix_java() {
-  local d="$1"
-  grep -q "rootProject.name" "$d/settings.gradle" ||
-    sed -i "1i rootProject.name = 'supay'" "$d/settings.gradle"
-  cat >>"$d/build.gradle" <<GRADLE
-
-// ---- Agregado por scripts/generate-sdks.sh: datos para Maven Central ----
-group = 'dev.supay'
-version = '$VERSION'
-
-apply plugin: 'signing'
-
-publishing {
-    publications.named('maven', MavenPublication) {
-        artifactId = 'supay'
-        pom {
-            name = 'Supay'
-            licenses {
-                license {
-                    name = 'MIT License'
-                    url = 'https://opensource.org/licenses/MIT'
-                }
-            }
-            developers {
-                developer {
-                    id = 'supay'
-                    name = 'Supay'
-                    url = 'https://supay.dev'
-                }
-            }
-            scm {
-                connection = 'scm:git:https://github.com/supay8/supay-docs.git'
-                developerConnection = 'scm:git:ssh://git@github.com/supay8/supay-docs.git'
-                url = 'https://github.com/supay8/supay-docs'
-            }
-        }
-    }
-    repositories {
-        // El workflow empaqueta esta carpeta y la sube a Maven Central.
-        maven {
-            name = 'staging'
-            url = layout.buildDirectory.dir('staging-deploy')
-        }
-    }
-}
-
-// Solo firma si se pasa la llave (en CI llega por ORG_GRADLE_PROJECT_signingKey).
-def signingKey = findProperty('signingKey')
-if (signingKey) {
-    signing {
-        useInMemoryPgpKeys(signingKey, findProperty('signingPassword'))
-        sign publishing.publications.maven
-    }
-}
-GRADLE
 }
 
 groups=("$@")

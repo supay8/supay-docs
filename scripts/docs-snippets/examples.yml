@@ -1,7 +1,7 @@
 # Ejemplos de código de la documentación.
 #
-# Cada ejemplo se convierte en un bloque <CodeBlocks> con 8 pestañas
-# (cURL + los 7 SDKs). Para cambiar un ejemplo edita este archivo y ejecuta:
+# Cada ejemplo se convierte en un bloque <CodeBlocks> con 5 pestañas
+# (cURL + los 4 SDKs). Para cambiar un ejemplo edita este archivo y ejecuta:
 #
 #   python3 scripts/docs-snippets/generate.py
 #

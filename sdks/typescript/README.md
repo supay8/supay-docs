@@ -38,7 +38,7 @@ API reference documentation is available [here](https://docs.supay.dev).
 ## Installation
 
 ```sh
-npm i -s supay
+npm i -s @supay8/sdk
 ```
 
 ## Reference
@@ -50,7 +50,7 @@ A full reference for this library is available [here](./reference.md).
 Instantiate and use the client with the following:
 
 ```typescript
-import { Supay } from "supay";
+import { Supay } from "@supay8/sdk";
 
 const client = new Supay({ apiKey: "YOUR_API_KEY" });
 await client.invoices.emit({
@@ -512,7 +512,7 @@ const text = new TextDecoder().decode(bytes);
 List endpoints are paginated. The SDK provides an iterator so that you can simply loop over the items:
 
 ```typescript
-import { Supay } from "supay";
+import { Supay } from "@supay8/sdk";
 
 const client = new Supay({ apiKey: "YOUR_API_KEY" });
 const pageableResponse = await client.catalogs.searchProducts({
