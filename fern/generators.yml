@@ -3,21 +3,19 @@
 # SDKs oficiales de Supay.
 #
 # Regla de nombres (igual en todos los lenguajes): el cliente se llama `Supay`,
-# nunca `SupayClient`. El paquete se llama `supay`.
+# nunca `SupayClient`. Paquetes publicados: @supay8/sdk (npm),
+# supay-sdk (PyPI), supay/supay (Packagist) y github.com/supay8/supay-go.
 #
-#   TypeScript  import { Supay } from "supay"         new Supay()
+#   TypeScript  import { Supay } from "@supay8/sdk"  new Supay()
 #   Python      from supay import Supay               Supay()
 #   Go          import "github.com/supay8/supay-go"   client.New()  // devuelve *client.Supay
-#   Java        import dev.supay.Supay                Supay.builder().build()
-#   .NET        using SupaySdk;                       new Supay()
-#   Ruby        require "supay"                       Supay.new  (o Supay::Client.new)
 #   PHP         use Supay\Supay;                      new Supay()
 #
 # Todos leen la API key de SUPAY_API_KEY si no se pasa explícitamente.
 #
 # Generar (requiere Docker). Usa el script, que deja cada SDK como un proyecto
 # completo (manifiesto, tests, CI) en sdks/<lenguaje>:
-#   ./scripts/generate-sdks.sh            # los 7 SDKs
+#   ./scripts/generate-sdks.sh            # los 4 SDKs
 #   ./scripts/generate-sdks.sh ts python  # solo algunos
 #
 # Los generadores son las últimas versiones públicas (imágenes fernapi/*).
@@ -56,7 +54,7 @@ groups:
         version: 3.110.1
         output:
           location: npm
-          package-name: supay
+          package-name: '@supay8/sdk'
         config:
           naming:
             namespace: SupayApi
@@ -65,7 +63,7 @@ groups:
             timeoutError: SupayTimeoutError
             environment: SupayEnvironment
           packageJson:
-            name: supay
+            name: '@supay8/sdk'
             description: SDK oficial de Supay para facturación electrónica en Bolivia (SIAT).
             homepage: https://docs.supay.dev
             license: SEE LICENSE IN LICENSE
@@ -109,51 +107,6 @@ groups:
             path: github.com/supay8/supay-go
             version: "1.21"
 
-      - &java
-        name: fernapi/fern-java-sdk
-        version: 4.39.1
-        output:
-          location: maven
-          coordinate: dev.supay:supay
-        config:
-          client-class-name: Supay
-          package-prefix: dev.supay
-          enable-inline-types: true
-        metadata:
-          package-description: SDK oficial de Supay para facturación electrónica en Bolivia (SIAT).
-          reference-url: https://docs.supay.dev
-
-      - &dotnet
-        name: fernapi/fern-csharp-sdk
-        version: 2.96.1
-        output:
-          location: nuget
-          package-name: Supay
-        config:
-          # El namespace no puede llamarse `Supay`: en C# `new Supay()` apuntaría
-          # al namespace y no a la clase.
-          namespace: SupaySdk
-          client-class-name: Supay
-          package-id: Supay
-          generate-error-types: true
-          package-metadata:
-            description: SDK oficial de Supay para facturación electrónica en Bolivia (SIAT).
-            authors: [Supay]
-            tags: [supay, siat, facturacion, bolivia]
-            project-url: https://docs.supay.dev
-            repository-url: https://github.com/supay8/supay-dotnet
-
-      - &ruby
-        name: fernapi/fern-ruby-sdk
-        version: 1.47.1
-        output:
-          location: rubygems
-          package-name: supay
-        github:
-          repository: supay8/supay-ruby
-        config:
-          moduleName: Supay
-
       - &php
         name: fernapi/fern-php-sdk
         version: 2.34.1
@@ -172,11 +125,5 @@ groups:
     generators: [*python]
   go:
     generators: [*go]
-  java:
-    generators: [*java]
-  dotnet:
-    generators: [*dotnet]
-  ruby:
-    generators: [*ruby]
   php:
     generators: [*php]

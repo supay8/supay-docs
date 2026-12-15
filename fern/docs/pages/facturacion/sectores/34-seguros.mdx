@@ -43,7 +43,7 @@ curl https://api.supay.dev/v1/invoices/sectors \
 ```
 
 ```typescript title="TypeScript"
-import { Supay } from "supay";
+import { Supay } from "@supay8/sdk";
 
 const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
@@ -87,40 +87,6 @@ if err != nil {
 for _, sector := range sectors {
 	fmt.Println(sector.Codigo, sector.Nombre)
 }
-```
-
-```java title="Java"
-import dev.supay.Supay;
-import dev.supay.types.SectorProfile;
-
-Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
-
-for (SectorProfile sector : supay.invoices().listSectors()) {
-    System.out.println(sector.getCodigo() + " " + sector.getNombre());
-}
-```
-
-```csharp title=".NET"
-using SupaySdk;
-
-var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
-
-var sectors = await supay.Invoices.ListSectorsAsync();
-
-foreach (var sector in sectors)
-{
-    Console.WriteLine($"{sector.Codigo} {sector.Nombre}");
-}
-```
-
-```ruby title="Ruby"
-require "supay"
-
-supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
-
-supay.invoices.list_sectors.each do |sector|
-  puts "#{sector["codigo"]} #{sector["nombre"]}"
-end
 ```
 
 ```php title="PHP"
@@ -179,7 +145,7 @@ curl https://api.supay.dev/v1/invoices/emit \
 ```
 
 ```typescript title="TypeScript"
-import { Supay } from "supay";
+import { Supay } from "@supay8/sdk";
 
 const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
@@ -278,109 +244,6 @@ if err != nil {
 	log.Fatal(err)
 }
 fmt.Println(invoice.ID, invoice.Status)
-```
-
-```java title="Java"
-import dev.supay.Supay;
-import dev.supay.types.CustomerInput;
-import dev.supay.types.DocumentType;
-import dev.supay.types.EmitInvoiceRequest;
-import dev.supay.types.Invoice;
-import dev.supay.types.InvoiceItemInput;
-import java.util.List;
-import java.util.Map;
-
-Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
-
-Invoice invoice = supay.invoices().emit(
-    EmitInvoiceRequest.builder()
-        .posId("POS_ID")
-        .customer(CustomerInput.builder()
-            .documentNumber("1234567")
-            .name("Cliente de prueba")
-            .documentType(DocumentType.CI)
-            .build())
-        .sector("34")
-        .items(List.of(
-            InvoiceItemInput.builder()
-                .sku("POL-AUTO")
-                .description("Póliza de automóvil anual")
-                .codigoProductoSin(5113100L)
-                .unidadMedida(58)
-                .quantity(1.0)
-                .price(1200.0)
-                .codigoActividad("101010")
-                .build()
-        ))
-        .data(Map.of("ajuste_afectacion_iva", 0))
-        .build()
-);
-System.out.println(invoice.getId() + " " + invoice.getStatus());
-```
-
-```csharp title=".NET"
-using SupaySdk;
-
-var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
-
-var invoice = await supay.Invoices.EmitAsync(new EmitInvoiceRequest
-{
-    PosId = "POS_ID",
-    Sector = "34",
-    Customer = new CustomerInput
-    {
-        DocumentType = DocumentType.Ci,
-        DocumentNumber = "1234567",
-        Name = "Cliente de prueba",
-    },
-    Items = new List<InvoiceItemInput>
-    {
-        new InvoiceItemInput
-        {
-            Sku = "POL-AUTO",
-            Description = "Póliza de automóvil anual",
-            CodigoActividad = "101010",
-            CodigoProductoSin = 5113100,
-            UnidadMedida = 58,
-            Quantity = 1,
-            Price = 1200,
-        },
-    },
-    Data = new Dictionary<string, object?>
-    {
-        ["ajuste_afectacion_iva"] = 0,
-    },
-});
-Console.WriteLine($"{invoice.Id} {invoice.Status}");
-```
-
-```ruby title="Ruby"
-require "supay"
-
-supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
-
-invoice = supay.invoices.emit(
-  pos_id: "POS_ID",
-  sector: "34",
-  customer: {
-    document_type: "CI",
-    document_number: "1234567",
-    name: "Cliente de prueba",
-  },
-  items: [
-    {
-      sku: "POL-AUTO",
-      description: "Póliza de automóvil anual",
-      codigo_actividad: "101010",
-      codigo_producto_sin: 5113100,
-      unidad_medida: 58,
-      quantity: 1,
-      price: 1200,
-    },
-  ],
-  data: { "ajuste_afectacion_iva" => 0 },
-)
-puts "#{invoice.id} #{invoice.status}"
 ```
 
 ```php title="PHP"

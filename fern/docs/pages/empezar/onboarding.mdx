@@ -113,7 +113,7 @@ Los ejemplos apuntan a Supay Cloud (`https://api.supay.dev`). Si usas tu propio 
     ```
 
     ```typescript title="TypeScript"
-    import { Supay } from "supay";
+    import { Supay } from "@supay8/sdk";
 
     const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
@@ -162,50 +162,6 @@ Los ejemplos apuntan a Supay Cloud (`https://api.supay.dev`). Si usas tu propio 
     fmt.Println(branch)
     ```
 
-    ```java title="Java"
-    import dev.supay.Supay;
-    import dev.supay.resources.branches.requests.CreateBranchRequest;
-    import dev.supay.types.Branch;
-
-    Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
-
-    Branch branch = supay.branches().create(
-        CreateBranchRequest.builder()
-            .companyId("COMPANY_ID")
-            .name("Casa matriz")
-            .codigoSucursal(0)
-            .build()
-    );
-    System.out.println(branch);
-    ```
-
-    ```csharp title=".NET"
-    using SupaySdk;
-
-    var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
-
-    var branch = await supay.Branches.CreateAsync(new CreateBranchRequest
-    {
-        CompanyId = "COMPANY_ID",
-        Name = "Casa matriz",
-        CodigoSucursal = 0,
-    });
-    Console.WriteLine(branch);
-    ```
-
-    ```ruby title="Ruby"
-    require "supay"
-
-    supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
-
-    branch = supay.branches.create(
-      company_id: "COMPANY_ID",
-      name: "Casa matriz",
-      codigo_sucursal: 0,
-    )
-    puts branch.to_h
-    ```
-
     ```php title="PHP"
     <?php
 
@@ -244,7 +200,7 @@ Los ejemplos apuntan a Supay Cloud (`https://api.supay.dev`). Si usas tu propio 
     ```
 
     ```typescript title="TypeScript"
-    import { Supay } from "supay";
+    import { Supay } from "@supay8/sdk";
 
     const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
@@ -295,50 +251,6 @@ Los ejemplos apuntan a Supay Cloud (`https://api.supay.dev`). Si usas tu propio 
     	log.Fatal(err)
     }
     fmt.Println(pointOfSale)
-    ```
-
-    ```java title="Java"
-    import dev.supay.Supay;
-    import dev.supay.resources.pos.requests.CreatePosRequest;
-    import dev.supay.types.PointOfSale;
-
-    Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
-
-    PointOfSale pointOfSale = supay.pos().create(
-        CreatePosRequest.builder()
-            .branchId("BRANCH_ID")
-            .name("Caja de pruebas")
-            .description("Integración en PILOTO")
-            .build()
-    );
-    System.out.println(pointOfSale);
-    ```
-
-    ```csharp title=".NET"
-    using SupaySdk;
-
-    var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
-
-    var pointOfSale = await supay.Pos.CreateAsync(new CreatePosRequest
-    {
-        BranchId = "BRANCH_ID",
-        Name = "Caja de pruebas",
-        Description = "Integración en PILOTO",
-    });
-    Console.WriteLine(pointOfSale);
-    ```
-
-    ```ruby title="Ruby"
-    require "supay"
-
-    supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
-
-    point_of_sale = supay.pos.create(
-      branch_id: "BRANCH_ID",
-      name: "Caja de pruebas",
-      description: "Integración en PILOTO",
-    )
-    puts point_of_sale.to_h
     ```
 
     ```php title="PHP"
@@ -395,7 +307,7 @@ Los ejemplos apuntan a Supay Cloud (`https://api.supay.dev`). Si usas tu propio 
     ```
 
     ```typescript title="TypeScript"
-    import { Supay } from "supay";
+    import { Supay } from "@supay8/sdk";
 
     const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
@@ -434,35 +346,6 @@ Los ejemplos apuntan a Supay Cloud (`https://api.supay.dev`). Si usas tu propio 
     	log.Fatal(err)
     }
     fmt.Println(setup)
-    ```
-
-    ```java title="Java"
-    import dev.supay.Supay;
-    import dev.supay.resources.siat.requests.SetupRequest;
-    import dev.supay.types.SetupResult;
-
-    Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
-
-    SetupResult setup = supay.siat().setup(SetupRequest.builder().posId("POS_ID").build());
-    System.out.println(setup);
-    ```
-
-    ```csharp title=".NET"
-    using SupaySdk;
-
-    var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
-
-    var setup = await supay.Siat.SetupAsync(new SetupRequest { PosId = "POS_ID" });
-    Console.WriteLine(setup);
-    ```
-
-    ```ruby title="Ruby"
-    require "supay"
-
-    supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
-
-    setup = supay.siat.setup(pos_id: "POS_ID")
-    puts setup.to_h
     ```
 
     ```php title="PHP"

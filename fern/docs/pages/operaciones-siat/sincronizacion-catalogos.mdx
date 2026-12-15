@@ -24,7 +24,7 @@ curl -G https://api.supay.dev/v1/companies/COMPANY_ID/catalogs/readiness \
 ```
 
 ```typescript title="TypeScript"
-import { Supay } from "supay";
+import { Supay } from "@supay8/sdk";
 
 const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
@@ -68,42 +68,6 @@ if err != nil {
 fmt.Println(readiness)
 ```
 
-```java title="Java"
-import dev.supay.Supay;
-import dev.supay.resources.catalogs.requests.GetReadinessCatalogsRequest;
-import dev.supay.types.CatalogReadiness;
-
-Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
-
-CatalogReadiness readiness = supay.catalogs().getReadiness(
-    "COMPANY_ID",
-    GetReadinessCatalogsRequest.builder().posId("POS_ID").build()
-);
-System.out.println(readiness);
-```
-
-```csharp title=".NET"
-using SupaySdk;
-
-var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
-
-var readiness = await supay.Catalogs.GetReadinessAsync(new GetReadinessCatalogsRequest
-{
-    CompanyId = "COMPANY_ID",
-    PosId = "POS_ID",
-});
-Console.WriteLine(readiness);
-```
-
-```ruby title="Ruby"
-require "supay"
-
-supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
-
-readiness = supay.catalogs.get_readiness(company_id: "COMPANY_ID", pos_id: "POS_ID")
-puts readiness.to_h
-```
-
 ```php title="PHP"
 <?php
 
@@ -135,7 +99,7 @@ curl -X POST https://api.supay.dev/v1/siat/sync/POS_ID \
 ```
 
 ```typescript title="TypeScript"
-import { Supay } from "supay";
+import { Supay } from "@supay8/sdk";
 
 const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
@@ -176,34 +140,6 @@ if err != nil {
 fmt.Println(summary)
 ```
 
-```java title="Java"
-import dev.supay.Supay;
-import dev.supay.types.SyncSummary;
-
-Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
-
-SyncSummary summary = supay.siat().syncCatalogs("POS_ID");
-System.out.println(summary);
-```
-
-```csharp title=".NET"
-using SupaySdk;
-
-var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
-
-var summary = await supay.Siat.SyncCatalogsAsync(new SyncCatalogsSiatRequest { PosId = "POS_ID" });
-Console.WriteLine(summary);
-```
-
-```ruby title="Ruby"
-require "supay"
-
-supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
-
-summary = supay.siat.sync_catalogs(pos_id: "POS_ID")
-puts summary.to_h
-```
-
 ```php title="PHP"
 <?php
 
@@ -235,7 +171,7 @@ curl -G https://api.supay.dev/v1/companies/COMPANY_ID/catalogs/productos-sin \
 ```
 
 ```typescript title="TypeScript"
-import { Supay } from "supay";
+import { Supay } from "@supay8/sdk";
 
 const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
@@ -295,56 +231,6 @@ if err := iter.Err(); err != nil {
 }
 ```
 
-```java title="Java"
-import dev.supay.Supay;
-import dev.supay.resources.catalogs.requests.SearchProductsCatalogsRequest;
-import dev.supay.types.SinProduct;
-
-Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
-
-for (SinProduct product : supay.catalogs().searchProducts(
-    "COMPANY_ID",
-    SearchProductsCatalogsRequest.builder()
-        .q("celular")
-        .codigoActividad("101010")
-        .build()
-)) {
-    System.out.println(product.getCodigoProductoSin() + " " + product.getDescripcion());
-}
-```
-
-```csharp title=".NET"
-using SupaySdk;
-
-var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
-
-var products = await supay.Catalogs.SearchProductsAsync(new SearchProductsCatalogsRequest
-{
-    CompanyId = "COMPANY_ID",
-    Q = "celular",
-    CodigoActividad = "101010",
-});
-
-await foreach (var product in products)
-{
-    Console.WriteLine($"{product.CodigoProductoSin} {product.Descripcion}");
-}
-```
-
-```ruby title="Ruby"
-require "supay"
-
-supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
-
-supay.catalogs.search_products(
-  company_id: "COMPANY_ID",
-  q: "celular",
-  codigo_actividad: "101010",
-).each do |product|
-  puts "#{product.codigo_producto_sin} #{product.descripcion}"
-end
-```
-
 ```php title="PHP"
 <?php
 
@@ -380,7 +266,7 @@ curl https://api.supay.dev/v1/companies/COMPANY_ID/catalogs/emision-bootstrap \
 ```
 
 ```typescript title="TypeScript"
-import { Supay } from "supay";
+import { Supay } from "@supay8/sdk";
 
 const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
@@ -421,34 +307,6 @@ if err != nil {
 fmt.Println(bootstrap)
 ```
 
-```java title="Java"
-import dev.supay.Supay;
-import dev.supay.types.EmisionBootstrapResult;
-
-Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
-
-EmisionBootstrapResult bootstrap = supay.catalogs().getEmissionBootstrap("COMPANY_ID");
-System.out.println(bootstrap);
-```
-
-```csharp title=".NET"
-using SupaySdk;
-
-var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
-
-var bootstrap = await supay.Catalogs.GetEmissionBootstrapAsync(new GetEmissionBootstrapCatalogsRequest { CompanyId = "COMPANY_ID" });
-Console.WriteLine(bootstrap);
-```
-
-```ruby title="Ruby"
-require "supay"
-
-supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
-
-bootstrap = supay.catalogs.get_emission_bootstrap(company_id: "COMPANY_ID")
-puts bootstrap.to_h
-```
-
 ```php title="PHP"
 <?php
 
@@ -476,7 +334,7 @@ curl https://api.supay.dev/v1/invoices/sectors \
 ```
 
 ```typescript title="TypeScript"
-import { Supay } from "supay";
+import { Supay } from "@supay8/sdk";
 
 const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
@@ -520,40 +378,6 @@ if err != nil {
 for _, sector := range sectors {
 	fmt.Println(sector.Codigo, sector.Nombre)
 }
-```
-
-```java title="Java"
-import dev.supay.Supay;
-import dev.supay.types.SectorProfile;
-
-Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
-
-for (SectorProfile sector : supay.invoices().listSectors()) {
-    System.out.println(sector.getCodigo() + " " + sector.getNombre());
-}
-```
-
-```csharp title=".NET"
-using SupaySdk;
-
-var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
-
-var sectors = await supay.Invoices.ListSectorsAsync();
-
-foreach (var sector in sectors)
-{
-    Console.WriteLine($"{sector.Codigo} {sector.Nombre}");
-}
-```
-
-```ruby title="Ruby"
-require "supay"
-
-supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
-
-supay.invoices.list_sectors.each do |sector|
-  puts "#{sector["codigo"]} #{sector["nombre"]}"
-end
 ```
 
 ```php title="PHP"

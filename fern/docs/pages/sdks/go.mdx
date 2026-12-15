@@ -4,7 +4,7 @@ subtitle: "Instala el SDK, emite una factura y maneja el resultado."
 description: "Guía del SDK de Supay para Go: instalación, emisión, consultas, paginación, errores y opciones."
 ---
 
-El SDK funciona con Go 1.21 o superior. Cada método recibe un `context.Context` y una estructura con los datos de la petición.
+El SDK [`supay-go`](https://pkg.go.dev/github.com/supay8/supay-go) funciona con Go 1.21 o superior. Cada método recibe un `context.Context` y una estructura con los datos de la petición.
 
 ## Instalación
 
@@ -13,10 +13,6 @@ El SDK funciona con Go 1.21 o superior. Cada método recibe un `context.Context`
 go get github.com/supay8/supay-go
 ```
 {/* </snippet> */}
-
-<Callout intent="info">
-  El paquete aún no está publicado. Mientras tanto, usa el código de `sdks/go` del repositorio de la documentación.
-</Callout>
 
 ## Configura el cliente
 
@@ -290,4 +286,4 @@ En Go, los campos opcionales son punteros. El paquete trae ayudas para crearlos 
 | `client.System` | `Health` |
 {/* </snippet> */}
 
-La referencia completa de cada método, con todos sus parámetros, está en `sdks/go/reference.md`.
+La referencia completa de cada método, con todos sus parámetros, está en `sdks/go/reference.md` del repositorio de la documentación.

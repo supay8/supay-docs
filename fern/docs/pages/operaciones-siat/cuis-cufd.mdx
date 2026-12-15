@@ -30,7 +30,7 @@ curl https://api.supay.dev/v1/setup \
 ```
 
 ```typescript title="TypeScript"
-import { Supay } from "supay";
+import { Supay } from "@supay8/sdk";
 
 const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
@@ -71,35 +71,6 @@ if err != nil {
 fmt.Println(setup)
 ```
 
-```java title="Java"
-import dev.supay.Supay;
-import dev.supay.resources.siat.requests.SetupRequest;
-import dev.supay.types.SetupResult;
-
-Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
-
-SetupResult setup = supay.siat().setup(SetupRequest.builder().posId("POS_ID").build());
-System.out.println(setup);
-```
-
-```csharp title=".NET"
-using SupaySdk;
-
-var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
-
-var setup = await supay.Siat.SetupAsync(new SetupRequest { PosId = "POS_ID" });
-Console.WriteLine(setup);
-```
-
-```ruby title="Ruby"
-require "supay"
-
-supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
-
-setup = supay.siat.setup(pos_id: "POS_ID")
-puts setup.to_h
-```
-
 ```php title="PHP"
 <?php
 
@@ -138,7 +109,7 @@ curl -X POST https://api.supay.dev/v1/siat/cuis/POS_ID \
 ```
 
 ```typescript title="TypeScript"
-import { Supay } from "supay";
+import { Supay } from "@supay8/sdk";
 
 const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
@@ -179,34 +150,6 @@ if err != nil {
 fmt.Println(cuis)
 ```
 
-```java title="Java"
-import dev.supay.Supay;
-import dev.supay.types.CuisResult;
-
-Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
-
-CuisResult cuis = supay.siat().requestCuis("POS_ID");
-System.out.println(cuis);
-```
-
-```csharp title=".NET"
-using SupaySdk;
-
-var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
-
-var cuis = await supay.Siat.RequestCuisAsync(new RequestCuisSiatRequest { PosId = "POS_ID" });
-Console.WriteLine(cuis);
-```
-
-```ruby title="Ruby"
-require "supay"
-
-supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
-
-cuis = supay.siat.request_cuis(pos_id: "POS_ID")
-puts cuis.to_h
-```
-
 ```php title="PHP"
 <?php
 
@@ -232,7 +175,7 @@ curl -X POST https://api.supay.dev/v1/siat/cufd/POS_ID \
 ```
 
 ```typescript title="TypeScript"
-import { Supay } from "supay";
+import { Supay } from "@supay8/sdk";
 
 const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
@@ -271,34 +214,6 @@ if err != nil {
 	log.Fatal(err)
 }
 fmt.Println(cufd)
-```
-
-```java title="Java"
-import dev.supay.Supay;
-import dev.supay.types.CufdResult;
-
-Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
-
-CufdResult cufd = supay.siat().requestCufd("POS_ID");
-System.out.println(cufd);
-```
-
-```csharp title=".NET"
-using SupaySdk;
-
-var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
-
-var cufd = await supay.Siat.RequestCufdAsync(new RequestCufdSiatRequest { PosId = "POS_ID" });
-Console.WriteLine(cufd);
-```
-
-```ruby title="Ruby"
-require "supay"
-
-supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
-
-cufd = supay.siat.request_cufd(pos_id: "POS_ID")
-puts cufd.to_h
 ```
 
 ```php title="PHP"

@@ -48,7 +48,7 @@ curl https://api.supay.dev/v1/siat/events/POS_ID \
 ```
 
 ```typescript title="TypeScript"
-import { Supay } from "supay";
+import { Supay } from "@supay8/sdk";
 
 const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
@@ -109,60 +109,6 @@ if err != nil {
 	log.Fatal(err)
 }
 fmt.Println(registeredEvent)
-```
-
-```java title="Java"
-import dev.supay.Supay;
-import dev.supay.resources.siat.requests.SignificantEventRequest;
-import dev.supay.types.SignificantEventResult;
-import java.time.OffsetDateTime;
-
-Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
-
-SignificantEventResult registeredEvent = supay.siat().registerEvent(
-    "POS_ID",
-    SignificantEventRequest.builder()
-        .codigoMotivoEvento(1)
-        .descripcion("Corte de internet en la sucursal")
-        .cufdEvento("CUFD_DEL_EVENTO")
-        .fechaHoraInicioEvento(OffsetDateTime.parse("2026-10-01T10:00:00-04:00"))
-        .fechaHoraFinEvento(OffsetDateTime.parse("2026-10-01T10:30:00-04:00"))
-        .build()
-);
-System.out.println(registeredEvent);
-```
-
-```csharp title=".NET"
-using SupaySdk;
-
-var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
-
-var registeredEvent = await supay.Siat.RegisterEventAsync(new SignificantEventRequest
-{
-    PosId = "POS_ID",
-    CodigoMotivoEvento = 1,
-    Descripcion = "Corte de internet en la sucursal",
-    CufdEvento = "CUFD_DEL_EVENTO",
-    FechaHoraInicioEvento = DateTime.Parse("2026-10-01T10:00:00-04:00"),
-    FechaHoraFinEvento = DateTime.Parse("2026-10-01T10:30:00-04:00"),
-});
-Console.WriteLine(registeredEvent);
-```
-
-```ruby title="Ruby"
-require "supay"
-
-supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
-
-registered_event = supay.siat.register_event(
-  pos_id: "POS_ID",
-  codigo_motivo_evento: 1,
-  descripcion: "Corte de internet en la sucursal",
-  cufd_evento: "CUFD_DEL_EVENTO",
-  fecha_hora_inicio_evento: "2026-10-01T10:00:00-04:00",
-  fecha_hora_fin_evento: "2026-10-01T10:30:00-04:00",
-)
-puts registered_event.to_h
 ```
 
 ```php title="PHP"

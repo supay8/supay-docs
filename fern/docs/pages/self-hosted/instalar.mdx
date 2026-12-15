@@ -18,9 +18,9 @@ Un solo `docker compose` levanta tres piezas:
 | --- | --- | --- |
 | **API** (`api`) | El motor de Supay: emite, firma y envía facturas al SIAT. | `http://localhost:8081` |
 | **Panel web** (`frontend`) | El dashboard para crear tu cuenta, empresa, API keys y ver facturas. | `http://localhost:3000` |
-| **Base de datos** (`postgres`) | PostgreSQL 16. Guarda empresas, facturas, CUIS/CUFD, etc. | Solo dentro del servidor |
+| **Base de datos** (`postgres`) | PostgreSQL 16. Guarda empresas, facturas, CUIS/CUFD, etc. | Solo en el propio servidor (`127.0.0.1:5432`) |
 
-Los PDF y XML de las facturas se guardan en disco, en un volumen de Docker llamado `filedata`.
+Los certificados cifrados, PDF y XML se guardan en disco, en la carpeta `storage/` del proyecto. La base de datos usa un volumen de Docker llamado `pgdata`.
 
 ## Antes de comenzar
 
@@ -42,7 +42,7 @@ Recursos recomendados: 2 CPU y 2 GB de RAM. Por defecto Supay limita la API a 51
 <Steps>
   <Step title="Descarga el código">
     ```bash
-    git clone https://github.com/brandsrx/supay.git
+    git clone https://github.com/supay8/supay.git
     cd supay
     ```
   </Step>
@@ -156,6 +156,7 @@ Estos valores van en un archivo `.env` en la **raíz** del proyecto (no en `back
 | --- | --- | --- |
 | `PORT` | `8081` | Puerto de la API en el servidor. |
 | `FRONTEND_PORT` | `3000` | Puerto del panel. |
+| `POSTGRES_PORT` | `5432` | Puerto de la base de datos, solo accesible desde el propio servidor. |
 | `POSTGRES_PASSWORD` | `postgres` | Contraseña de la base de datos. **Cámbiala** en un servidor real. |
 | `API_MEMORY` / `API_CPUS` | `512m` / `1.0` | Límites de la API. |
 | `POSTGRES_MEMORY` / `POSTGRES_CPUS` | `1g` / `1.0` | Límites de la base de datos. |
@@ -194,7 +195,7 @@ Para hacerlo cada noche a las 2:00, agrégalo a `cron`:
 0 2 * * * cd /ruta/a/supay && POSTGRES_PASSWORD='...' BACKUP_DIR=/srv/backups/supay ./scripts/self-hosted-backup.sh >> /var/log/supay-backup.log 2>&1
 ```
 
-**Archivos:** copia el contenido del volumen `filedata` (o tu bucket R2) a tu sistema de respaldos.
+**Archivos:** copia la carpeta `storage/` a tu sistema de respaldos. Ahí están los certificados cifrados, además de los XML y PDF. Si usas R2, respalda también tu bucket.
 
 <Callout intent="warning">
   Los respaldos contienen NITs y datos fiscales. Guárdalos con acceso restringido.
@@ -238,4 +239,4 @@ Más detalles en [Pasar a producción](/sandbox#pasar-a-produccion).
 
 ## Licencia
 
-Puedes instalar Supay en tus servidores, modificarlo e integrarlo en tu propio ERP o POS, incluso para venderlo. Lo que **no** puedes es ofrecer Supay como un servicio de facturación para terceros que compita con Supay. Ver la [licencia completa](/licencia/licencia).
+Supay usa su propia licencia, la **SupayAPI License v1.0**. Puedes instalar Supay en tus servidores, modificarlo e integrarlo en tu propio ERP o POS, incluso para venderlo. Lo que **no** puedes es ofrecer Supay como un servicio de facturación para terceros que compita con Supay. Ver la [licencia completa](/licencia/licencia). En self-hosted, tú eres responsable de la seguridad, los respaldos y los datos.

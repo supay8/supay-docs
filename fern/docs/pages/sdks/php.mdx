@@ -4,7 +4,7 @@ subtitle: "Instala el SDK, emite una factura y maneja el resultado."
 description: "Guía del SDK de Supay para PHP: instalación, emisión, consultas, paginación, errores y opciones."
 ---
 
-El SDK `supay/supay` funciona con PHP 8.1 o superior. Necesita un cliente HTTP compatible con PSR-18; el más común es Guzzle, por eso se instala junto al SDK.
+El SDK [`supay/supay`](https://packagist.org/packages/supay/supay) funciona con PHP 8.1 o superior. Necesita un cliente HTTP compatible con PSR-18; el más común es Guzzle, por eso se instala junto al SDK.
 
 ## Instalación
 
@@ -13,10 +13,6 @@ El SDK `supay/supay` funciona con PHP 8.1 o superior. Necesita un cliente HTTP c
 composer require supay/supay guzzlehttp/guzzle
 ```
 {/* </snippet> */}
-
-<Callout intent="info">
-  El paquete aún no está publicado. Mientras tanto, usa el código de `sdks/php` del repositorio de la documentación.
-</Callout>
 
 ## Configura el cliente
 
@@ -217,4 +213,4 @@ Las respuestas son objetos con getters: `$invoice->getId()`, `$invoice->getStatu
 | `$supay->system` | `health` |
 {/* </snippet> */}
 
-La referencia completa de cada método, con todos sus parámetros, está en `sdks/php/reference.md`.
+La referencia completa de cada método, con todos sus parámetros, está en `sdks/php/reference.md` del repositorio de la documentación.

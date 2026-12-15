@@ -1,22 +1,27 @@
 ---
 title: "SDKs oficiales"
 subtitle: "Emite facturas desde tu lenguaje favorito, con tipos, autocompletado y errores claros."
-description: "SDKs oficiales de Supay para TypeScript, Python, Go, Java, .NET, Ruby y PHP."
+description: "SDKs oficiales de Supay para TypeScript, Python, Go y PHP."
 hide-toc: true
 ---
 
 Los SDKs hacen lo mismo que la API REST, pero con menos código: tipos para cada campo, autocompletado en tu editor, paginación automática y errores con un formato claro. **En todos los lenguajes el cliente se llama `Supay`.**
 
-<Callout intent="info">
-  Los paquetes aún no están publicados en npm, PyPI y los demás registros. Mientras tanto, el código de cada SDK está en la carpeta `sdks/` del repositorio de la documentación, listo para compilar. Si prefieres no depender de un SDK, usa la [API REST](/docs/empezar/quickstart).
-</Callout>
+Supay tiene **4 SDKs oficiales**. Si usas otro lenguaje, llama directo a la [API REST](/docs/empezar/quickstart).
+
+| Lenguaje | Paquete | Dónde verlo |
+| --- | --- | --- |
+| TypeScript | `@supay8/sdk` | [npm](https://www.npmjs.com/package/@supay8/sdk) |
+| Python | `supay-sdk` | [PyPI](https://pypi.org/project/supay-sdk/) |
+| Go | `github.com/supay8/supay-go` | [pkg.go.dev](https://pkg.go.dev/github.com/supay8/supay-go) |
+| PHP | `supay/supay` | [Packagist](https://packagist.org/packages/supay/supay) |
 
 ## Lo que comparten todos
 
 - **Un solo nombre:** el cliente siempre es `Supay`.
 - **API key desde el entorno:** si no pasas la clave, se lee de `SUPAY_API_KEY`.
 - **Sin facturas duplicadas:** `emit`, `annul` y el resto de operaciones fiscales **nunca se reintentan solas**. Las lecturas sí se reintentan ante fallos temporales.
-- **Mismos nombres que la API:** `invoices.emit`, `invoices.get`, `siat.setup`... adaptados al estilo de cada lenguaje (`download_pdf` en Python, `EmitAsync` en .NET).
+- **Mismos nombres que la API:** `invoices.emit`, `invoices.get`, `siat.setup`... adaptados al estilo de cada lenguaje (`download_pdf` en Python, `DownloadPdf` en Go).
 
 ## Instala el SDK
 
@@ -29,7 +34,7 @@ curl --version
 ```
 
 ```typescript title="TypeScript"
-npm install supay
+npm i @supay8/sdk
 ```
 
 ```python title="Python"
@@ -38,19 +43,6 @@ pip install supay-sdk
 
 ```go title="Go"
 go get github.com/supay8/supay-go
-```
-
-```java title="Java"
-// build.gradle
-implementation("dev.supay:supay:0.1.0")
-```
-
-```csharp title=".NET"
-dotnet add package Supay
-```
-
-```ruby title="Ruby"
-bundle add supay
 ```
 
 ```php title="PHP"
@@ -94,7 +86,7 @@ curl https://api.supay.dev/v1/invoices/emit \
 ```
 
 ```typescript title="TypeScript"
-import { Supay } from "supay";
+import { Supay } from "@supay8/sdk";
 
 const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
@@ -192,102 +184,6 @@ if err != nil {
 fmt.Println(invoice.ID, invoice.Status)
 ```
 
-```java title="Java"
-import dev.supay.Supay;
-import dev.supay.types.CustomerInput;
-import dev.supay.types.DocumentType;
-import dev.supay.types.EmitInvoiceRequest;
-import dev.supay.types.Invoice;
-import dev.supay.types.InvoiceItemInput;
-import java.util.List;
-
-Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
-
-Invoice invoice = supay.invoices().emit(
-    EmitInvoiceRequest.builder()
-        .posId("POS_ID")
-        .customer(CustomerInput.builder()
-            .documentNumber("1234567")
-            .name("Cliente de prueba")
-            .documentType(DocumentType.CI)
-            .build())
-        .sector("1")
-        .items(List.of(
-            InvoiceItemInput.builder()
-                .sku("PRODUCTO-001")
-                .description("Producto de prueba")
-                .codigoProductoSin(5113100L)
-                .unidadMedida(58)
-                .quantity(1.0)
-                .price(150.0)
-                .codigoActividad("101010")
-                .build()
-        ))
-        .build()
-);
-System.out.println(invoice.getId() + " " + invoice.getStatus());
-```
-
-```csharp title=".NET"
-using SupaySdk;
-
-var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
-
-var invoice = await supay.Invoices.EmitAsync(new EmitInvoiceRequest
-{
-    PosId = "POS_ID",
-    Sector = "1",
-    Customer = new CustomerInput
-    {
-        DocumentType = DocumentType.Ci,
-        DocumentNumber = "1234567",
-        Name = "Cliente de prueba",
-    },
-    Items = new List<InvoiceItemInput>
-    {
-        new InvoiceItemInput
-        {
-            Sku = "PRODUCTO-001",
-            Description = "Producto de prueba",
-            CodigoActividad = "101010",
-            CodigoProductoSin = 5113100,
-            UnidadMedida = 58,
-            Quantity = 1,
-            Price = 150,
-        },
-    },
-});
-Console.WriteLine($"{invoice.Id} {invoice.Status}");
-```
-
-```ruby title="Ruby"
-require "supay"
-
-supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
-
-invoice = supay.invoices.emit(
-  pos_id: "POS_ID",
-  sector: "1",
-  customer: {
-    document_type: "CI",
-    document_number: "1234567",
-    name: "Cliente de prueba",
-  },
-  items: [
-    {
-      sku: "PRODUCTO-001",
-      description: "Producto de prueba",
-      codigo_actividad: "101010",
-      codigo_producto_sin: 5113100,
-      unidad_medida: 58,
-      quantity: 1,
-      price: 150,
-    },
-  ],
-)
-puts "#{invoice.id} #{invoice.status}"
-```
-
 ```php title="PHP"
 <?php
 
@@ -332,12 +228,9 @@ Elige tu lenguaje una vez: todos los ejemplos de la documentación cambian a ese
 
 Instalación, cliente, consultas, paginación, errores, opciones y la lista completa de métodos:
 
-<CardGroup cols={3}>
+<CardGroup cols={2}>
   <Card title="TypeScript" icon="fa-brands fa-js" href="/sdk/typescript">Node.js, Bun, Deno y Workers.</Card>
   <Card title="Python" icon="fa-brands fa-python" href="/sdk/python">Síncrono y asíncrono.</Card>
   <Card title="Go" icon="fa-brands fa-golang" href="/sdk/go">Con `context` y structs tipados.</Card>
-  <Card title="Java" icon="fa-brands fa-java" href="/sdk/java">Builders con campos obligatorios.</Card>
-  <Card title=".NET" icon="fa-brands fa-microsoft" href="/sdk/dotnet">C# asíncrono, .NET 8 y 9.</Card>
-  <Card title="Ruby" icon="fa-solid fa-gem" href="/sdk/ruby">Argumentos con nombre y hashes.</Card>
   <Card title="PHP" icon="fa-brands fa-php" href="/sdk/php">PHP 8.1 con Guzzle.</Card>
 </CardGroup>

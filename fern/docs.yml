@@ -87,6 +87,12 @@ settings:
   dark-mode-code: false
   language: es
 redirects:
+- source: /sdk/java
+  destination: /sdk
+- source: /sdk/dotnet
+  destination: /sdk
+- source: /sdk/ruby
+  destination: /sdk
 - source: /sectores/alquiler/42-alquiler-zf
   destination: /sectores
 - source: /sectores/compra-y-venta/35-bonificaciones
@@ -356,7 +362,6 @@ tabs:
   licencia:
     display-name: Licencia
     slug: licencia
-    hidden: true
 navigation:
 - tab: home
   layout:
@@ -489,15 +494,6 @@ navigation:
     - page: Go
       path: ./docs/pages/sdks/go.mdx
       slug: go
-    - page: Java
-      path: ./docs/pages/sdks/java.mdx
-      slug: java
-    - page: .NET
-      path: ./docs/pages/sdks/dotnet.mdx
-      slug: dotnet
-    - page: Ruby
-      path: ./docs/pages/sdks/ruby.mdx
-      slug: ruby
     - page: PHP
       path: ./docs/pages/sdks/php.mdx
       slug: php

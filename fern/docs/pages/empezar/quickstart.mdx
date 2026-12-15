@@ -26,7 +26,7 @@ Necesitas dos valores. Si no los tienes, sigue primero [Configurar tu empresa](/
     ```
 
     ```typescript title="TypeScript"
-    npm install supay
+    npm i @supay8/sdk
     ```
 
     ```python title="Python"
@@ -35,19 +35,6 @@ Necesitas dos valores. Si no los tienes, sigue primero [Configurar tu empresa](/
 
     ```go title="Go"
     go get github.com/supay8/supay-go
-    ```
-
-    ```java title="Java"
-    // build.gradle
-    implementation("dev.supay:supay:0.1.0")
-    ```
-
-    ```csharp title=".NET"
-    dotnet add package Supay
-    ```
-
-    ```ruby title="Ruby"
-    bundle add supay
     ```
 
     ```php title="PHP"
@@ -75,7 +62,7 @@ Necesitas dos valores. Si no los tienes, sigue primero [Configurar tu empresa](/
     ```
 
     ```typescript title="TypeScript"
-    import { Supay } from "supay";
+    import { Supay } from "@supay8/sdk";
 
     const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
@@ -113,34 +100,6 @@ Necesitas dos valores. Si no los tienes, sigue primero [Configurar tu empresa](/
     	log.Fatal(err)
     }
     fmt.Println(health)
-    ```
-
-    ```java title="Java"
-    import dev.supay.Supay;
-    import dev.supay.types.HealthStatus;
-
-    Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
-
-    HealthStatus health = supay.system().health();
-    System.out.println(health);
-    ```
-
-    ```csharp title=".NET"
-    using SupaySdk;
-
-    var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
-
-    var health = await supay.System.HealthAsync();
-    Console.WriteLine(health);
-    ```
-
-    ```ruby title="Ruby"
-    require "supay"
-
-    supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
-
-    health = supay.system.health
-    puts health.to_h
     ```
 
     ```php title="PHP"
@@ -192,7 +151,7 @@ Necesitas dos valores. Si no los tienes, sigue primero [Configurar tu empresa](/
     ```
 
     ```typescript title="TypeScript"
-    import { Supay } from "supay";
+    import { Supay } from "@supay8/sdk";
 
     const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
@@ -290,102 +249,6 @@ Necesitas dos valores. Si no los tienes, sigue primero [Configurar tu empresa](/
     fmt.Println(invoice.ID, invoice.Status)
     ```
 
-    ```java title="Java"
-    import dev.supay.Supay;
-    import dev.supay.types.CustomerInput;
-    import dev.supay.types.DocumentType;
-    import dev.supay.types.EmitInvoiceRequest;
-    import dev.supay.types.Invoice;
-    import dev.supay.types.InvoiceItemInput;
-    import java.util.List;
-
-    Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
-
-    Invoice invoice = supay.invoices().emit(
-        EmitInvoiceRequest.builder()
-            .posId("POS_ID")
-            .customer(CustomerInput.builder()
-                .documentNumber("1234567")
-                .name("Cliente de prueba")
-                .documentType(DocumentType.CI)
-                .build())
-            .sector("1")
-            .items(List.of(
-                InvoiceItemInput.builder()
-                    .sku("PRODUCTO-001")
-                    .description("Producto de prueba")
-                    .codigoProductoSin(5113100L)
-                    .unidadMedida(58)
-                    .quantity(1.0)
-                    .price(150.0)
-                    .codigoActividad("101010")
-                    .build()
-            ))
-            .build()
-    );
-    System.out.println(invoice.getId() + " " + invoice.getStatus());
-    ```
-
-    ```csharp title=".NET"
-    using SupaySdk;
-
-    var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
-
-    var invoice = await supay.Invoices.EmitAsync(new EmitInvoiceRequest
-    {
-        PosId = "POS_ID",
-        Sector = "1",
-        Customer = new CustomerInput
-        {
-            DocumentType = DocumentType.Ci,
-            DocumentNumber = "1234567",
-            Name = "Cliente de prueba",
-        },
-        Items = new List<InvoiceItemInput>
-        {
-            new InvoiceItemInput
-            {
-                Sku = "PRODUCTO-001",
-                Description = "Producto de prueba",
-                CodigoActividad = "101010",
-                CodigoProductoSin = 5113100,
-                UnidadMedida = 58,
-                Quantity = 1,
-                Price = 150,
-            },
-        },
-    });
-    Console.WriteLine($"{invoice.Id} {invoice.Status}");
-    ```
-
-    ```ruby title="Ruby"
-    require "supay"
-
-    supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
-
-    invoice = supay.invoices.emit(
-      pos_id: "POS_ID",
-      sector: "1",
-      customer: {
-        document_type: "CI",
-        document_number: "1234567",
-        name: "Cliente de prueba",
-      },
-      items: [
-        {
-          sku: "PRODUCTO-001",
-          description: "Producto de prueba",
-          codigo_actividad: "101010",
-          codigo_producto_sin: 5113100,
-          unidad_medida: 58,
-          quantity: 1,
-          price: 150,
-        },
-      ],
-    )
-    puts "#{invoice.id} #{invoice.status}"
-    ```
-
     ```php title="PHP"
     <?php
 
@@ -436,7 +299,7 @@ Necesitas dos valores. Si no los tienes, sigue primero [Configurar tu empresa](/
     | `codigoActividad`, `codigoProductoSin`, `unidadMedida` | Códigos del SIAT. Los de este ejemplo son ilustrativos: luego usarás los de [tus catálogos](/docs/operaciones-siat/sincronizacion-catalogos). |
     | `quantity`, `price` | Cantidad y precio unitario en bolivianos. |
 
-    En Python y Ruby los mismos campos se escriben en `snake_case` (`pos_id`, `document_number`); en Go y .NET, en `PascalCase` (`PosID`, `DocumentNumber`).
+    En Python los mismos campos se escriben en `snake_case` (`pos_id`, `document_number`); en Go, en `PascalCase` (`PosID`, `DocumentNumber`).
 
     No necesitas calcular totales, número de factura ni el código CUF: Supay los completa.
   </Step>
@@ -472,7 +335,7 @@ Necesitas dos valores. Si no los tienes, sigue primero [Configurar tu empresa](/
     ```
 
     ```typescript title="TypeScript"
-    import { Supay } from "supay";
+    import { Supay } from "@supay8/sdk";
     import { writeFile } from "node:fs/promises";
 
     const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
@@ -520,38 +383,6 @@ Necesitas dos valores. Si no los tienes, sigue primero [Configurar tu empresa](/
     if _, err := io.Copy(out, file); err != nil {
     	log.Fatal(err)
     }
-    ```
-
-    ```java title="Java"
-    import dev.supay.Supay;
-    import java.io.InputStream;
-    import java.nio.file.Files;
-    import java.nio.file.Paths;
-    import java.nio.file.StandardCopyOption;
-
-    Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
-
-    try (InputStream file = supay.invoices().downloadPdf("INVOICE_ID")) {
-        Files.copy(file, Paths.get("factura.pdf"), StandardCopyOption.REPLACE_EXISTING);
-    }
-    ```
-
-    ```csharp title=".NET"
-    using SupaySdk;
-
-    var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
-
-    await using var file = await supay.Invoices.DownloadPdfAsync(new DownloadPdfInvoicesRequest { Id = "INVOICE_ID" });
-    await using var output = File.Create("factura.pdf");
-    await file.CopyToAsync(output);
-    ```
-
-    ```ruby title="Ruby"
-    require "supay"
-
-    supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
-
-    File.binwrite("factura.pdf", supay.invoices.download_pdf(id: "INVOICE_ID"))
     ```
 
     ```php title="PHP"

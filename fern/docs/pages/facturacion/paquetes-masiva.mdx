@@ -29,7 +29,7 @@ curl https://api.supay.dev/v1/siat/packages/POS_ID \
 ```
 
 ```typescript title="TypeScript"
-import { Supay } from "supay";
+import { Supay } from "@supay8/sdk";
 
 const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
@@ -70,43 +70,6 @@ if err != nil {
 fmt.Println(batch)
 ```
 
-```java title="Java"
-import dev.supay.Supay;
-import dev.supay.resources.siat.requests.PackageRequest;
-import dev.supay.types.PackageResult;
-import java.util.List;
-
-Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
-
-PackageResult batch = supay.siat().sendPackage(
-    "POS_ID",
-    PackageRequest.builder().invoiceIds(List.of("INVOICE_ID")).build()
-);
-System.out.println(batch);
-```
-
-```csharp title=".NET"
-using SupaySdk;
-
-var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
-
-var batch = await supay.Siat.SendPackageAsync(new PackageRequest
-{
-    PosId = "POS_ID",
-    InvoiceIds = new List<string> { "INVOICE_ID" },
-});
-Console.WriteLine(batch);
-```
-
-```ruby title="Ruby"
-require "supay"
-
-supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
-
-batch = supay.siat.send_package(pos_id: "POS_ID", invoice_ids: ["INVOICE_ID"])
-puts batch.to_h
-```
-
 ```php title="PHP"
 <?php
 
@@ -140,7 +103,7 @@ curl -X POST https://api.supay.dev/v1/siat/packages/BATCH_ID/validate \
 ```
 
 ```typescript title="TypeScript"
-import { Supay } from "supay";
+import { Supay } from "@supay8/sdk";
 
 const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
@@ -179,34 +142,6 @@ if err != nil {
 	log.Fatal(err)
 }
 fmt.Println(batch)
-```
-
-```java title="Java"
-import dev.supay.Supay;
-import dev.supay.types.PackageResult;
-
-Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
-
-PackageResult batch = supay.siat().validatePackage("BATCH_ID");
-System.out.println(batch);
-```
-
-```csharp title=".NET"
-using SupaySdk;
-
-var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
-
-var batch = await supay.Siat.ValidatePackageAsync(new ValidatePackageSiatRequest { BatchId = "BATCH_ID" });
-Console.WriteLine(batch);
-```
-
-```ruby title="Ruby"
-require "supay"
-
-supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
-
-batch = supay.siat.validate_package(batch_id: "BATCH_ID")
-puts batch.to_h
 ```
 
 ```php title="PHP"

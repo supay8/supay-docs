@@ -4,7 +4,7 @@ subtitle: "Instala el SDK, emite una factura y maneja el resultado."
 description: "Guía del SDK de Supay para Python: instalación, emisión, consultas, paginación, errores y opciones."
 ---
 
-El SDK `supay` funciona con Python 3.10 o superior. Usa modelos de Pydantic, así que tu editor autocompleta cada campo y valida los tipos.
+El SDK [`supay-sdk`](https://pypi.org/project/supay-sdk/) funciona con Python 3.10 o superior. Se instala como `supay-sdk` y se importa como `supay`. Usa modelos de Pydantic, así que tu editor autocompleta cada campo y valida los tipos.
 
 ## Instalación
 
@@ -13,10 +13,6 @@ El SDK `supay` funciona con Python 3.10 o superior. Usa modelos de Pydantic, as�
 pip install supay-sdk
 ```
 {/* </snippet> */}
-
-<Callout intent="info">
-  El paquete aún no está publicado. Mientras tanto, usa el código de `sdks/python` del repositorio de la documentación.
-</Callout>
 
 ## Configura el cliente
 
@@ -209,4 +205,4 @@ async def estado(invoice_id: str) -> str:
 | `supay.system` | `health` |
 {/* </snippet> */}
 
-La referencia completa de cada método, con todos sus parámetros, está en `sdks/python/reference.md`.
+La referencia completa de cada método, con todos sus parámetros, está en `sdks/python/reference.md` del repositorio de la documentación.

@@ -4,19 +4,15 @@ subtitle: "Instala el SDK, emite una factura y maneja el resultado."
 description: "Guía del SDK de Supay para TypeScript: instalación, emisión, consultas, paginación, errores y opciones."
 ---
 
-El SDK `supay` funciona en Node.js 18 o superior, Bun, Deno y Cloudflare Workers. Incluye tipos para cada campo, autocompletado y paginación automática.
+El SDK [`@supay8/sdk`](https://www.npmjs.com/package/@supay8/sdk) funciona en Node.js 18 o superior, Bun, Deno y Cloudflare Workers. Incluye tipos para cada campo, autocompletado y paginación automática.
 
 ## Instalación
 
 {/* <snippet install lang=ts> */}
 ```typescript
-npm install supay
+npm i @supay8/sdk
 ```
 {/* </snippet> */}
-
-<Callout intent="info">
-  El paquete aún no está publicado. Mientras tanto, usa el código de `sdks/typescript` del repositorio de la documentación.
-</Callout>
 
 ## Configura el cliente
 
@@ -24,7 +20,7 @@ Guarda tu clave en la variable de entorno `SUPAY_API_KEY` de tu **servidor** (nu
 
 {/* <snippet client lang=ts> */}
 ```typescript
-import { Supay } from "supay";
+import { Supay } from "@supay8/sdk";
 
 const supay = new Supay({
   apiKey: process.env.SUPAY_API_KEY,
@@ -40,7 +36,7 @@ La URL elige el **servidor** de Supay. El ambiente SIAT (`PILOTO` o `PRODUCCION`
 
 {/* <snippet emit-basic lang=ts> */}
 ```typescript
-import { Supay } from "supay";
+import { Supay } from "@supay8/sdk";
 
 const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
@@ -78,7 +74,7 @@ Los campos de cada sector están en [Emitir una factura](/docs/facturacion/emiti
 
 {/* <snippet status-switch lang=ts> */}
 ```typescript
-import { Supay } from "supay";
+import { Supay } from "@supay8/sdk";
 
 const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
@@ -111,7 +107,7 @@ Qué significa cada estado: [Consultar y descargar](/docs/facturacion/consultar-
 
 {/* <snippet download-pdf lang=ts> */}
 ```typescript
-import { Supay } from "supay";
+import { Supay } from "@supay8/sdk";
 import { writeFile } from "node:fs/promises";
 
 const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
@@ -127,7 +123,7 @@ await writeFile("factura.pdf", Buffer.from(await file.arrayBuffer()));
 
 {/* <snippet list-invoices lang=ts> */}
 ```typescript
-import { Supay } from "supay";
+import { Supay } from "@supay8/sdk";
 
 const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
@@ -145,7 +141,7 @@ Todos los errores de la API son `SupayError`, con `statusCode` y `body`. Este ej
 
 {/* <snippet handle-errors lang=ts> */}
 ```typescript
-import { Supay, SupayError } from "supay";
+import { Supay, SupayError } from "@supay8/sdk";
 
 const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
@@ -170,7 +166,7 @@ Cada método acepta opciones como segundo argumento: `timeoutInSeconds` (60 por 
 
 {/* <snippet call-options lang=ts> */}
 ```typescript
-import { Supay } from "supay";
+import { Supay } from "@supay8/sdk";
 
 const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
@@ -186,7 +182,7 @@ Las lecturas se reintentan solas ante fallos temporales. Las operaciones que cre
 Todos los tipos de la API están en el namespace `SupayApi`, por si quieres declarar tus propias funciones con ellos:
 
 ```typescript
-import type { SupayApi } from "supay";
+import type { SupayApi } from "@supay8/sdk";
 
 function totalDeLineas(items: SupayApi.InvoiceItemInput[]): number {
   return items.reduce((suma, item) => suma + item.quantity * item.price, 0);
@@ -206,4 +202,4 @@ function totalDeLineas(items: SupayApi.InvoiceItemInput[]): number {
 | `supay.system` | `health` |
 {/* </snippet> */}
 
-La referencia completa de cada método, con todos sus parámetros, está en `sdks/typescript/reference.md`.
+La referencia completa de cada método, con todos sus parámetros, está en `sdks/typescript/reference.md` del repositorio de la documentación.

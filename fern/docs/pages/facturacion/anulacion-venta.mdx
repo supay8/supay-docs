@@ -21,7 +21,7 @@ En los ejemplos, reemplaza `INVOICE_ID` por el `id` de la factura que quieres an
     ```
 
     ```typescript title="TypeScript"
-    import { Supay } from "supay";
+    import { Supay } from "@supay8/sdk";
 
     const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
@@ -62,34 +62,6 @@ En los ejemplos, reemplaza `INVOICE_ID` por el `id` de la factura que quieres an
     fmt.Println(motivos)
     ```
 
-    ```java title="Java"
-    import dev.supay.Supay;
-    import dev.supay.types.SiatCatalogResult;
-
-    Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
-
-    SiatCatalogResult motivos = supay.siat().getCatalog("motivoAnulacion");
-    System.out.println(motivos);
-    ```
-
-    ```csharp title=".NET"
-    using SupaySdk;
-
-    var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
-
-    var motivos = await supay.Siat.GetCatalogAsync(new GetCatalogSiatRequest { Tipo = "motivoAnulacion" });
-    Console.WriteLine(motivos);
-    ```
-
-    ```ruby title="Ruby"
-    require "supay"
-
-    supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
-
-    motivos = supay.siat.get_catalog(tipo: "motivoAnulacion")
-    puts motivos.to_h
-    ```
-
     ```php title="PHP"
     <?php
 
@@ -120,7 +92,7 @@ En los ejemplos, reemplaza `INVOICE_ID` por el `id` de la factura que quieres an
     ```
 
     ```typescript title="TypeScript"
-    import { Supay } from "supay";
+    import { Supay } from "@supay8/sdk";
 
     const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
@@ -161,38 +133,6 @@ En los ejemplos, reemplaza `INVOICE_ID` por el `id` de la factura que quieres an
     fmt.Println(invoice.ID, invoice.Status)
     ```
 
-    ```java title="Java"
-    import dev.supay.Supay;
-    import dev.supay.resources.invoices.requests.AnnulRequest;
-    import dev.supay.types.Invoice;
-
-    Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
-
-    Invoice invoice = supay.invoices().annul(
-        "INVOICE_ID",
-        AnnulRequest.builder().codigoMotivo(1).build()
-    );
-    System.out.println(invoice.getId() + " " + invoice.getStatus());
-    ```
-
-    ```csharp title=".NET"
-    using SupaySdk;
-
-    var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
-
-    var invoice = await supay.Invoices.AnnulAsync(new AnnulRequest { Id = "INVOICE_ID", CodigoMotivo = 1 });
-    Console.WriteLine($"{invoice.Id} {invoice.Status}");
-    ```
-
-    ```ruby title="Ruby"
-    require "supay"
-
-    supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
-
-    invoice = supay.invoices.annul(id: "INVOICE_ID", codigo_motivo: 1)
-    puts "#{invoice.id} #{invoice.status}"
-    ```
-
     ```php title="PHP"
     <?php
 
@@ -231,7 +171,7 @@ curl -X POST https://api.supay.dev/v1/invoices/INVOICE_ID/annul/revert \
 ```
 
 ```typescript title="TypeScript"
-import { Supay } from "supay";
+import { Supay } from "@supay8/sdk";
 
 const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
@@ -270,34 +210,6 @@ if err != nil {
 	log.Fatal(err)
 }
 fmt.Println(invoice.ID, invoice.Status)
-```
-
-```java title="Java"
-import dev.supay.Supay;
-import dev.supay.types.Invoice;
-
-Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
-
-Invoice invoice = supay.invoices().revertAnnul("INVOICE_ID");
-System.out.println(invoice.getId() + " " + invoice.getStatus());
-```
-
-```csharp title=".NET"
-using SupaySdk;
-
-var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
-
-var invoice = await supay.Invoices.RevertAnnulAsync(new RevertAnnulInvoicesRequest { Id = "INVOICE_ID" });
-Console.WriteLine($"{invoice.Id} {invoice.Status}");
-```
-
-```ruby title="Ruby"
-require "supay"
-
-supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
-
-invoice = supay.invoices.revert_annul(id: "INVOICE_ID")
-puts "#{invoice.id} #{invoice.status}"
 ```
 
 ```php title="PHP"

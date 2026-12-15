@@ -15,7 +15,7 @@ curl https://api.supay.dev/v1/pos \
 ```
 
 ```typescript title="TypeScript"
-import { Supay } from "supay";
+import { Supay } from "@supay8/sdk";
 
 const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
@@ -54,34 +54,6 @@ if err != nil {
 	log.Fatal(err)
 }
 fmt.Println(pointsOfSale)
-```
-
-```java title="Java"
-import dev.supay.Supay;
-import dev.supay.types.PointOfSaleList;
-
-Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
-
-PointOfSaleList pointsOfSale = supay.pos().list();
-System.out.println(pointsOfSale);
-```
-
-```csharp title=".NET"
-using SupaySdk;
-
-var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
-
-var pointsOfSale = await supay.Pos.ListAsync(new ListPosRequest());
-Console.WriteLine(pointsOfSale);
-```
-
-```ruby title="Ruby"
-require "supay"
-
-supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
-
-points_of_sale = supay.pos.list
-puts points_of_sale.to_h
 ```
 
 ```php title="PHP"
@@ -148,7 +120,7 @@ curl https://api.supay.dev/v1/pos \
 ```
 
 ```typescript title="TypeScript"
-import { Supay } from "supay";
+import { Supay } from "@supay8/sdk";
 
 const supay = new Supay({
   apiKey: process.env.SUPAY_API_KEY,
@@ -181,36 +153,6 @@ client := client.New(
 	option.WithAPIKey(os.Getenv("SUPAY_API_KEY")),
 	// Solo si usas tu propio servidor (por defecto, Supay Cloud):
 	option.WithBaseURL("http://localhost:8081"),
-)
-```
-
-```java title="Java"
-import dev.supay.Supay;
-
-Supay supay = Supay.builder()
-    .apiKey(System.getenv("SUPAY_API_KEY"))
-    // Solo si usas tu propio servidor (por defecto, Supay Cloud):
-    .url("http://localhost:8081")
-    .build();
-```
-
-```csharp title=".NET"
-using SupaySdk;
-
-var supay = new Supay(
-    Environment.GetEnvironmentVariable("SUPAY_API_KEY"),
-    // Solo si usas tu propio servidor (por defecto, Supay Cloud):
-    new ClientOptions { BaseUrl = "http://localhost:8081" }
-);
-```
-
-```ruby title="Ruby"
-require "supay"
-
-supay = Supay.new(
-  api_key: ENV.fetch("SUPAY_API_KEY"),
-  # Solo si usas tu propio servidor (por defecto, Supay Cloud):
-  base_url: "http://localhost:8081",
 )
 ```
 
