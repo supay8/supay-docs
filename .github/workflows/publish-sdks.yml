@@ -59,6 +59,8 @@ jobs:
         working-directory: sdks/typescript
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@v4
         with:
           package_json_file: sdks/typescript/package.json
@@ -76,17 +78,26 @@ jobs:
             echo "::notice::$name@$version ya está en npm, se salta."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
-      - if: steps.v.outputs.skip != 'true'
+      - name: Instalar dependencias
+        if: steps.v.outputs.skip != 'true'
         run: pnpm install --frozen-lockfile
-      - if: steps.v.outputs.skip != 'true'
+      - name: Compilar SDK
+        if: steps.v.outputs.skip != 'true'
         run: pnpm build
+      - name: Verificar auth
+        if: steps.v.outputs.skip != 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          test -n "$NODE_AUTH_TOKEN" && echo "NODE_AUTH_TOKEN presente" || echo "NODE_AUTH_TOKEN vacio"
+          npm whoami || true
       - name: Publicar en npm
         if: steps.v.outputs.skip != 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           npm install -g npm@latest
           npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
   python:
     if: github.event_name == 'push' || inputs.sdk == 'todos' || inputs.sdk == 'python'
