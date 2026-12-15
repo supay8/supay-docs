@@ -127,6 +127,8 @@ jobs:
     environment: sdks
     steps:
       - uses: actions/checkout@v4
+        with: 
+          persist-credentials: false
       - uses: actions/setup-go@v5
         with:
           go-version-file: sdks/go/go.mod
@@ -157,6 +159,8 @@ jobs:
     environment: sdks
     steps:
       - uses: actions/checkout@v4
+        with: 
+          persist-credentials: false
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.3"
