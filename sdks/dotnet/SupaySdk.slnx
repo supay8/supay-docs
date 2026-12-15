@@ -1,4 +1,0 @@
-<Solution>
-  <Project Path="src/SupaySdk.Test/SupaySdk.Test.csproj" />
-  <Project Path="src/SupaySdk/SupaySdk.csproj" />
-</Solution>
