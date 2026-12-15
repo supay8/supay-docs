@@ -1,51 +1,240 @@
 ---
 title: "Claves de acceso"
-subtitle: "Cómo identificar a tu empresa y dar acceso a tu integración."
-description: "Cómo identificar a tu empresa y dar acceso a tu integración."
+subtitle: "Cómo se identifica tu código ante Supay y cómo proteger tu API key."
+description: "Cómo se identifica tu código ante Supay y cómo proteger tu API key."
 ---
 
-Una **API key** es una clave que identifica a tu empresa al usar Supay. Tu sistema la envía en la cabecera `X-API-Key` de cada solicitud de negocio.
+Para facturar, tu código envía la **API key** en la cabecera `X-API-Key` de cada solicitud. Los SDKs lo hacen solos: leen la clave de la variable de entorno `SUPAY_API_KEY`.
 
-```bash
-curl --fail-with-body "$BASE/v1/pos" \
-  -H "X-API-Key: $KEY"
+{/* <snippet list-pos> */}
+<CodeBlocks>
+
+```bash title="cURL"
+curl https://api.supay.dev/v1/pos \
+  -H "X-API-Key: $SUPAY_API_KEY"
 ```
 
-`BASE` es la URL de tu API y `KEY` la clave que recibiste al [configurar la empresa](/docs/empezar/onboarding).
+```typescript title="TypeScript"
+import { Supay } from "supay";
 
-## Dos accesos con propósitos distintos
+const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
-### Clave de integración: X-API-Key
+const pointsOfSale = await supay.pos.list();
+console.log(pointsOfSale);
+```
 
-Úsala para emitir, consultar facturas y trabajar con los recursos de la empresa. Cada clave pertenece a una empresa; los identificadores que uses deben pertenecer a esa misma empresa.
+```python title="Python"
+import os
 
-La clave se obtiene con `POST /v1/companies/{id}/api-keys`. El valor `apiKey` se muestra una sola vez al crearla. Guarda la clave en la configuración privada de tu servidor, fuera del código público y del navegador de tus clientes.
+from supay import Supay
 
-### Sesión de usuario: Bearer token
+supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
 
-Úsala para administrar tu acceso: por ejemplo, crear una empresa o generar sus claves. La cabecera es `Authorization: Bearer <accessToken>`.
+points_of_sale = supay.pos.list()
+print(points_of_sale)
+```
 
-En instalaciones con autenticación local, inicia sesión con `POST /v1/auth/login`. Si la instancia usa otro mecanismo de sesión, sigue el acceso configurado por su administrador.
+```go title="Go"
+import (
+	"context"
+	"fmt"
+	"log"
+	"os"
 
-Al usar una sesión en rutas de negocio, añade `X-Company-ID` para elegir una empresa de la que seas miembro. Las rutas `/v1/companies/{id}/...` ya incluyen esa selección en la URL.
+	supay "github.com/supay8/supay-go"
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
 
-## Si usas TypeScript
+ctx := context.Background()
+client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
 
-```typescript
-import { Supay } from "@supay/sdk";
+pointsOfSale, err := client.Pos.List(ctx, &supay.ListPosRequest{})
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(pointsOfSale)
+```
+
+```java title="Java"
+import dev.supay.Supay;
+import dev.supay.types.PointOfSaleList;
+
+Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+PointOfSaleList pointsOfSale = supay.pos().list();
+System.out.println(pointsOfSale);
+```
+
+```csharp title=".NET"
+using SupaySdk;
+
+var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+var pointsOfSale = await supay.Pos.ListAsync(new ListPosRequest());
+Console.WriteLine(pointsOfSale);
+```
+
+```ruby title="Ruby"
+require "supay"
+
+supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+points_of_sale = supay.pos.list
+puts points_of_sale.to_h
+```
+
+```php title="PHP"
+<?php
+
+use Supay\Supay;
+
+$supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+$pointsOfSale = $supay->pos->list();
+echo $pointsOfSale, PHP_EOL;
+```
+
+</CodeBlocks>
+{/* </snippet> */}
+
+## API key o sesión: ¿cuál uso?
+
+| | API key | Sesión de usuario |
+| --- | --- | --- |
+| **Para qué** | Tu integración: emitir, consultar, anular, configurar puntos de venta. | Una persona: crear empresas y generar claves. |
+| **Cabecera** | `X-API-Key: <clave>` | `Authorization: Bearer <accessToken>` |
+| **Se obtiene con** | `POST /v1/companies/{id}/api-keys` | `POST /v1/auth/login` |
+| **Acceso** | Una sola empresa. | Todas las empresas de las que eres miembro. |
+
+**En tu código usa siempre la API key.** La sesión es para el panel y para la configuración inicial.
+
+Si usas una sesión en rutas de facturación, agrega `X-Company-ID` para indicar con qué empresa trabajas. Las rutas `/v1/companies/{id}/...` ya la llevan en la URL.
+
+## Tipos de clave
+
+- **`sup_test_…`**: funciona solo en tu [sandbox personal](/sandbox). Ideal para programar.
+- **`sup_live_…`**: funciona en una empresa real, esté en PILOTO o en PRODUCCION.
+
+Cada clave pertenece a **una sola empresa**: no puede ver datos de otra. Si una empresa necesita varias integraciones, crea una clave para cada una.
+
+## Protege tu clave
+
+<Callout intent="warning">
+  La API key permite facturar en nombre de tu empresa. Trátala como una contraseña.
+</Callout>
+
+- ✅ Guárdala en una variable de entorno de tu **servidor** (`SUPAY_API_KEY` en tu `.env`).
+- ❌ No la pongas en el frontend, en una app móvil ni en el navegador: cualquiera podría verla.
+- ❌ No la subas a Git. Agrega `.env` a tu `.gitignore`.
+- Se muestra **una sola vez** al crearla. Si la pierdes, crea otra.
+
+```bash
+# .env (en tu servidor, nunca en el repositorio)
+SUPAY_API_KEY=sup_test_...
+SUPAY_POS_ID=ID_DEL_PUNTO_DE_VENTA
+```
+
+## En tu código
+
+Pasa la clave al crear el cliente, leyéndola de la variable de entorno. Si usas tu propio servidor, agrega también su URL:
+
+{/* <snippet client> */}
+<CodeBlocks>
+
+```bash title="cURL"
+curl https://api.supay.dev/v1/pos \
+  -H "X-API-Key: $SUPAY_API_KEY"
+```
+
+```typescript title="TypeScript"
+import { Supay } from "supay";
 
 const supay = new Supay({
-  baseUrl: process.env.SUPAY_BASE_URL!,
-  apiKey: process.env.SUPAY_API_KEY!,
+  apiKey: process.env.SUPAY_API_KEY,
+  // Solo si usas tu propio servidor (por defecto, Supay Cloud):
+  baseUrl: "http://localhost:8081",
 });
 ```
 
-Consulta [Instalación y uso](/sdk/typescript) antes de ejecutar los ejemplos del SDK.
+```python title="Python"
+import os
+
+from supay import Supay
+
+supay = Supay(
+    api_key=os.environ["SUPAY_API_KEY"],
+    # Solo si usas tu propio servidor (por defecto, Supay Cloud):
+    base_url="http://localhost:8081",
+)
+```
+
+```go title="Go"
+import (
+	"os"
+
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
+
+client := client.New(
+	option.WithAPIKey(os.Getenv("SUPAY_API_KEY")),
+	// Solo si usas tu propio servidor (por defecto, Supay Cloud):
+	option.WithBaseURL("http://localhost:8081"),
+)
+```
+
+```java title="Java"
+import dev.supay.Supay;
+
+Supay supay = Supay.builder()
+    .apiKey(System.getenv("SUPAY_API_KEY"))
+    // Solo si usas tu propio servidor (por defecto, Supay Cloud):
+    .url("http://localhost:8081")
+    .build();
+```
+
+```csharp title=".NET"
+using SupaySdk;
+
+var supay = new Supay(
+    Environment.GetEnvironmentVariable("SUPAY_API_KEY"),
+    // Solo si usas tu propio servidor (por defecto, Supay Cloud):
+    new ClientOptions { BaseUrl = "http://localhost:8081" }
+);
+```
+
+```ruby title="Ruby"
+require "supay"
+
+supay = Supay.new(
+  api_key: ENV.fetch("SUPAY_API_KEY"),
+  # Solo si usas tu propio servidor (por defecto, Supay Cloud):
+  base_url: "http://localhost:8081",
+)
+```
+
+```php title="PHP"
+<?php
+
+use Supay\Supay;
+
+$supay = new Supay(
+    apiKey: getenv('SUPAY_API_KEY'),
+    // Solo si usas tu propio servidor (por defecto, Supay Cloud):
+    options: ['baseUrl' => 'http://localhost:8081'],
+);
+```
+
+</CodeBlocks>
+{/* </snippet> */}
+
+Más opciones (tiempo de espera, reintentos, errores) en [SDKs](/sdk).
 
 ## Si el acceso falla
 
-- **HTTP 401:** revisa que la clave esté presente, activa y escrita completa, o que la sesión siga vigente.
-- **HTTP 403:** comprueba que tu usuario tenga acceso a la empresa seleccionada.
-- **HTTP 404 en un recurso:** comprueba el ID y la empresa de tu clave.
+- **401:** la clave falta, está incompleta o fue desactivada. O tu sesión expiró.
+- **403:** tu usuario no pertenece a esa empresa.
+- **404:** el ID no existe **o es de otra empresa**: tu clave solo ve su propia empresa.
 
-Continúa con [Sandbox](/sandbox) o [Errores y soluciones](/docs/referencia/errores).
+Más en [Errores y soluciones](/docs/referencia/errores).

@@ -4,7 +4,7 @@ subtitle: "Recupera el flujo de las facturas OFFLINE y consulta el resultado de 
 description: "Recupera el flujo de las facturas OFFLINE y consulta el resultado de cada documento."
 ---
 
-Un paquete agrupa facturas existentes para enviarlas al SIAT. Esta guía se enfoca en recuperar las emisiones que quedaron en contingencia.
+**En simple:** un paquete envía al SIAT, de una vez, las facturas que quedaron `OFFLINE` durante un corte de conexión. No crea facturas nuevas: envía las que ya existen.
 
 ## Antes de enviar
 
@@ -12,28 +12,216 @@ Necesitas un punto de venta configurado, el evento de contingencia correspondien
 
 ## Envía las facturas existentes
 
-Con `BASE`, `KEY` y `POS` de [Configurar tu empresa](/docs/empezar/onboarding):
+Reemplaza `POS_ID` por tu punto de venta e `INVOICE_ID` por las facturas `OFFLINE` (puedes poner varias en la lista):
 
-```bash
-curl --fail-with-body -X POST "$BASE/v1/siat/packages/$POS" \
-  -H "X-API-Key: $KEY" \
+{/* <snippet send-package> */}
+<CodeBlocks>
+
+```bash title="cURL"
+curl https://api.supay.dev/v1/siat/packages/POS_ID \
+  -H "X-API-Key: $SUPAY_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"invoiceIds":["<ID_DE_LA_FACTURA_OFFLINE>"]}'
+  -d '{
+    "invoiceIds": [
+      "INVOICE_ID"
+    ]
+  }'
 ```
+
+```typescript title="TypeScript"
+import { Supay } from "supay";
+
+const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+const batch = await supay.siat.sendPackage({ posId: "POS_ID", invoiceIds: ["INVOICE_ID"] });
+console.log(batch);
+```
+
+```python title="Python"
+import os
+
+from supay import Supay
+
+supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
+
+batch = supay.siat.send_package(pos_id="POS_ID", invoice_ids=["INVOICE_ID"])
+print(batch)
+```
+
+```go title="Go"
+import (
+	"context"
+	"fmt"
+	"log"
+	"os"
+
+	supay "github.com/supay8/supay-go"
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
+
+ctx := context.Background()
+client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+batch, err := client.Siat.SendPackage(ctx, &supay.PackageRequest{PosID: "POS_ID", InvoiceIDs: []string{"INVOICE_ID"}})
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(batch)
+```
+
+```java title="Java"
+import dev.supay.Supay;
+import dev.supay.resources.siat.requests.PackageRequest;
+import dev.supay.types.PackageResult;
+import java.util.List;
+
+Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+PackageResult batch = supay.siat().sendPackage(
+    "POS_ID",
+    PackageRequest.builder().invoiceIds(List.of("INVOICE_ID")).build()
+);
+System.out.println(batch);
+```
+
+```csharp title=".NET"
+using SupaySdk;
+
+var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+var batch = await supay.Siat.SendPackageAsync(new PackageRequest
+{
+    PosId = "POS_ID",
+    InvoiceIds = new List<string> { "INVOICE_ID" },
+});
+Console.WriteLine(batch);
+```
+
+```ruby title="Ruby"
+require "supay"
+
+supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+batch = supay.siat.send_package(pos_id: "POS_ID", invoice_ids: ["INVOICE_ID"])
+puts batch.to_h
+```
+
+```php title="PHP"
+<?php
+
+use Supay\Siat\Requests\PackageRequest;
+use Supay\Supay;
+
+$supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+$batch = $supay->siat->sendPackage(
+    'POS_ID',
+    new PackageRequest(['invoiceIds' => ['INVOICE_ID']]),
+);
+echo $batch, PHP_EOL;
+```
+
+</CodeBlocks>
+{/* </snippet> */}
 
 Envía IDs de la misma empresa y punto de venta. Evita valores nulos o repetidos. Si omites `invoiceIds`, el flujo puede seleccionar las facturas pendientes automáticamente; utiliza IDs explícitos cuando necesites controlar qué incluye el envío.
 
 ## Consulta la validación del paquete
 
-Guarda `batchId` de la respuesta y utilízalo para consultar la validación:
+Guarda el `batchId` de la respuesta y úsalo en lugar de `BATCH_ID`:
 
-```bash
-export BATCH="<BATCH_ID_RECIBIDO>"
-curl --fail-with-body -X POST "$BASE/v1/siat/packages/$BATCH/validate" \
-  -H "X-API-Key: $KEY" \
-  -H "Content-Type: application/json" \
-  -d '{}'
+{/* <snippet validate-package> */}
+<CodeBlocks>
+
+```bash title="cURL"
+curl -X POST https://api.supay.dev/v1/siat/packages/BATCH_ID/validate \
+  -H "X-API-Key: $SUPAY_API_KEY"
 ```
+
+```typescript title="TypeScript"
+import { Supay } from "supay";
+
+const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+const batch = await supay.siat.validatePackage({ batchId: "BATCH_ID" });
+console.log(batch);
+```
+
+```python title="Python"
+import os
+
+from supay import Supay
+
+supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
+
+batch = supay.siat.validate_package(batch_id="BATCH_ID")
+print(batch)
+```
+
+```go title="Go"
+import (
+	"context"
+	"fmt"
+	"log"
+	"os"
+
+	supay "github.com/supay8/supay-go"
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
+
+ctx := context.Background()
+client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+batch, err := client.Siat.ValidatePackage(ctx, &supay.ValidatePackageSiatRequest{BatchID: "BATCH_ID"})
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(batch)
+```
+
+```java title="Java"
+import dev.supay.Supay;
+import dev.supay.types.PackageResult;
+
+Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+PackageResult batch = supay.siat().validatePackage("BATCH_ID");
+System.out.println(batch);
+```
+
+```csharp title=".NET"
+using SupaySdk;
+
+var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+var batch = await supay.Siat.ValidatePackageAsync(new ValidatePackageSiatRequest { BatchId = "BATCH_ID" });
+Console.WriteLine(batch);
+```
+
+```ruby title="Ruby"
+require "supay"
+
+supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+batch = supay.siat.validate_package(batch_id: "BATCH_ID")
+puts batch.to_h
+```
+
+```php title="PHP"
+<?php
+
+use Supay\Supay;
+
+$supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+$batch = $supay->siat->validatePackage('BATCH_ID');
+echo $batch, PHP_EOL;
+```
+
+</CodeBlocks>
+{/* </snippet> */}
 
 `SENT` indica que el documento pasó al flujo de lote, pero no sustituye el resultado final de cada factura. Consulta los documentos por su ID y revisa `ACCEPTED`, `OBSERVED` o `REJECTED` según la respuesta.
 

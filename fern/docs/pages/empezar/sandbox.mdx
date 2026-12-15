@@ -1,27 +1,53 @@
 ---
 title: "Sandbox"
-subtitle: "Tu espacio para aprender y probar la integración con el ambiente PILOTO del SIAT."
-description: "Tu espacio para aprender y probar la integración con el ambiente PILOTO del SIAT."
+subtitle: "Tu espacio para probar sin miedo: nada de lo que emitas aquí es una factura real."
+description: "Tu espacio para probar sin miedo: nada de lo que emitas aquí es una factura real."
 ---
 
-<div className="supay-sandbox-banner"><span className="supay-pilot">AMBIENTE PILOTO</span><h2>Prueba el flujo completo.<br />Entiende cada resultado.</h2><p>Configura tu empresa de pruebas, envía un documento y revisa su estado antes de preparar una integración de producción.</p></div>
+<div className="supay-sandbox-banner"><span className="supay-pilot">AMBIENTE DE PRUEBAS</span><h2>Prueba el flujo completo.<br />Entiende cada resultado.</h2><p>Emite, consulta, anula y provoca errores a propósito antes de facturar de verdad.</p></div>
 
-## Qué significa sandbox en Supay
+## Dos formas de probar
 
-En esta guía, **sandbox** es el flujo de pruebas con una empresa configurada en `PILOTO`. Puedes ensayar el envío de documentos y el manejo de respuestas con la misma estructura de la API.
+| | Sandbox personal | Empresa en PILOTO |
+| --- | --- | --- |
+| **Qué es** | Un simulador de Supay. No se conecta al SIAT. | Tu empresa real conectada al SIAT de pruebas. |
+| **Necesitas NIT y certificado** | No | Sí |
+| **Clave** | Empieza con `sup_test_` | Empieza con `sup_live_` (es una empresa real, aunque esté en PILOTO) |
+| **Ideal para** | Aprender la API y programar tu integración. | Validar con el SIAT antes de producción. |
+| **El PDF dice** | «SIN VALIDEZ FISCAL» | Documento de prueba de PILOTO |
+
+Recomendación: **empieza con el sandbox personal** para escribir tu código y pasa a **PILOTO** cuando quieras validar con el SIAT.
 
 <Callout intent="info">
-  Una factura aceptada en PILOTO es un documento de prueba. El sandbox requiere una instancia de Supay y la configuración SIAT correspondiente; no es un simulador que funcione sin credenciales.
+  Ninguna de las dos genera facturas con validez fiscal. Tu código es el mismo en ambos casos: solo cambian la API key y el `posId`.
 </Callout>
 
-## Prepara tu ambiente
+## Sandbox personal
+
+Disponible si tu instancia de Supay tiene panel web. Cada usuario tiene uno propio, separado de sus empresas.
 
 <Steps>
-  <Step title="Consigue la dirección de tu API">
-    Usa la URL que te haya proporcionado la persona que administra Supay. Si lo ejecutas localmente, el contrato usa `http://localhost:8081`. No se define un dominio público de sandbox en este repositorio.
+  <Step title="Ábrelo desde el panel">
+    Pulsa **Abrir Sandbox**. Supay crea una sucursal, un punto de venta, catálogos de ejemplo y códigos CUIS/CUFD simulados. No te pide NIT ni certificado.
   </Step>
-  <Step title="Configura una empresa en PILOTO">
-    Al crearla con `POST /v1/auth/companies`, incluye `"ambiente": "PILOTO"`. Revisa ese valor en la empresa antes de emitir: el nombre de tu clave o la URL no seleccionan el ambiente.
+  <Step title="Crea tu clave de prueba">
+    Genera una API key desde el panel. Empezará con `sup_test_` y solo funciona dentro de tu sandbox.
+  </Step>
+  <Step title="Emite">
+    Copia el `posId` del sandbox y sigue [Tu primera factura](/docs/empezar/quickstart) con esa clave.
+  </Step>
+  <Step title="Prueba los casos difíciles">
+    En el panel puedes elegir cómo responderá el simulador: **aceptar**, **rechazar** o **SIAT no disponible**. Así pruebas que tu sistema maneja rechazos y contingencias sin esperar a que pasen de verdad.
+  </Step>
+</Steps>
+
+## Empresa en PILOTO
+
+Usa este camino para validar contra el SIAT real de pruebas.
+
+<Steps>
+  <Step title="Crea la empresa con ambiente PILOTO">
+    Incluye `"ambiente": "PILOTO"` al crearla. La URL de la API o el nombre de la clave **no** cambian el ambiente: lo define la empresa.
 
     ```json
     {
@@ -31,30 +57,21 @@ En esta guía, **sandbox** es el flujo de pruebas con una empresa configurada en
     }
     ```
 
-    Sigue [Configurar tu empresa](/docs/empezar/onboarding) para crear su clave, sucursal y punto de venta. Usa las credenciales y el certificado que correspondan a tu configuración de pruebas.
+    Sigue [Configurar tu empresa](/docs/empezar/onboarding) para la clave, la sucursal, el punto de venta y las credenciales SIAT.
   </Step>
-  <Step title="Comprueba la preparación">
-    Ejecuta `POST /v1/setup` con tu `posId`. Revisa `errors` y `readiness`: `readiness.ready` debe ser `true`. Comprueba también el perfil de tu sector y los códigos de tus productos.
+  <Step title="Comprueba que está lista">
+    Ejecuta `POST /v1/setup` con tu `posId`. `readiness.ready` debe ser `true`.
   </Step>
-  <Step title="Envía y consulta tu documento">
-    Sigue [Tu primera factura](/docs/empezar/quickstart), guarda su `id` y consulta el estado. Después repite el flujo con el [sector que necesitas](/sectores).
+  <Step title="Emite y consulta">
+    Sigue [Tu primera factura](/docs/empezar/quickstart) y luego repite con [tu sector](/sectores). Completa la [lista de pruebas](/sandbox/pruebas).
   </Step>
 </Steps>
 
-## Lo que puedes comprobar
+## Pasar a producción
 
-- Que tu clave permite acceder a la empresa correcta.
-- Que los datos obligatorios se envían y los errores se entienden.
-- Que sabes distinguir una factura aceptada, observada, rechazada o pendiente.
-- Que tu sistema conserva el ID y consulta una factura sin crear otra.
-- Que puedes recuperar XML y PDF cuando estén disponibles.
-- Que los ajustes referencian una factura de la misma empresa y cliente.
-
-## Al preparar producción
-
-El contrato admite `PILOTO` y `PRODUCCION`. El cambio requiere la habilitación y configuración SIAT de producción de tu empresa. Completar pruebas o cambiar la URL no otorga esa habilitación. Revisa credenciales, certificado, punto de venta y catálogos del ambiente de destino con quien administra tu integración.
+El ambiente `PRODUCCION` requiere que tu empresa esté **habilitada por Impuestos Nacionales** y configurada con sus credenciales y certificado de producción. Terminar las pruebas o cambiar de URL no te habilita automáticamente. Revisa credenciales, certificado, punto de venta y catálogos con quien administra tu integración.
 
 <CardGroup cols={2}>
-  <Card title="Crear mi primera factura" icon="arrow-right" href="/docs/empezar/quickstart">Un ejemplo explicado, desde la conexión hasta el resultado.</Card>
-  <Card title="Abrir la lista de pruebas" icon="list-check" href="/sandbox/pruebas">Casos para verificar tu integración en PILOTO.</Card>
+  <Card title="Crear mi primera factura" icon="arrow-right" href="/docs/empezar/quickstart">Copia, pega y ejecuta.</Card>
+  <Card title="Abrir la lista de pruebas" icon="list-check" href="/sandbox/pruebas">Lo que debes comprobar antes de producción.</Card>
 </CardGroup>

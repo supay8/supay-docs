@@ -1,75 +1,359 @@
 ---
 title: "Emitir una factura"
-subtitle: "Entiende qué datos enviar, qué completa Supay y qué hacer después."
-description: "Entiende qué datos enviar, qué completa Supay y qué hacer después."
+subtitle: "Todos los campos que puedes enviar, cuáles son obligatorios y qué completa Supay por ti."
+description: "Todos los campos que puedes enviar, cuáles son obligatorios y qué completa Supay por ti."
 ---
 
-Para emitir, envía una solicitud a **`POST /v1/invoices/emit`**. Esta operación valida los datos, crea el documento y gestiona su emisión. No requiere crear un borrador ni llamar a un preview antes.
+Para emitir hay **una sola operación**: `POST /v1/invoices/emit`. Valida los datos, crea la factura y la envía al SIAT en la misma llamada. No necesitas crear un borrador antes.
 
-## Qué debes tener preparado
+¿Es tu primera vez? Empieza por [Tu primera factura](/docs/empezar/quickstart). Esta página es la referencia completa.
 
-Una API key, un punto de venta configurado y los catálogos listos. Para aprender, utiliza [Sandbox](/sandbox). Si es tu primera vez, comienza con el [ejemplo completo](/docs/empezar/quickstart).
+## La factura más simple
 
-## Cómo se organiza la solicitud
+Solo `posId` y `customer` son obligatorios, más los `items` que vendes:
 
-- **`posId`:** el ID del punto de venta que emite la factura.
-- **`customer`:** nombre y documento del cliente. Envíalos en cada factura; no envíes `customer.id`.
-- **`items`:** productos o servicios, con descripción, códigos, cantidades y precios.
-- **`sector`:** el código del documento como texto, por ejemplo `"1"` para Compra-Venta.
-- **`data`:** información adicional que exige el sector para la factura completa.
-- **`items[].data`:** información adicional de un producto o servicio, cuando corresponda.
+{/* <snippet emit-basic> */}
+<CodeBlocks>
 
-Supay completa los datos fiscales comunes según la configuración y la emisión, como el emisor, la numeración, el CUF y los totales. Elige tu documento en [Sectores](/sectores) para ver los datos específicos.
-
-## Ejemplo de Compra-Venta
-
-El siguiente ejemplo muestra una unidad de un producto a Bs 150. Cambia el punto de venta, el cliente y los códigos por los de tu empresa. Los códigos del ejemplo son ilustrativos.
-
-```json
-{
-  "posId": "<ID_DEL_PUNTO_DE_VENTA>",
-  "sector": "1",
-  "customer": {
-    "documentType": "ci",
-    "documentNumber": "1234567",
-    "name": "Cliente de prueba"
-  },
-  "items": [{
-    "sku": "PRODUCTO-001",
-    "description": "Producto de prueba",
-    "codigoActividad": "101010",
-    "codigoProductoSin": 5113100,
-    "unidadMedida": 58,
-    "quantity": 1,
-    "price": 150
-  }]
-}
-```
-
-Guárdalo como `factura.json` y envíalo con las variables de la [guía inicial](/docs/empezar/quickstart):
-
-```bash
-curl --fail-with-body -X POST "$BASE/v1/invoices/emit" \
-  -H "X-API-Key: $KEY" \
+```bash title="cURL"
+curl https://api.supay.dev/v1/invoices/emit \
+  -H "X-API-Key: $SUPAY_API_KEY" \
   -H "Content-Type: application/json" \
-  --data-binary @factura.json
+  -d '{
+    "posId": "POS_ID",
+    "sector": "1",
+    "customer": {
+      "documentType": "CI",
+      "documentNumber": "1234567",
+      "name": "Cliente de prueba"
+    },
+    "items": [
+      {
+        "sku": "PRODUCTO-001",
+        "description": "Producto de prueba",
+        "codigoActividad": "101010",
+        "codigoProductoSin": 5113100,
+        "unidadMedida": 58,
+        "quantity": 1,
+        "price": 150
+      }
+    ]
+  }'
 ```
 
-## Opciones de pago y ajustes
+```typescript title="TypeScript"
+import { Supay } from "supay";
 
-Si envías `payment`, incluye sus tres campos: `methodCode`, `currencyCode` y `exchangeRate`. Los códigos deben salir de los catálogos correspondientes a tu empresa.
+const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
-`invoiceType` usa `sale` de forma predeterminada. Educación utiliza `education`. Las [notas de ajuste](/sectores/notas) utilizan `credit_note` y `referenceInvoiceId`; el sector 24 también exige `layout`.
+const invoice = await supay.invoices.emit({
+  posId: "POS_ID",
+  sector: "1",
+  customer: {
+    documentType: "CI",
+    documentNumber: "1234567",
+    name: "Cliente de prueba",
+  },
+  items: [
+    {
+      sku: "PRODUCTO-001",
+      description: "Producto de prueba",
+      codigoActividad: "101010",
+      codigoProductoSin: 5113100,
+      unidadMedida: 58,
+      quantity: 1,
+      price: 150,
+    },
+  ],
+});
+console.log(invoice.id, invoice.status);
+```
 
-## Después de enviar
+```python title="Python"
+import os
 
-Guarda `id`, `status` y `cuf` cuando esté disponible. Un HTTP `200` indica que la API respondió, pero debes leer `status` para conocer el resultado del documento.
+from supay import Supay, CustomerInput, InvoiceItemInput
+
+supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
+
+invoice = supay.invoices.emit(
+    pos_id="POS_ID",
+    sector="1",
+    customer=CustomerInput(
+        document_type="CI",
+        document_number="1234567",
+        name="Cliente de prueba",
+    ),
+    items=[
+        InvoiceItemInput(
+            sku="PRODUCTO-001",
+            description="Producto de prueba",
+            codigo_actividad="101010",
+            codigo_producto_sin=5113100,
+            unidad_medida=58,
+            quantity=1,
+            price=150,
+        ),
+    ],
+)
+print(invoice.id, invoice.status)
+```
+
+```go title="Go"
+import (
+	"context"
+	"fmt"
+	"log"
+	"os"
+
+	supay "github.com/supay8/supay-go"
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
+
+ctx := context.Background()
+client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+invoice, err := client.Invoices.Emit(ctx, &supay.EmitInvoiceRequest{
+	PosID:  "POS_ID",
+	Sector: supay.String("1"),
+	Customer: &supay.CustomerInput{
+		DocumentType:   supay.DocumentTypeCi.Ptr(),
+		DocumentNumber: "1234567",
+		Name:           "Cliente de prueba",
+	},
+	Items: []*supay.InvoiceItemInput{
+		{
+			Sku:               "PRODUCTO-001",
+			Description:       "Producto de prueba",
+			CodigoActividad:   supay.String("101010"),
+			CodigoProductoSin: 5113100,
+			UnidadMedida:      58,
+			Quantity:          1,
+			Price:             150,
+		},
+	},
+})
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(invoice.ID, invoice.Status)
+```
+
+```java title="Java"
+import dev.supay.Supay;
+import dev.supay.types.CustomerInput;
+import dev.supay.types.DocumentType;
+import dev.supay.types.EmitInvoiceRequest;
+import dev.supay.types.Invoice;
+import dev.supay.types.InvoiceItemInput;
+import java.util.List;
+
+Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+Invoice invoice = supay.invoices().emit(
+    EmitInvoiceRequest.builder()
+        .posId("POS_ID")
+        .customer(CustomerInput.builder()
+            .documentNumber("1234567")
+            .name("Cliente de prueba")
+            .documentType(DocumentType.CI)
+            .build())
+        .sector("1")
+        .items(List.of(
+            InvoiceItemInput.builder()
+                .sku("PRODUCTO-001")
+                .description("Producto de prueba")
+                .codigoProductoSin(5113100L)
+                .unidadMedida(58)
+                .quantity(1.0)
+                .price(150.0)
+                .codigoActividad("101010")
+                .build()
+        ))
+        .build()
+);
+System.out.println(invoice.getId() + " " + invoice.getStatus());
+```
+
+```csharp title=".NET"
+using SupaySdk;
+
+var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+var invoice = await supay.Invoices.EmitAsync(new EmitInvoiceRequest
+{
+    PosId = "POS_ID",
+    Sector = "1",
+    Customer = new CustomerInput
+    {
+        DocumentType = DocumentType.Ci,
+        DocumentNumber = "1234567",
+        Name = "Cliente de prueba",
+    },
+    Items = new List<InvoiceItemInput>
+    {
+        new InvoiceItemInput
+        {
+            Sku = "PRODUCTO-001",
+            Description = "Producto de prueba",
+            CodigoActividad = "101010",
+            CodigoProductoSin = 5113100,
+            UnidadMedida = 58,
+            Quantity = 1,
+            Price = 150,
+        },
+    },
+});
+Console.WriteLine($"{invoice.Id} {invoice.Status}");
+```
+
+```ruby title="Ruby"
+require "supay"
+
+supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+invoice = supay.invoices.emit(
+  pos_id: "POS_ID",
+  sector: "1",
+  customer: {
+    document_type: "CI",
+    document_number: "1234567",
+    name: "Cliente de prueba",
+  },
+  items: [
+    {
+      sku: "PRODUCTO-001",
+      description: "Producto de prueba",
+      codigo_actividad: "101010",
+      codigo_producto_sin: 5113100,
+      unidad_medida: 58,
+      quantity: 1,
+      price: 150,
+    },
+  ],
+)
+puts "#{invoice.id} #{invoice.status}"
+```
+
+```php title="PHP"
+<?php
+
+use Supay\Supay;
+use Supay\Types\CustomerInput;
+use Supay\Types\EmitInvoiceRequest;
+use Supay\Types\InvoiceItemInput;
+
+$supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+$invoice = $supay->invoices->emit(
+    new EmitInvoiceRequest([
+        'posId' => 'POS_ID',
+        'sector' => '1',
+        'customer' => new CustomerInput([
+            'documentType' => 'CI',
+            'documentNumber' => '1234567',
+            'name' => 'Cliente de prueba',
+        ]),
+        'items' => [
+            new InvoiceItemInput([
+                'sku' => 'PRODUCTO-001',
+                'description' => 'Producto de prueba',
+                'codigoActividad' => '101010',
+                'codigoProductoSin' => 5113100,
+                'unidadMedida' => 58,
+                'quantity' => 1,
+                'price' => 150,
+            ]),
+        ],
+    ]),
+);
+echo $invoice->getId(), ' ', $invoice->getStatus(), PHP_EOL;
+```
+
+</CodeBlocks>
+{/* </snippet> */}
+
+**Qué completa Supay por ti:** los datos del emisor, el número de factura, el CUF, los totales, la firma y el envío al SIAT. Tú solo describes la venta.
+
+## Campos de la factura
+
+| Campo | ¿Obligatorio? | Qué enviar |
+| --- | --- | --- |
+| `posId` | Sí | ID del punto de venta que emite. |
+| `customer` | Sí | Datos del cliente. Ver abajo. |
+| `items` | Sí* | Lista de productos o servicios. Ver abajo. |
+| `sector` | No | Tipo de factura como texto: `"1"` Compra-Venta, `"11"` Educación, etc. Por defecto `"auto"`. Recomendado: envíalo siempre. [Ver sectores](/sectores). |
+| `data` | Según sector | Datos extra que pide tu sector (por ejemplo, el periodo en un alquiler). |
+| `payment` | No | Método de pago y moneda. Ver abajo. |
+| `invoiceType` | No | `sale` por defecto. Educación usa `education`; las notas, `credit_note`. |
+| `referenceInvoiceId` | Solo notas | ID de la factura original que ajusta una [nota](/sectores/notas). |
+| `layout` | Solo sector 24 | Formato de la [nota de crédito-débito](/sectores/notas/credito-debito). |
+
+\* Las notas de ajuste pueden omitir `items` para copiar las líneas de la factura original.
 
 <Callout intent="warning">
-  Cada emisión crea una factura nueva. Si no recibes una respuesta clara, busca la factura existente antes de repetir. Si ya tienes su ID, consulta ese mismo documento.
+  **No inventes campos.** Si envías un campo que no existe (o lo escribes mal, como `qty` en vez de `quantity`), la API lo **rechaza** con un error `400` que indica cuál es. Así un error de escritura nunca pasa desapercibido.
 </Callout>
 
+### El cliente: `customer`
+
+| Campo | ¿Obligatorio? | Qué enviar |
+| --- | --- | --- |
+| `documentType` | No | `ci` (por defecto), `nit`, `cex` (extranjero), `pasaporte` u `otro`. |
+| `documentNumber` | Sí | Número del documento, como texto. |
+| `name` | Sí | Nombre o razón social. |
+| `complement` | No | Complemento del CI, si tiene. |
+| `email` | No | Correo del cliente. |
+
+Envía los datos del cliente en **cada factura**. No envíes `customer.id`: Supay reconoce al cliente por su documento.
+
+### Los productos: `items[]`
+
+| Campo | ¿Obligatorio? | Qué enviar |
+| --- | --- | --- |
+| `sku` | Sí | Tu código interno del producto. |
+| `description` | Sí | Descripción que aparecerá en la factura. |
+| `codigoProductoSin` | Sí | Código del producto en el catálogo SIAT (número). |
+| `unidadMedida` | Sí | Código de unidad de medida del SIAT (número). |
+| `quantity` | Sí | Cantidad. Mayor a 0. |
+| `price` | Sí | Precio unitario. |
+| `codigoActividad` | Casi siempre | Actividad económica (texto). Puedes omitirlo si tu empresa tiene una actividad principal configurada. |
+| `discount` | No | Descuento de la línea. |
+| `data` | Según sector | Datos extra por línea (por ejemplo, número de serie). |
+
+¿De dónde salen los códigos SIAT? De [los catálogos de tu empresa](/docs/operaciones-siat/sincronizacion-catalogos). Los del ejemplo son ilustrativos.
+
+### El pago: `payment`
+
+Si no lo envías, se usa efectivo en bolivianos. Si lo envías, incluye **los tres** campos:
+
+```json
+"payment": { "methodCode": 1, "currencyCode": 1, "exchangeRate": 1 }
+```
+
+Los códigos de método de pago y moneda salen de los catálogos.
+
+## Qué te devuelve
+
+La factura completa. Lo importante:
+
+- **`id`**: guárdalo siempre. Lo usas para consultar, descargar y anular.
+- **`status`**: el resultado (`ACCEPTED`, `REJECTED`, `OFFLINE`…). [Qué significa cada uno](/docs/facturacion/consultar-descargar#estados-de-una-factura).
+- **`cuf`**: el código fiscal, cuando el SIAT lo asigna.
+- **Cabecera `Location`**: la URL para consultar la factura.
+
+<Callout intent="warning">
+  Cada llamada a `emit` crea una factura **nueva**: no hay reintento seguro automático. Si no recibes una respuesta clara, [busca la factura antes de repetir](/docs/facturacion/consultar-descargar#si-no-recibiste-respuesta). Si un error trae `error.invoiceId`, la factura ya existe.
+</Callout>
+
+## Casos especiales
+
+- **Factura de otro sector:** agrega `sector` y los campos de `data` que pide. Cada [guía de sector](/sectores) trae un ejemplo completo.
+- **Nota de crédito-débito o por descuentos:** usa `referenceInvoiceId` con el ID de la factura original. [Ver notas](/sectores/notas).
+- **Sector 30 (boletos aéreos):** no se emite aquí; usa el envío masivo `POST /v1/siat/bulk/{posId}`.
+
 <CardGroup cols={2}>
-  <Card title="Consultar y descargar" icon="download" href="/docs/facturacion/consultar-descargar">Lee los estados y recupera el XML o PDF disponible.</Card>
-  <Card title="Ver mi sector" icon="grid-2" href="/sectores">Encuentra el ejemplo específico para tu documento.</Card>
+  <Card title="Consultar y descargar" icon="download" href="/docs/facturacion/consultar-descargar">Estados, PDF y XML.</Card>
+  <Card title="Ver mi sector" icon="grid-2" href="/sectores">El ejemplo para tu tipo de factura.</Card>
 </CardGroup>

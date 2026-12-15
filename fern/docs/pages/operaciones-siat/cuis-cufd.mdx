@@ -4,20 +4,116 @@ subtitle: "Los códigos que preparan tu punto de venta para emitir."
 description: "Los códigos que preparan tu punto de venta para emitir."
 ---
 
-**CUIS** es el Código Único de Inicio de Sistema y **CUFD** es el Código Único de Facturación Diaria. Forman parte de la habilitación SIAT de tu punto de venta.
+**En simple:** son dos "permisos" que el SIAT le da a tu punto de venta para poder facturar.
 
-La forma recomendada de preparar el punto de venta es el **setup**: solicita CUIS, sincroniza catálogos y solicita CUFD en una operación.
+- **CUIS** (Código Único de Inicio de Sistema): habilita al punto de venta. Dura meses.
+- **CUFD** (Código Único de Facturación Diaria): se renueva cada día.
+
+Supay los pide y los renueva por ti. Solo necesitas ejecutar el **setup** una vez al crear el punto de venta.
+
+El **setup** hace todo en una sola llamada: pide el CUIS, descarga los catálogos y pide el CUFD.
 
 ## Ejecuta el setup
 
-Con las variables de [Configurar tu empresa](/docs/empezar/onboarding):
+Reemplaza `POS_ID` por el ID de tu punto de venta ([cómo obtenerlo](/docs/empezar/onboarding)):
 
-```bash
-curl --fail-with-body -X POST "$BASE/v1/setup" \
-  -H "X-API-Key: $KEY" \
+{/* <snippet setup> */}
+<CodeBlocks>
+
+```bash title="cURL"
+curl https://api.supay.dev/v1/setup \
+  -H "X-API-Key: $SUPAY_API_KEY" \
   -H "Content-Type: application/json" \
-  -d "{\"posId\":\"$POS\"}"
+  -d '{
+    "posId": "POS_ID"
+  }'
 ```
+
+```typescript title="TypeScript"
+import { Supay } from "supay";
+
+const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+const setup = await supay.siat.setup({ posId: "POS_ID" });
+console.log(setup);
+```
+
+```python title="Python"
+import os
+
+from supay import Supay
+
+supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
+
+setup = supay.siat.setup(pos_id="POS_ID")
+print(setup)
+```
+
+```go title="Go"
+import (
+	"context"
+	"fmt"
+	"log"
+	"os"
+
+	supay "github.com/supay8/supay-go"
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
+
+ctx := context.Background()
+client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+setup, err := client.Siat.Setup(ctx, &supay.SetupRequest{PosID: "POS_ID"})
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(setup)
+```
+
+```java title="Java"
+import dev.supay.Supay;
+import dev.supay.resources.siat.requests.SetupRequest;
+import dev.supay.types.SetupResult;
+
+Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+SetupResult setup = supay.siat().setup(SetupRequest.builder().posId("POS_ID").build());
+System.out.println(setup);
+```
+
+```csharp title=".NET"
+using SupaySdk;
+
+var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+var setup = await supay.Siat.SetupAsync(new SetupRequest { PosId = "POS_ID" });
+Console.WriteLine(setup);
+```
+
+```ruby title="Ruby"
+require "supay"
+
+supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+setup = supay.siat.setup(pos_id: "POS_ID")
+puts setup.to_h
+```
+
+```php title="PHP"
+<?php
+
+use Supay\Siat\Requests\SetupRequest;
+use Supay\Supay;
+
+$supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+$setup = $supay->siat->setup(new SetupRequest(['posId' => 'POS_ID']));
+echo $setup, PHP_EOL;
+```
+
+</CodeBlocks>
+{/* </snippet> */}
 
 ## Cómo saber si está listo
 
@@ -29,11 +125,196 @@ Un setup incompleto no se resuelve repitiendo la emisión. Revisa las credencial
 
 ## Operaciones específicas
 
-Para diagnosticar o solicitar los códigos por separado, el contrato incluye:
+Para diagnosticar o pedir un código por separado, sin repetir todo el setup:
 
-- `POST /v1/siat/cuis/{posId}`: solicitar CUIS.
-- `POST /v1/siat/cufd/{posId}`: solicitar CUFD; requiere CUIS previo.
+**Pedir un CUIS nuevo**
 
-Usa la API key de la empresa y un cuerpo JSON `{}` cuando corresponda. Revisa la vigencia que devuelve el servicio; no asumas que un código antiguo sigue vigente.
+{/* <snippet request-cuis> */}
+<CodeBlocks>
+
+```bash title="cURL"
+curl -X POST https://api.supay.dev/v1/siat/cuis/POS_ID \
+  -H "X-API-Key: $SUPAY_API_KEY"
+```
+
+```typescript title="TypeScript"
+import { Supay } from "supay";
+
+const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+const cuis = await supay.siat.requestCuis({ posId: "POS_ID" });
+console.log(cuis);
+```
+
+```python title="Python"
+import os
+
+from supay import Supay
+
+supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
+
+cuis = supay.siat.request_cuis(pos_id="POS_ID")
+print(cuis)
+```
+
+```go title="Go"
+import (
+	"context"
+	"fmt"
+	"log"
+	"os"
+
+	supay "github.com/supay8/supay-go"
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
+
+ctx := context.Background()
+client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+cuis, err := client.Siat.RequestCuis(ctx, &supay.RequestCuisSiatRequest{PosID: "POS_ID"})
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(cuis)
+```
+
+```java title="Java"
+import dev.supay.Supay;
+import dev.supay.types.CuisResult;
+
+Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+CuisResult cuis = supay.siat().requestCuis("POS_ID");
+System.out.println(cuis);
+```
+
+```csharp title=".NET"
+using SupaySdk;
+
+var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+var cuis = await supay.Siat.RequestCuisAsync(new RequestCuisSiatRequest { PosId = "POS_ID" });
+Console.WriteLine(cuis);
+```
+
+```ruby title="Ruby"
+require "supay"
+
+supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+cuis = supay.siat.request_cuis(pos_id: "POS_ID")
+puts cuis.to_h
+```
+
+```php title="PHP"
+<?php
+
+use Supay\Supay;
+
+$supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+$cuis = $supay->siat->requestCuis('POS_ID');
+echo $cuis, PHP_EOL;
+```
+
+</CodeBlocks>
+{/* </snippet> */}
+
+**Pedir un CUFD nuevo** (requiere un CUIS vigente)
+
+{/* <snippet request-cufd> */}
+<CodeBlocks>
+
+```bash title="cURL"
+curl -X POST https://api.supay.dev/v1/siat/cufd/POS_ID \
+  -H "X-API-Key: $SUPAY_API_KEY"
+```
+
+```typescript title="TypeScript"
+import { Supay } from "supay";
+
+const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+const cufd = await supay.siat.requestCufd({ posId: "POS_ID" });
+console.log(cufd);
+```
+
+```python title="Python"
+import os
+
+from supay import Supay
+
+supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
+
+cufd = supay.siat.request_cufd(pos_id="POS_ID")
+print(cufd)
+```
+
+```go title="Go"
+import (
+	"context"
+	"fmt"
+	"log"
+	"os"
+
+	supay "github.com/supay8/supay-go"
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
+
+ctx := context.Background()
+client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+cufd, err := client.Siat.RequestCufd(ctx, &supay.RequestCufdSiatRequest{PosID: "POS_ID"})
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(cufd)
+```
+
+```java title="Java"
+import dev.supay.Supay;
+import dev.supay.types.CufdResult;
+
+Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+CufdResult cufd = supay.siat().requestCufd("POS_ID");
+System.out.println(cufd);
+```
+
+```csharp title=".NET"
+using SupaySdk;
+
+var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+var cufd = await supay.Siat.RequestCufdAsync(new RequestCufdSiatRequest { PosId = "POS_ID" });
+Console.WriteLine(cufd);
+```
+
+```ruby title="Ruby"
+require "supay"
+
+supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+cufd = supay.siat.request_cufd(pos_id: "POS_ID")
+puts cufd.to_h
+```
+
+```php title="PHP"
+<?php
+
+use Supay\Supay;
+
+$supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+$cufd = $supay->siat->requestCufd('POS_ID');
+echo $cufd, PHP_EOL;
+```
+
+</CodeBlocks>
+{/* </snippet> */}
+
+Revisa la vigencia que devuelve el servicio; no asumas que un código antiguo sigue vigente.
 
 Continúa con [Tu primera factura](/docs/empezar/quickstart).

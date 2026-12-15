@@ -1,0 +1,223 @@
+---
+title: "Usar Supay desde Java"
+subtitle: "Instala el SDK, emite una factura y maneja el resultado."
+description: "Guía del SDK de Supay para Java: instalación, emisión, consultas, paginación, errores y opciones."
+---
+
+El SDK funciona con Java 8 o superior (los ejemplos usan `List.of` y `Map.of`, de Java 9). Cada petición se arma con un builder.
+
+## Instalación
+
+{/* <snippet install lang=java> */}
+```java
+// build.gradle
+implementation("dev.supay:supay:0.1.0")
+```
+{/* </snippet> */}
+
+<Callout intent="info">
+  El paquete aún no está publicado. Mientras tanto, usa el código de `sdks/java` del repositorio de la documentación.
+</Callout>
+
+## Configura el cliente
+
+Guarda tu clave en la variable de entorno `SUPAY_API_KEY` de tu **servidor** (nunca en el frontend ni en el código) y pásala al crear el cliente. Si usas tu propio servidor, agrega también su URL:
+
+{/* <snippet client lang=java> */}
+```java
+import dev.supay.Supay;
+
+Supay supay = Supay.builder()
+    .apiKey(System.getenv("SUPAY_API_KEY"))
+    // Solo si usas tu propio servidor (por defecto, Supay Cloud):
+    .url("http://localhost:8081")
+    .build();
+```
+{/* </snippet> */}
+
+La URL elige el **servidor** de Supay. El ambiente SIAT (`PILOTO` o `PRODUCCION`) lo define tu empresa, no la URL.
+
+## Emite una factura
+
+{/* <snippet emit-basic lang=java> */}
+```java
+import dev.supay.Supay;
+import dev.supay.types.CustomerInput;
+import dev.supay.types.DocumentType;
+import dev.supay.types.EmitInvoiceRequest;
+import dev.supay.types.Invoice;
+import dev.supay.types.InvoiceItemInput;
+import java.util.List;
+
+Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+Invoice invoice = supay.invoices().emit(
+    EmitInvoiceRequest.builder()
+        .posId("POS_ID")
+        .customer(CustomerInput.builder()
+            .documentNumber("1234567")
+            .name("Cliente de prueba")
+            .documentType(DocumentType.CI)
+            .build())
+        .sector("1")
+        .items(List.of(
+            InvoiceItemInput.builder()
+                .sku("PRODUCTO-001")
+                .description("Producto de prueba")
+                .codigoProductoSin(5113100L)
+                .unidadMedida(58)
+                .quantity(1.0)
+                .price(150.0)
+                .codigoActividad("101010")
+                .build()
+        ))
+        .build()
+);
+System.out.println(invoice.getId() + " " + invoice.getStatus());
+```
+{/* </snippet> */}
+
+<Callout intent="warning">
+  `invoices().emit` **nunca se reintenta automáticamente**, porque cada llamada crea una factura nueva. Si no recibes respuesta, busca la factura con `invoices().list` antes de repetir.
+</Callout>
+
+Los campos de cada sector están en [Emitir una factura](/docs/facturacion/emitir-factura) y en la [guía de tu sector](/sectores).
+
+## Consulta y descarga
+
+{/* <snippet status-switch lang=java> */}
+```java
+import dev.supay.Supay;
+import dev.supay.types.Invoice;
+
+Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+Invoice invoice = supay.invoices().get("INVOICE_ID");
+
+switch (invoice.getStatus().getEnumValue()) {
+    case ACCEPTED:
+        // Lista: guarda id y cuf.
+        break;
+    case OBSERVED:
+    case REJECTED:
+        // Muestra los mensajes al usuario.
+        break;
+    case OFFLINE:
+        // Contingencia: se enviará en un paquete.
+        break;
+    case PENDING:
+    case SENDING:
+    case SENT:
+        // Todavía no: vuelve a consultar más tarde.
+        break;
+    case CANCELLED:
+        // Anulada.
+        break;
+    default:
+        break;
+}
+```
+{/* </snippet> */}
+
+Qué significa cada estado: [Consultar y descargar](/docs/facturacion/consultar-descargar#estados-de-una-factura). Para guardar el PDF:
+
+{/* <snippet download-pdf lang=java> */}
+```java
+import dev.supay.Supay;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+
+Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+try (InputStream file = supay.invoices().downloadPdf("INVOICE_ID")) {
+    Files.copy(file, Paths.get("factura.pdf"), StandardCopyOption.REPLACE_EXISTING);
+}
+```
+{/* </snippet> */}
+
+## Lista facturas
+
+`invoices().list` recorre todas las páginas por ti:
+
+{/* <snippet list-invoices lang=java> */}
+```java
+import dev.supay.Supay;
+import dev.supay.resources.invoices.requests.ListInvoicesRequest;
+import dev.supay.types.Invoice;
+
+Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+for (Invoice invoice : supay.invoices().list(
+    ListInvoicesRequest.builder()
+        .posId("POS_ID")
+        .status("PENDING,OFFLINE")
+        .limit(20)
+        .build()
+)) {
+    System.out.println(invoice.getId() + " " + invoice.getStatus());
+}
+```
+{/* </snippet> */}
+
+## Maneja los errores
+
+Los errores de la API son `SupayApiException`, con `statusCode()` y `body()`. Este ejemplo consulta un ID que no existe, así que responde `404`:
+
+{/* <snippet handle-errors lang=java> */}
+```java
+import dev.supay.Supay;
+import dev.supay.core.SupayApiException;
+import dev.supay.types.Invoice;
+
+Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+try {
+    Invoice invoice = supay.invoices().get("ID_QUE_NO_EXISTE");
+    System.out.println(invoice.getStatus());
+} catch (SupayApiException e) {
+    System.out.println(e.statusCode() + " " + e.body()); // 404 {error={code=..., message=...}}
+}
+```
+{/* </snippet> */}
+
+Dentro del cuerpo, decide con `error.code`. Si viene `error.invoiceId`, la factura ya existe: consúltala en lugar de emitir otra. [Ver todos los errores](/docs/referencia/errores).
+
+## Opciones por llamada
+
+Pasa `RequestOptions` como último argumento para cambiar el tiempo de espera de una llamada. Los reintentos se configuran en el cliente: `Supay.builder().maxRetries(1).build()`.
+
+{/* <snippet call-options lang=java> */}
+```java
+import dev.supay.Supay;
+import dev.supay.core.RequestOptions;
+import dev.supay.types.Invoice;
+
+Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+Invoice invoice = supay.invoices().get("INVOICE_ID", RequestOptions.builder().timeout(30).build());
+System.out.println(invoice.getStatus());
+```
+{/* </snippet> */}
+
+Las lecturas se reintentan solas ante fallos temporales. Las operaciones que crean o cambian documentos fiscales (`emit`, `annul`, paquetes…) nunca se reintentan.
+
+## Builders
+
+Los builders piden primero los campos obligatorios, en orden; después puedes agregar los opcionales en cualquier orden. Si falta uno obligatorio, el código no compila. Así un error de datos aparece en tu editor y no en producción.
+
+## Métodos disponibles
+
+{/* <snippet methods lang=java> */}
+| Recurso | Métodos |
+| --- | --- |
+| `supay.invoices()` | `create`, `list`, `emit`, `listSectors`, `emitDraft`, `get`, `getSiatStatus`, `annul`, `revertAnnul`, `downloadXml`, `downloadPdf` |
+| `supay.siat()` | `setup`, `requestCuis`, `requestCufd`, `syncCatalogs`, `registerEvent`, `sendPackage`, `validatePackage`, `sendBulk`, `validateBulk`, `listCatalogs`, `getCatalog` |
+| `supay.catalogs()` | `getReadiness`, `searchProducts`, `getEmissionBootstrap` |
+| `supay.pos()` | `create`, `list`, `get`, `update`, `delete` |
+| `supay.branches()` | `create`, `list`, `get`, `update`, `delete` |
+| `supay.system()` | `health` |
+{/* </snippet> */}
+
+La referencia completa de cada método, con todos sus parámetros, está en `sdks/java/reference.md`.

@@ -1,0 +1,241 @@
+---
+title: "Instalar Supay en tu servidor"
+subtitle: "Levanta tu propia instancia de Supay (API, panel web y base de datos) con un solo comando de Docker."
+description: "Guía paso a paso para instalar Supay self-hosted en tu propio servidor con Docker Compose."
+---
+
+**En simple:** en vez de usar Supay Cloud (`https://api.supay.dev`), corres Supay en tu propio servidor. Tus facturas, certificados y datos se quedan en tu infraestructura. Todo lo demás de esta documentación funciona igual: solo cambias la URL de la API por la tuya.
+
+<Callout intent="info">
+  Este modo se llama **self-hosted**. Sirve en cualquier lugar donde corra Docker: un VPS, un servidor de tu oficina, o tu cuenta de AWS, Google Cloud o Azure.
+</Callout>
+
+## Qué se instala
+
+Un solo `docker compose` levanta tres piezas:
+
+| Pieza | Qué hace | Dónde queda |
+| --- | --- | --- |
+| **API** (`api`) | El motor de Supay: emite, firma y envía facturas al SIAT. | `http://localhost:8081` |
+| **Panel web** (`frontend`) | El dashboard para crear tu cuenta, empresa, API keys y ver facturas. | `http://localhost:3000` |
+| **Base de datos** (`postgres`) | PostgreSQL 16. Guarda empresas, facturas, CUIS/CUFD, etc. | Solo dentro del servidor |
+
+Los PDF y XML de las facturas se guardan en disco, en un volumen de Docker llamado `filedata`.
+
+## Antes de comenzar
+
+| Necesitas | Para qué | Cómo comprobarlo |
+| --- | --- | --- |
+| Un servidor Linux con **Docker** y **Docker Compose v2** | Correr Supay | `docker compose version` |
+| **Salida a internet** desde el servidor | Supay habla con el SIAT por internet. Sin esto no se puede facturar. | `curl -sI https://pilotosiatservicios.impuestos.gob.bo/v2` |
+| `git` y `openssl` | Descargar el código y generar claves | `git --version && openssl version` |
+| El **código de sistema** que te da Impuestos Nacionales (`SIAT_CODIGO_SISTEMA`) | Identifica tu instalación ante el SIAT | Lo obtienes al registrar tu sistema en el SIN |
+
+Recursos recomendados: 2 CPU y 2 GB de RAM. Por defecto Supay limita la API a 512 MB, la base de datos a 1 GB y el panel a 128 MB.
+
+<Callout intent="warning">
+  El certificado digital (`.p12`) y el token delegado de tu empresa **no** van en el servidor. Se cargan después, por empresa, desde el panel o la API. Ver [Configurar tu empresa](/docs/empezar/onboarding).
+</Callout>
+
+## Instalación
+
+<Steps>
+  <Step title="Descarga el código">
+    ```bash
+    git clone https://github.com/brandsrx/supay.git
+    cd supay
+    ```
+  </Step>
+  <Step title="Crea el archivo de configuración">
+    **Qué hace:** copia el ejemplo con todas las variables a `backend/.env`, que es el archivo que lee la API.
+
+    ```bash
+    cp backend/.env.example backend/.env
+    ```
+  </Step>
+  <Step title="Genera tus claves secretas">
+    **Qué hace:** crea tres claves aleatorias. Ejecuta cada comando y copia el resultado:
+
+    ```bash
+    openssl rand -base64 48   # para JWT_SECRET
+    openssl rand -base64 32   # para ENCRYPTION_KEY
+    openssl rand -base64 48   # para STORAGE_SIGNING_SECRET
+    ```
+
+    Abre `backend/.env` y reemplaza estos valores:
+
+    ```env
+    JWT_SECRET=PEGA_AQUI_LA_PRIMERA_CLAVE
+    ENCRYPTION_KEY=PEGA_AQUI_LA_SEGUNDA_CLAVE
+    STORAGE_SIGNING_SECRET=PEGA_AQUI_LA_TERCERA_CLAVE
+    SIAT_CODIGO_SISTEMA=TU_CODIGO_DE_SISTEMA
+    SIAT_AMBIENTE=2
+    ```
+
+    | Variable | Para qué sirve |
+    | --- | --- |
+    | `JWT_SECRET` | Firma las sesiones del panel. Mínimo 32 caracteres. |
+    | `ENCRYPTION_KEY` | Cifra los certificados y tokens SIAT de cada empresa. |
+    | `STORAGE_SIGNING_SECRET` | Protege los enlaces de descarga de PDF y XML. Mínimo 32 caracteres. |
+    | `SIAT_CODIGO_SISTEMA` | Tu código de sistema del SIN. Es uno solo para toda la instalación. |
+    | `SIAT_AMBIENTE` | Ambiente por defecto: `2` = PILOTO (pruebas), `1` = producción. Déjalo en `2`. |
+
+    No toques `DATABASE_URL`: Docker Compose la configura sola.
+
+    <Callout intent="danger">
+      Guarda `ENCRYPTION_KEY` en un lugar seguro. Si la pierdes o la cambias, Supay ya no podrá leer los certificados guardados y tendrás que volver a subirlos. Nunca subas `backend/.env` a git.
+    </Callout>
+  </Step>
+  <Step title="Arranca Supay">
+    **Qué hace:** construye las imágenes, crea la base de datos, aplica las migraciones y enciende todo.
+
+    ```bash
+    docker compose --profile selfhosted up --build -d
+    ```
+
+    La primera vez tarda unos minutos.
+  </Step>
+  <Step title="Comprueba que está funcionando">
+    ```bash
+    docker compose ps
+    curl http://localhost:8081/health
+    ```
+
+    Respuesta esperada:
+
+    ```json
+    {"status":"ok","message":"Supay API running"}
+    ```
+
+    Si algo falla, mira los logs: `docker compose logs api --tail 50`. Ahí aparece el motivo exacto (por ejemplo, `JWT_SECRET es obligatorio y debe tener al menos 32 caracteres`).
+  </Step>
+  <Step title="Crea tu cuenta y tu empresa">
+    Abre `http://localhost:3000` en el navegador, regístrate y crea tu empresa en **PILOTO**. Desde el panel también generas tu API key y tu punto de venta.
+
+    ¿Prefieres la terminal? Sigue [Configurar tu empresa](/docs/empezar/onboarding) cambiando `https://api.supay.dev` por `http://localhost:8081`.
+  </Step>
+</Steps>
+
+Listo. Ya puedes emitir [tu primera factura](/docs/empezar/quickstart) contra tu propio servidor.
+
+## Usar tu servidor desde tu código
+
+Solo cambia la URL base. Todo lo demás (API key, `posId`, payloads) es igual:
+
+| Dónde | Supay Cloud | Tu servidor |
+| --- | --- | --- |
+| cURL | `https://api.supay.dev` | `http://TU_SERVIDOR:8081` |
+| SDKs | URL por defecto | Pasa tu URL al crear el cliente `Supay` |
+
+Revisa la página de [tu SDK](/sdk) para ver cómo cambiar la URL base.
+
+## Publicarlo en internet
+
+Por seguridad, Supay solo escucha en `127.0.0.1` (el propio servidor). Para que otras máquinas lo usen:
+
+1. Pon delante un proxy con HTTPS (Nginx, Caddy o Traefik) que apunte al panel (`localhost:3000`) y, si tus sistemas llaman a la API desde otras máquinas, también a la API (`localhost:8081`).
+2. Reinicia si cambiaste algo: `docker compose --profile selfhosted up -d`.
+
+El panel habla con la API por dentro (ruta `/api`), así que no necesitas configurar nada más en él.
+
+Solo si una **página web propia** (otro dominio) llama a la API directo desde el navegador, agrega ese dominio en `backend/.env`:
+
+```env
+CORS_ALLOWED_ORIGINS=https://app.miempresa.bo
+```
+
+<Callout intent="warning">
+  No publiques la base de datos ni el puerto `8081` sin HTTPS. Tu API key viaja en cada petición.
+</Callout>
+
+## Ajustes opcionales
+
+Estos valores van en un archivo `.env` en la **raíz** del proyecto (no en `backend/.env`). Hay un ejemplo en `.env.example`.
+
+| Variable | Por defecto | Para qué |
+| --- | --- | --- |
+| `PORT` | `8081` | Puerto de la API en el servidor. |
+| `FRONTEND_PORT` | `3000` | Puerto del panel. |
+| `POSTGRES_PASSWORD` | `postgres` | Contraseña de la base de datos. **Cámbiala** en un servidor real. |
+| `API_MEMORY` / `API_CPUS` | `512m` / `1.0` | Límites de la API. |
+| `POSTGRES_MEMORY` / `POSTGRES_CPUS` | `1g` / `1.0` | Límites de la base de datos. |
+
+<Callout intent="info">
+  Cambia `POSTGRES_PASSWORD` **antes** del primer arranque. Si la cambias después, PostgreSQL seguirá usando la anterior porque ya creó su volumen.
+</Callout>
+
+### Guardar PDF y XML en Cloudflare R2
+
+Por defecto se guardan en disco. Si prefieres un bucket privado de R2, en `backend/.env`:
+
+```env
+STORAGE_DRIVER=r2
+R2_ACCOUNT_ID=...
+R2_ACCESS_KEY_ID=...
+R2_SECRET_ACCESS_KEY=...
+R2_BUCKET=supay-pdfs
+```
+
+Si falta algún dato, la API no arranca y te dice cuál falta.
+
+## Respaldos
+
+Respalda **siempre las dos cosas juntas**: la base de datos y los archivos. Si solo restauras la base, tendrás facturas sin su PDF ni XML.
+
+**Base de datos** (necesita `pg_dump` instalado en el servidor):
+
+```bash
+POSTGRES_PASSWORD=TU_PASSWORD BACKUP_DIR=./backups/postgres ./scripts/self-hosted-backup.sh
+```
+
+Para hacerlo cada noche a las 2:00, agrégalo a `cron`:
+
+```cron
+0 2 * * * cd /ruta/a/supay && POSTGRES_PASSWORD='...' BACKUP_DIR=/srv/backups/supay ./scripts/self-hosted-backup.sh >> /var/log/supay-backup.log 2>&1
+```
+
+**Archivos:** copia el contenido del volumen `filedata` (o tu bucket R2) a tu sistema de respaldos.
+
+<Callout intent="warning">
+  Los respaldos contienen NITs y datos fiscales. Guárdalos con acceso restringido.
+</Callout>
+
+## Actualizar Supay
+
+```bash
+cd supay
+git pull
+docker compose --profile selfhosted up --build -d
+```
+
+Las migraciones de la base de datos se aplican solas al arrancar. Haz un respaldo antes de actualizar.
+
+## Pasar a producción
+
+El servidor no decide si facturas en pruebas o en real: eso lo define **cada empresa** (`PILOTO` o `PRODUCCION`). `SIAT_AMBIENTE` en `backend/.env` es solo el valor por defecto.
+
+Cuando ya probaste todo en PILOTO:
+
+1. Tu empresa debe estar **habilitada por Impuestos Nacionales** para producción.
+2. Configura la empresa en `PRODUCCION` con su certificado y token delegado **de producción**.
+3. Verifica que tienes respaldos automáticos y HTTPS.
+
+Más detalles en [Pasar a producción](/sandbox#pasar-a-produccion).
+
+<Callout intent="danger">
+  En producción, cada factura aceptada tiene validez fiscal real. No hagas pruebas con datos inventados.
+</Callout>
+
+## Problemas comunes
+
+| Síntoma | Causa probable | Solución |
+| --- | --- | --- |
+| La API se reinicia una y otra vez | Falta una variable obligatoria o es muy corta. | `docker compose logs api --tail 50` y corrige lo que indique. |
+| `ENCRYPTION_KEY inválida` | La clave no tiene el formato correcto. | Genérala de nuevo con `openssl rand -base64 32`. |
+| Tu web propia recibe errores de CORS | Su dominio no está en `CORS_ALLOWED_ORIGINS`. | Agrégalo en `backend/.env` y reinicia. |
+| Las facturas quedan en `OFFLINE` | El servidor no llega al SIAT. | Revisa la salida a internet. Supay las reenvía solo cuando vuelve la conexión. Ver [Si se pierde la conexión](/docs/facturacion/contingencia). |
+| No se puede pedir CUIS o CUFD | `SIAT_CODIGO_SISTEMA` vacío o incorrecto, o falta el token delegado de la empresa. | Revisa `backend/.env` y la [configuración de la empresa](/docs/empezar/onboarding). |
+
+## Licencia
+
+Puedes instalar Supay en tus servidores, modificarlo e integrarlo en tu propio ERP o POS, incluso para venderlo. Lo que **no** puedes es ofrecer Supay como un servicio de facturación para terceros que compita con Supay. Ver la [licencia completa](/licencia/licencia).

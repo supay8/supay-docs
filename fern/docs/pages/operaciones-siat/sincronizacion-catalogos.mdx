@@ -4,58 +4,572 @@ subtitle: "Encuentra los códigos válidos para tus productos, servicios y docum
 description: "Encuentra los códigos válidos para tus productos, servicios y documentos."
 ---
 
-Un catálogo es una lista de códigos que el SIAT reconoce. Los necesitas para completar actividad económica, producto o servicio, unidad de medida, moneda y método de pago.
+**En simple:** el SIAT no acepta "Celular" o "unidad" como texto libre. Cada producto, unidad de medida, moneda y método de pago tiene un **código numérico oficial**. Los catálogos son esas listas de códigos.
+
+Por ejemplo, en una factura envías `"unidadMedida": 58` en lugar de "unidad". Esta página te muestra cómo encontrar los códigos correctos para tus productos.
 
 Los códigos de los ejemplos son ilustrativos. Antes de emitir, usa los que correspondan a tu empresa y operación.
 
 ## 1. Comprueba que los catálogos estén listos
 
-Las variables `BASE`, `KEY`, `CID` y `POS` se obtienen en [Configurar tu empresa](/docs/empezar/onboarding).
+Reemplaza `COMPANY_ID` y `POS_ID` por los valores de [Configurar tu empresa](/docs/empezar/onboarding).
 
-```bash
-curl --fail-with-body "$BASE/v1/companies/$CID/catalogs/readiness?posId=$POS" \
-  -H "X-API-Key: $KEY"
+{/* <snippet readiness> */}
+<CodeBlocks>
+
+```bash title="cURL"
+curl -G https://api.supay.dev/v1/companies/COMPANY_ID/catalogs/readiness \
+  -H "X-API-Key: $SUPAY_API_KEY" \
+  -d posId=POS_ID
 ```
+
+```typescript title="TypeScript"
+import { Supay } from "supay";
+
+const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+const readiness = await supay.catalogs.getReadiness({ companyId: "COMPANY_ID", posId: "POS_ID" });
+console.log(readiness);
+```
+
+```python title="Python"
+import os
+
+from supay import Supay
+
+supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
+
+readiness = supay.catalogs.get_readiness(company_id="COMPANY_ID", pos_id="POS_ID")
+print(readiness)
+```
+
+```go title="Go"
+import (
+	"context"
+	"fmt"
+	"log"
+	"os"
+
+	supay "github.com/supay8/supay-go"
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
+
+ctx := context.Background()
+client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+readiness, err := client.Catalogs.GetReadiness(ctx, &supay.GetReadinessCatalogsRequest{
+	CompanyID: "COMPANY_ID",
+	PosID:     supay.String("POS_ID"),
+})
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(readiness)
+```
+
+```java title="Java"
+import dev.supay.Supay;
+import dev.supay.resources.catalogs.requests.GetReadinessCatalogsRequest;
+import dev.supay.types.CatalogReadiness;
+
+Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+CatalogReadiness readiness = supay.catalogs().getReadiness(
+    "COMPANY_ID",
+    GetReadinessCatalogsRequest.builder().posId("POS_ID").build()
+);
+System.out.println(readiness);
+```
+
+```csharp title=".NET"
+using SupaySdk;
+
+var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+var readiness = await supay.Catalogs.GetReadinessAsync(new GetReadinessCatalogsRequest
+{
+    CompanyId = "COMPANY_ID",
+    PosId = "POS_ID",
+});
+Console.WriteLine(readiness);
+```
+
+```ruby title="Ruby"
+require "supay"
+
+supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+readiness = supay.catalogs.get_readiness(company_id: "COMPANY_ID", pos_id: "POS_ID")
+puts readiness.to_h
+```
+
+```php title="PHP"
+<?php
+
+use Supay\Catalogs\Requests\GetReadinessCatalogsRequest;
+use Supay\Supay;
+
+$supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+$readiness = $supay->catalogs->getReadiness(
+    'COMPANY_ID',
+    new GetReadinessCatalogsRequest(['posId' => 'POS_ID']),
+);
+echo $readiness, PHP_EOL;
+```
+
+</CodeBlocks>
+{/* </snippet> */}
 
 Revisa `ready` y `missing`. Si hay datos pendientes, ejecuta el setup o la sincronización y vuelve a comprobarlos.
 
 ## 2. Sincroniza cuando haga falta
 
-```bash
-curl --fail-with-body -X POST "$BASE/v1/siat/sync/$POS" \
-  -H "X-API-Key: $KEY" \
-  -H "Content-Type: application/json" \
-  -d '{}'
+{/* <snippet sync-catalogs> */}
+<CodeBlocks>
+
+```bash title="cURL"
+curl -X POST https://api.supay.dev/v1/siat/sync/POS_ID \
+  -H "X-API-Key: $SUPAY_API_KEY"
 ```
+
+```typescript title="TypeScript"
+import { Supay } from "supay";
+
+const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+const summary = await supay.siat.syncCatalogs({ posId: "POS_ID" });
+console.log(summary);
+```
+
+```python title="Python"
+import os
+
+from supay import Supay
+
+supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
+
+summary = supay.siat.sync_catalogs(pos_id="POS_ID")
+print(summary)
+```
+
+```go title="Go"
+import (
+	"context"
+	"fmt"
+	"log"
+	"os"
+
+	supay "github.com/supay8/supay-go"
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
+
+ctx := context.Background()
+client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+summary, err := client.Siat.SyncCatalogs(ctx, &supay.SyncCatalogsSiatRequest{PosID: "POS_ID"})
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(summary)
+```
+
+```java title="Java"
+import dev.supay.Supay;
+import dev.supay.types.SyncSummary;
+
+Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+SyncSummary summary = supay.siat().syncCatalogs("POS_ID");
+System.out.println(summary);
+```
+
+```csharp title=".NET"
+using SupaySdk;
+
+var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+var summary = await supay.Siat.SyncCatalogsAsync(new SyncCatalogsSiatRequest { PosId = "POS_ID" });
+Console.WriteLine(summary);
+```
+
+```ruby title="Ruby"
+require "supay"
+
+supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+summary = supay.siat.sync_catalogs(pos_id: "POS_ID")
+puts summary.to_h
+```
+
+```php title="PHP"
+<?php
+
+use Supay\Supay;
+
+$supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+$summary = $supay->siat->syncCatalogs('POS_ID');
+echo $summary, PHP_EOL;
+```
+
+</CodeBlocks>
+{/* </snippet> */}
 
 Revisa `operations` y `errors` de la respuesta. Que la solicitud haya respondido no significa que todos los catálogos se hayan actualizado correctamente.
 
 ## 3. Busca el producto o servicio
 
-```bash
-curl --fail-with-body --get "$BASE/v1/companies/$CID/catalogs/productos-sin" \
-  -H "X-API-Key: $KEY" \
-  --data-urlencode "q=producto" \
-  --data-urlencode "codigoActividad=<ACTIVIDAD_DE_TU_EMPRESA>"
+Busca por texto (`q`) dentro de la actividad de tu empresa (`codigoActividad`). La respuesta viene por páginas; los SDKs las recorren solos.
+
+{/* <snippet search-products> */}
+<CodeBlocks>
+
+```bash title="cURL"
+curl -G https://api.supay.dev/v1/companies/COMPANY_ID/catalogs/productos-sin \
+  -H "X-API-Key: $SUPAY_API_KEY" \
+  -d q=celular \
+  -d codigoActividad=101010
 ```
+
+```typescript title="TypeScript"
+import { Supay } from "supay";
+
+const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+const products = await supay.catalogs.searchProducts({ companyId: "COMPANY_ID", q: "celular", codigoActividad: "101010" });
+
+for await (const product of products) {
+  console.log(product.codigoProductoSin, product.descripcion);
+}
+```
+
+```python title="Python"
+import os
+
+from supay import Supay
+
+supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
+
+for product in supay.catalogs.search_products(
+    company_id="COMPANY_ID",
+    q="celular",
+    codigo_actividad="101010",
+):
+    print(product.codigo_producto_sin, product.descripcion)
+```
+
+```go title="Go"
+import (
+	"context"
+	"fmt"
+	"log"
+	"os"
+
+	supay "github.com/supay8/supay-go"
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
+
+ctx := context.Background()
+client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+page, err := client.Catalogs.SearchProducts(ctx, &supay.SearchProductsCatalogsRequest{
+	CompanyID:       "COMPANY_ID",
+	Q:               supay.String("celular"),
+	CodigoActividad: supay.String("101010"),
+})
+if err != nil {
+	log.Fatal(err)
+}
+
+iter := page.Iterator()
+for iter.Next(ctx) {
+	product := iter.Current()
+	fmt.Println(product.CodigoProductoSin, product.Descripcion)
+}
+if err := iter.Err(); err != nil {
+	log.Fatal(err)
+}
+```
+
+```java title="Java"
+import dev.supay.Supay;
+import dev.supay.resources.catalogs.requests.SearchProductsCatalogsRequest;
+import dev.supay.types.SinProduct;
+
+Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+for (SinProduct product : supay.catalogs().searchProducts(
+    "COMPANY_ID",
+    SearchProductsCatalogsRequest.builder()
+        .q("celular")
+        .codigoActividad("101010")
+        .build()
+)) {
+    System.out.println(product.getCodigoProductoSin() + " " + product.getDescripcion());
+}
+```
+
+```csharp title=".NET"
+using SupaySdk;
+
+var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+var products = await supay.Catalogs.SearchProductsAsync(new SearchProductsCatalogsRequest
+{
+    CompanyId = "COMPANY_ID",
+    Q = "celular",
+    CodigoActividad = "101010",
+});
+
+await foreach (var product in products)
+{
+    Console.WriteLine($"{product.CodigoProductoSin} {product.Descripcion}");
+}
+```
+
+```ruby title="Ruby"
+require "supay"
+
+supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+supay.catalogs.search_products(
+  company_id: "COMPANY_ID",
+  q: "celular",
+  codigo_actividad: "101010",
+).each do |product|
+  puts "#{product.codigo_producto_sin} #{product.descripcion}"
+end
+```
+
+```php title="PHP"
+<?php
+
+use Supay\Catalogs\Requests\SearchProductsCatalogsRequest;
+use Supay\Supay;
+
+$supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+foreach ($supay->catalogs->searchProducts(
+    'COMPANY_ID',
+    new SearchProductsCatalogsRequest([
+        'q' => 'celular',
+        'codigoActividad' => '101010',
+    ]),
+) as $product) {
+    echo $product->getCodigoProductoSin(), ' ', $product->getDescripcion(), PHP_EOL;
+}
+```
+
+</CodeBlocks>
+{/* </snippet> */}
 
 Selecciona el `codigoProductoSin` que corresponda. Si el sector no coincide con la actividad o el producto, revisa tu configuración antes de emitir.
 
 ## 4. Reúne los códigos para la emisión
 
-```bash
-curl --fail-with-body "$BASE/v1/companies/$CID/catalogs/emision-bootstrap" \
-  -H "X-API-Key: $KEY"
+{/* <snippet emission-bootstrap> */}
+<CodeBlocks>
+
+```bash title="cURL"
+curl https://api.supay.dev/v1/companies/COMPANY_ID/catalogs/emision-bootstrap \
+  -H "X-API-Key: $SUPAY_API_KEY"
 ```
 
-Este recurso reúne catálogos de emisión, como actividades, sectores, leyendas, monedas y pagos. Para consultar una lista concreta, utiliza `GET /v1/companies/{id}/catalogs/{catalogSlug}` con el nombre de catálogo correspondiente.
+```typescript title="TypeScript"
+import { Supay } from "supay";
+
+const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+const bootstrap = await supay.catalogs.getEmissionBootstrap({ companyId: "COMPANY_ID" });
+console.log(bootstrap);
+```
+
+```python title="Python"
+import os
+
+from supay import Supay
+
+supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
+
+bootstrap = supay.catalogs.get_emission_bootstrap(company_id="COMPANY_ID")
+print(bootstrap)
+```
+
+```go title="Go"
+import (
+	"context"
+	"fmt"
+	"log"
+	"os"
+
+	supay "github.com/supay8/supay-go"
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
+
+ctx := context.Background()
+client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+bootstrap, err := client.Catalogs.GetEmissionBootstrap(ctx, &supay.GetEmissionBootstrapCatalogsRequest{CompanyID: "COMPANY_ID"})
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(bootstrap)
+```
+
+```java title="Java"
+import dev.supay.Supay;
+import dev.supay.types.EmisionBootstrapResult;
+
+Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+EmisionBootstrapResult bootstrap = supay.catalogs().getEmissionBootstrap("COMPANY_ID");
+System.out.println(bootstrap);
+```
+
+```csharp title=".NET"
+using SupaySdk;
+
+var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+var bootstrap = await supay.Catalogs.GetEmissionBootstrapAsync(new GetEmissionBootstrapCatalogsRequest { CompanyId = "COMPANY_ID" });
+Console.WriteLine(bootstrap);
+```
+
+```ruby title="Ruby"
+require "supay"
+
+supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+bootstrap = supay.catalogs.get_emission_bootstrap(company_id: "COMPANY_ID")
+puts bootstrap.to_h
+```
+
+```php title="PHP"
+<?php
+
+use Supay\Supay;
+
+$supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+$bootstrap = $supay->catalogs->getEmissionBootstrap('COMPANY_ID');
+echo $bootstrap, PHP_EOL;
+```
+
+</CodeBlocks>
+{/* </snippet> */}
+
+Este recurso reúne catálogos de emisión, como actividades, sectores, leyendas, monedas y pagos. Para consultar una sola lista, usa `siat.getCatalog` con su tipo (por ejemplo `motivoAnulacion`), que equivale a `GET /v1/siat/catalogs/{tipo}`.
 
 ## 5. Revisa los campos de tu sector
 
-```bash
-curl --fail-with-body "$BASE/v1/invoices/sectors" \
-  -H "X-API-Key: $KEY"
+{/* <snippet list-sectors> */}
+<CodeBlocks>
+
+```bash title="cURL"
+curl https://api.supay.dev/v1/invoices/sectors \
+  -H "X-API-Key: $SUPAY_API_KEY"
 ```
+
+```typescript title="TypeScript"
+import { Supay } from "supay";
+
+const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+const sectors = await supay.invoices.listSectors();
+
+for (const sector of sectors) {
+  console.log(sector.codigo, sector.nombre);
+}
+```
+
+```python title="Python"
+import os
+
+from supay import Supay
+
+supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
+
+for sector in supay.invoices.list_sectors():
+    print(sector.codigo, sector.nombre)
+```
+
+```go title="Go"
+import (
+	"context"
+	"fmt"
+	"log"
+	"os"
+
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
+
+ctx := context.Background()
+client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+sectors, err := client.Invoices.ListSectors(ctx)
+if err != nil {
+	log.Fatal(err)
+}
+
+for _, sector := range sectors {
+	fmt.Println(sector.Codigo, sector.Nombre)
+}
+```
+
+```java title="Java"
+import dev.supay.Supay;
+import dev.supay.types.SectorProfile;
+
+Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+for (SectorProfile sector : supay.invoices().listSectors()) {
+    System.out.println(sector.getCodigo() + " " + sector.getNombre());
+}
+```
+
+```csharp title=".NET"
+using SupaySdk;
+
+var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+var sectors = await supay.Invoices.ListSectorsAsync();
+
+foreach (var sector in sectors)
+{
+    Console.WriteLine($"{sector.Codigo} {sector.Nombre}");
+}
+```
+
+```ruby title="Ruby"
+require "supay"
+
+supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+supay.invoices.list_sectors.each do |sector|
+  puts "#{sector["codigo"]} #{sector["nombre"]}"
+end
+```
+
+```php title="PHP"
+<?php
+
+use Supay\Supay;
+
+$supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+foreach ($supay->invoices->listSectors() as $sector) {
+    echo $sector->getCodigo(), ' ', $sector->getNombre(), PHP_EOL;
+}
+```
+
+</CodeBlocks>
+{/* </snippet> */}
 
 Busca el código de la [guía de tu sector](/sectores). Revisa los campos admitidos de `data` y `items[].data`, la propiedad `requerido` y, en la nota 24, el `layout`.
 

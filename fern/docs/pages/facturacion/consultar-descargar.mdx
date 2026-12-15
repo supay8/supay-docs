@@ -1,63 +1,936 @@
 ---
 title: "Consultar y descargar"
-subtitle: "Recupera una factura por su ID, entiende su estado y descarga sus archivos."
-description: "Recupera una factura por su ID, entiende su estado y descarga sus archivos."
+subtitle: "Recupera una factura por su ID, entiende su estado y descarga el PDF o el XML."
+description: "Recupera una factura por su ID, entiende su estado y descarga el PDF o el XML."
 ---
 
-Después de emitir, conserva el `id` que devuelve Supay. Ese identificador te permite recuperar el mismo documento sin emitir uno nuevo.
+Después de emitir, guarda el `id` que te devuelve Supay. Con ese ID puedes volver a ver la factura las veces que quieras **sin crear otra**.
 
-Los comandos usan `BASE` y `KEY` de la [guía inicial](/docs/empezar/quickstart). Define también el ID recibido:
-
-```bash
-export ID="<ID_DE_LA_FACTURA>"
-```
+En los ejemplos, reemplaza `INVOICE_ID` por el `id` de tu factura.
 
 ## Consulta la factura
 
-```bash
-curl --fail-with-body "$BASE/v1/invoices/$ID" \
-  -H "X-API-Key: $KEY"
+{/* <snippet get-invoice> */}
+<CodeBlocks>
+
+```bash title="cURL"
+curl https://api.supay.dev/v1/invoices/INVOICE_ID \
+  -H "X-API-Key: $SUPAY_API_KEY"
 ```
 
-Si perdiste la respuesta de emisión y no tienes un ID, consulta `GET /v1/invoices` con los filtros disponibles, por ejemplo `posId`, y verifica los documentos existentes antes de repetir la solicitud.
+```typescript title="TypeScript"
+import { Supay } from "supay";
 
-## Entiende el estado
+const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
-<AccordionGroup>
-  <Accordion title="ACCEPTED · Documento aceptado">
-    El SIAT aceptó el documento en el ambiente configurado. En PILOTO es un resultado de prueba. Guarda el ID y el CUF.
-  </Accordion>
-  <Accordion title="OBSERVED o REJECTED · Requiere revisión">
-    Revisa los mensajes del SIAT y los datos enviados. Una observación o un rechazo no debe mostrarse como una aceptación. Consulta [Errores y soluciones](/docs/referencia/errores).
-  </Accordion>
-  <Accordion title="PENDING, SENDING o SENT · Aún en proceso">
-    El resultado todavía no es definitivo. Consulta el mismo documento más adelante. `SENT` corresponde al flujo de paquetes.
-  </Accordion>
-  <Accordion title="OFFLINE · Pendiente por contingencia">
-    La factura quedó en el flujo de contingencia. Conserva el ID y sigue [Si se pierde la conexión](/docs/facturacion/contingencia).
-  </Accordion>
-  <Accordion title="CANCELLED · Documento anulado">
-    La factura fue anulada. Conserva el historial y la respuesta de la operación de anulación.
-  </Accordion>
-</AccordionGroup>
-
-Para consultar el estado ante el SIAT usa:
-
-```bash
-curl --fail-with-body "$BASE/v1/invoices/$ID/siat-status" \
-  -H "X-API-Key: $KEY"
+const invoice = await supay.invoices.get({ id: "INVOICE_ID" });
+console.log(invoice.id, invoice.status);
 ```
 
-## Descarga los archivos
+```python title="Python"
+import os
 
-**XML** es el archivo estructurado de la factura. **PDF** es su representación para lectura.
+from supay import Supay
 
-```bash
-curl --fail-with-body "$BASE/v1/invoices/$ID/xml" \
-  -H "X-API-Key: $KEY" -o factura.xml
+supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
 
-curl --fail-with-body "$BASE/v1/invoices/$ID/pdf" \
-  -H "X-API-Key: $KEY" -o factura.pdf
+invoice = supay.invoices.get(id="INVOICE_ID")
+print(invoice.id, invoice.status)
 ```
 
-La disponibilidad depende del estado y de los archivos generados. Si no se puede descargar, revisa la respuesta HTTP y consulta la factura; no vuelvas a emitir para intentar obtener un archivo.
+```go title="Go"
+import (
+	"context"
+	"fmt"
+	"log"
+	"os"
+
+	supay "github.com/supay8/supay-go"
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
+
+ctx := context.Background()
+client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+invoice, err := client.Invoices.Get(ctx, &supay.GetInvoicesRequest{ID: "INVOICE_ID"})
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(invoice.ID, invoice.Status)
+```
+
+```java title="Java"
+import dev.supay.Supay;
+import dev.supay.types.Invoice;
+
+Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+Invoice invoice = supay.invoices().get("INVOICE_ID");
+System.out.println(invoice.getId() + " " + invoice.getStatus());
+```
+
+```csharp title=".NET"
+using SupaySdk;
+
+var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+var invoice = await supay.Invoices.GetAsync(new GetInvoicesRequest { Id = "INVOICE_ID" });
+Console.WriteLine($"{invoice.Id} {invoice.Status}");
+```
+
+```ruby title="Ruby"
+require "supay"
+
+supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+invoice = supay.invoices.get(id: "INVOICE_ID")
+puts "#{invoice.id} #{invoice.status}"
+```
+
+```php title="PHP"
+<?php
+
+use Supay\Supay;
+
+$supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+$invoice = $supay->invoices->get('INVOICE_ID');
+echo $invoice->getId(), ' ', $invoice->getStatus(), PHP_EOL;
+```
+
+</CodeBlocks>
+{/* </snippet> */}
+
+## Estados de una factura
+
+El campo `status` te dice en qué quedó la factura. **Un HTTP `200` solo significa que la API respondió: el resultado real está en `status`.**
+
+| `status` | ¿Terminó? | Qué significa | Qué hacer |
+| --- | --- | --- | --- |
+| `ACCEPTED` | ✅ Sí | El SIAT la aceptó. | Guarda `id` y `cuf`. Descarga el PDF. |
+| `OBSERVED` | ✅ Sí | Se recibió con observaciones. | Revisa los mensajes antes de darla por buena. |
+| `REJECTED` | ✅ Sí | El SIAT la rechazó. | Corrige los datos y emite **una factura nueva**. |
+| `CANCELLED` | ✅ Sí | Fue anulada. | Conserva el historial. |
+| `OFFLINE` | ⏳ No | No hubo conexión con el SIAT. | Sigue [Si se pierde la conexión](/docs/facturacion/contingencia). |
+| `PENDING` | ⏳ No | Creada, aún sin enviar. | Consulta el mismo ID más tarde. |
+| `SENDING` | ⏳ No | Enviándose. | Consulta el mismo ID más tarde. |
+| `SENT` | ⏳ No | Enviada en un paquete. | [Valida el paquete](/docs/facturacion/paquetes-masiva) y consulta el ID. |
+
+En tu código puede verse así:
+
+{/* <snippet status-switch> */}
+<CodeBlocks>
+
+```bash title="cURL"
+curl https://api.supay.dev/v1/invoices/INVOICE_ID \
+  -H "X-API-Key: $SUPAY_API_KEY"
+```
+
+```typescript title="TypeScript"
+import { Supay } from "supay";
+
+const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+const invoice = await supay.invoices.get({ id: "INVOICE_ID" });
+
+switch (invoice.status) {
+  case "ACCEPTED":
+    // Lista: guarda id y cuf.
+    break;
+  case "OBSERVED":
+  case "REJECTED":
+    // Muestra los mensajes al usuario.
+    break;
+  case "OFFLINE":
+    // Contingencia: se enviará en un paquete.
+    break;
+  case "PENDING":
+  case "SENDING":
+  case "SENT":
+    // Todavía no: vuelve a consultar más tarde.
+    break;
+  case "CANCELLED":
+    // Anulada.
+    break;
+}
+```
+
+```python title="Python"
+import os
+
+from supay import Supay
+
+supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
+
+invoice = supay.invoices.get(id="INVOICE_ID")
+
+match invoice.status:
+    case "ACCEPTED":
+        pass  # Lista: guarda id y cuf.
+    case "OBSERVED" | "REJECTED":
+        pass  # Muestra los mensajes al usuario.
+    case "OFFLINE":
+        pass  # Contingencia: se enviará en un paquete.
+    case "PENDING" | "SENDING" | "SENT":
+        pass  # Todavía no: vuelve a consultar más tarde.
+    case "CANCELLED":
+        pass  # Anulada.
+```
+
+```go title="Go"
+import (
+	"context"
+	"log"
+	"os"
+
+	supay "github.com/supay8/supay-go"
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
+
+ctx := context.Background()
+client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+invoice, err := client.Invoices.Get(ctx, &supay.GetInvoicesRequest{ID: "INVOICE_ID"})
+if err != nil {
+	log.Fatal(err)
+}
+
+switch invoice.Status {
+case supay.InvoiceStatusAccepted:
+	// Lista: guarda id y cuf.
+case supay.InvoiceStatusObserved, supay.InvoiceStatusRejected:
+	// Muestra los mensajes al usuario.
+case supay.InvoiceStatusOffline:
+	// Contingencia: se enviará en un paquete.
+case supay.InvoiceStatusPending, supay.InvoiceStatusSending, supay.InvoiceStatusSent:
+	// Todavía no: vuelve a consultar más tarde.
+case supay.InvoiceStatusCancelled:
+	// Anulada.
+}
+```
+
+```java title="Java"
+import dev.supay.Supay;
+import dev.supay.types.Invoice;
+
+Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+Invoice invoice = supay.invoices().get("INVOICE_ID");
+
+switch (invoice.getStatus().getEnumValue()) {
+    case ACCEPTED:
+        // Lista: guarda id y cuf.
+        break;
+    case OBSERVED:
+    case REJECTED:
+        // Muestra los mensajes al usuario.
+        break;
+    case OFFLINE:
+        // Contingencia: se enviará en un paquete.
+        break;
+    case PENDING:
+    case SENDING:
+    case SENT:
+        // Todavía no: vuelve a consultar más tarde.
+        break;
+    case CANCELLED:
+        // Anulada.
+        break;
+    default:
+        break;
+}
+```
+
+```csharp title=".NET"
+using SupaySdk;
+
+var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+var invoice = await supay.Invoices.GetAsync(new GetInvoicesRequest { Id = "INVOICE_ID" });
+
+switch (invoice.Status.Value)
+{
+    case InvoiceStatus.Values.Accepted:
+        // Lista: guarda id y cuf.
+        break;
+    case InvoiceStatus.Values.Observed:
+    case InvoiceStatus.Values.Rejected:
+        // Muestra los mensajes al usuario.
+        break;
+    case InvoiceStatus.Values.Offline:
+        // Contingencia: se enviará en un paquete.
+        break;
+    case InvoiceStatus.Values.Pending:
+    case InvoiceStatus.Values.Sending:
+    case InvoiceStatus.Values.Sent:
+        // Todavía no: vuelve a consultar más tarde.
+        break;
+    case InvoiceStatus.Values.Cancelled:
+        // Anulada.
+        break;
+}
+```
+
+```ruby title="Ruby"
+require "supay"
+
+supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+invoice = supay.invoices.get(id: "INVOICE_ID")
+
+case invoice.status
+when "ACCEPTED"
+  # Lista: guarda id y cuf.
+when "OBSERVED", "REJECTED"
+  # Muestra los mensajes al usuario.
+when "OFFLINE"
+  # Contingencia: se enviará en un paquete.
+when "PENDING", "SENDING", "SENT"
+  # Todavía no: vuelve a consultar más tarde.
+when "CANCELLED"
+  # Anulada.
+end
+```
+
+```php title="PHP"
+<?php
+
+use Supay\Supay;
+
+$supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+$invoice = $supay->invoices->get('INVOICE_ID');
+
+switch ($invoice->getStatus()) {
+    case 'ACCEPTED':
+        // Lista: guarda id y cuf.
+        break;
+    case 'OBSERVED':
+    case 'REJECTED':
+        // Muestra los mensajes al usuario.
+        break;
+    case 'OFFLINE':
+        // Contingencia: se enviará en un paquete.
+        break;
+    case 'PENDING':
+    case 'SENDING':
+    case 'SENT':
+        // Todavía no: vuelve a consultar más tarde.
+        break;
+    case 'CANCELLED':
+        // Anulada.
+        break;
+}
+```
+
+</CodeBlocks>
+{/* </snippet> */}
+
+Para preguntarle directamente al SIAT por una factura (útil si el resultado no es claro):
+
+{/* <snippet siat-status> */}
+<CodeBlocks>
+
+```bash title="cURL"
+curl https://api.supay.dev/v1/invoices/INVOICE_ID/siat-status \
+  -H "X-API-Key: $SUPAY_API_KEY"
+```
+
+```typescript title="TypeScript"
+import { Supay } from "supay";
+
+const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+const invoice = await supay.invoices.getSiatStatus({ id: "INVOICE_ID" });
+console.log(invoice.id, invoice.status);
+```
+
+```python title="Python"
+import os
+
+from supay import Supay
+
+supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
+
+invoice = supay.invoices.get_siat_status(id="INVOICE_ID")
+print(invoice.id, invoice.status)
+```
+
+```go title="Go"
+import (
+	"context"
+	"fmt"
+	"log"
+	"os"
+
+	supay "github.com/supay8/supay-go"
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
+
+ctx := context.Background()
+client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+invoice, err := client.Invoices.GetSiatStatus(ctx, &supay.GetSiatStatusInvoicesRequest{ID: "INVOICE_ID"})
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(invoice.ID, invoice.Status)
+```
+
+```java title="Java"
+import dev.supay.Supay;
+import dev.supay.types.Invoice;
+
+Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+Invoice invoice = supay.invoices().getSiatStatus("INVOICE_ID");
+System.out.println(invoice.getId() + " " + invoice.getStatus());
+```
+
+```csharp title=".NET"
+using SupaySdk;
+
+var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+var invoice = await supay.Invoices.GetSiatStatusAsync(new GetSiatStatusInvoicesRequest { Id = "INVOICE_ID" });
+Console.WriteLine($"{invoice.Id} {invoice.Status}");
+```
+
+```ruby title="Ruby"
+require "supay"
+
+supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+invoice = supay.invoices.get_siat_status(id: "INVOICE_ID")
+puts "#{invoice.id} #{invoice.status}"
+```
+
+```php title="PHP"
+<?php
+
+use Supay\Supay;
+
+$supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+$invoice = $supay->invoices->getSiatStatus('INVOICE_ID');
+echo $invoice->getId(), ' ', $invoice->getStatus(), PHP_EOL;
+```
+
+</CodeBlocks>
+{/* </snippet> */}
+
+## Descarga el PDF y el XML
+
+- **PDF:** la factura para imprimir o enviar al cliente.
+- **XML:** el archivo oficial con los datos estructurados.
+
+**PDF**
+
+{/* <snippet download-pdf> */}
+<CodeBlocks>
+
+```bash title="cURL"
+curl https://api.supay.dev/v1/invoices/INVOICE_ID/pdf \
+  -H "X-API-Key: $SUPAY_API_KEY" \
+  -o factura.pdf
+```
+
+```typescript title="TypeScript"
+import { Supay } from "supay";
+import { writeFile } from "node:fs/promises";
+
+const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+const file = await supay.invoices.downloadPdf({ id: "INVOICE_ID" });
+await writeFile("factura.pdf", Buffer.from(await file.arrayBuffer()));
+```
+
+```python title="Python"
+import os
+
+from supay import Supay
+
+supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
+
+with open("factura.pdf", "wb") as f:
+    for chunk in supay.invoices.download_pdf(id="INVOICE_ID"):
+        f.write(chunk)
+```
+
+```go title="Go"
+import (
+	"context"
+	"io"
+	"log"
+	"os"
+
+	supay "github.com/supay8/supay-go"
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
+
+ctx := context.Background()
+client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+file, err := client.Invoices.DownloadPdf(ctx, &supay.DownloadPdfInvoicesRequest{ID: "INVOICE_ID"})
+if err != nil {
+	log.Fatal(err)
+}
+out, err := os.Create("factura.pdf")
+if err != nil {
+	log.Fatal(err)
+}
+defer out.Close()
+if _, err := io.Copy(out, file); err != nil {
+	log.Fatal(err)
+}
+```
+
+```java title="Java"
+import dev.supay.Supay;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+
+Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+try (InputStream file = supay.invoices().downloadPdf("INVOICE_ID")) {
+    Files.copy(file, Paths.get("factura.pdf"), StandardCopyOption.REPLACE_EXISTING);
+}
+```
+
+```csharp title=".NET"
+using SupaySdk;
+
+var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+await using var file = await supay.Invoices.DownloadPdfAsync(new DownloadPdfInvoicesRequest { Id = "INVOICE_ID" });
+await using var output = File.Create("factura.pdf");
+await file.CopyToAsync(output);
+```
+
+```ruby title="Ruby"
+require "supay"
+
+supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+File.binwrite("factura.pdf", supay.invoices.download_pdf(id: "INVOICE_ID"))
+```
+
+```php title="PHP"
+<?php
+
+use Supay\Supay;
+
+$supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+file_put_contents('factura.pdf', $supay->invoices->downloadPdf('INVOICE_ID'));
+```
+
+</CodeBlocks>
+{/* </snippet> */}
+
+**XML**
+
+{/* <snippet download-xml> */}
+<CodeBlocks>
+
+```bash title="cURL"
+curl https://api.supay.dev/v1/invoices/INVOICE_ID/xml \
+  -H "X-API-Key: $SUPAY_API_KEY" \
+  -o factura.xml
+```
+
+```typescript title="TypeScript"
+import { Supay } from "supay";
+import { writeFile } from "node:fs/promises";
+
+const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+const file = await supay.invoices.downloadXml({ id: "INVOICE_ID" });
+await writeFile("factura.xml", Buffer.from(await file.arrayBuffer()));
+```
+
+```python title="Python"
+import os
+
+from supay import Supay
+
+supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
+
+with open("factura.xml", "wb") as f:
+    for chunk in supay.invoices.download_xml(id="INVOICE_ID"):
+        f.write(chunk)
+```
+
+```go title="Go"
+import (
+	"context"
+	"io"
+	"log"
+	"os"
+
+	supay "github.com/supay8/supay-go"
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
+
+ctx := context.Background()
+client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+file, err := client.Invoices.DownloadXML(ctx, &supay.DownloadXMLInvoicesRequest{ID: "INVOICE_ID"})
+if err != nil {
+	log.Fatal(err)
+}
+out, err := os.Create("factura.xml")
+if err != nil {
+	log.Fatal(err)
+}
+defer out.Close()
+if _, err := io.Copy(out, file); err != nil {
+	log.Fatal(err)
+}
+```
+
+```java title="Java"
+import dev.supay.Supay;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+
+Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+try (InputStream file = supay.invoices().downloadXml("INVOICE_ID")) {
+    Files.copy(file, Paths.get("factura.xml"), StandardCopyOption.REPLACE_EXISTING);
+}
+```
+
+```csharp title=".NET"
+using SupaySdk;
+
+var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+await using var file = await supay.Invoices.DownloadXmlAsync(new DownloadXmlInvoicesRequest { Id = "INVOICE_ID" });
+await using var output = File.Create("factura.xml");
+await file.CopyToAsync(output);
+```
+
+```ruby title="Ruby"
+require "supay"
+
+supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+File.binwrite("factura.xml", supay.invoices.download_xml(id: "INVOICE_ID"))
+```
+
+```php title="PHP"
+<?php
+
+use Supay\Supay;
+
+$supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+file_put_contents('factura.xml', $supay->invoices->downloadXml('INVOICE_ID'));
+```
+
+</CodeBlocks>
+{/* </snippet> */}
+
+Si un archivo todavía no está disponible, consulta la factura y vuelve a intentar la descarga. **Nunca vuelvas a emitir para conseguir un archivo.**
+
+## Si no recibiste respuesta
+
+Si la conexión se cortó mientras emitías, no sabes si la factura se creó. Antes de volver a enviarla:
+
+1. Si el error trae `error.invoiceId` o la cabecera `Location`, la factura **ya existe**: consulta ese ID.
+2. Si no, busca entre las facturas recientes de tu punto de venta, por ejemplo con el documento del cliente:
+
+{/* <snippet find-invoice> */}
+<CodeBlocks>
+
+```bash title="cURL"
+curl -G https://api.supay.dev/v1/invoices \
+  -H "X-API-Key: $SUPAY_API_KEY" \
+  -d posId=POS_ID \
+  -d q=1234567 \
+  -d limit=20
+```
+
+```typescript title="TypeScript"
+import { Supay } from "supay";
+
+const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+const invoices = await supay.invoices.list({ posId: "POS_ID", q: "1234567", limit: 20 });
+
+for await (const invoice of invoices) {
+  console.log(invoice.id, invoice.status);
+}
+```
+
+```python title="Python"
+import os
+
+from supay import Supay
+
+supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
+
+for invoice in supay.invoices.list(pos_id="POS_ID", q="1234567", limit=20):
+    print(invoice.id, invoice.status)
+```
+
+```go title="Go"
+import (
+	"context"
+	"fmt"
+	"log"
+	"os"
+
+	supay "github.com/supay8/supay-go"
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
+
+ctx := context.Background()
+client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+page, err := client.Invoices.List(ctx, &supay.ListInvoicesRequest{
+	PosID: supay.String("POS_ID"),
+	Q:     supay.String("1234567"),
+	Limit: supay.Int(20),
+})
+if err != nil {
+	log.Fatal(err)
+}
+
+iter := page.Iterator()
+for iter.Next(ctx) {
+	invoice := iter.Current()
+	fmt.Println(invoice.ID, invoice.Status)
+}
+if err := iter.Err(); err != nil {
+	log.Fatal(err)
+}
+```
+
+```java title="Java"
+import dev.supay.Supay;
+import dev.supay.resources.invoices.requests.ListInvoicesRequest;
+import dev.supay.types.Invoice;
+
+Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+for (Invoice invoice : supay.invoices().list(
+    ListInvoicesRequest.builder()
+        .posId("POS_ID")
+        .q("1234567")
+        .limit(20)
+        .build()
+)) {
+    System.out.println(invoice.getId() + " " + invoice.getStatus());
+}
+```
+
+```csharp title=".NET"
+using SupaySdk;
+
+var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+var invoices = await supay.Invoices.ListAsync(new ListInvoicesRequest { PosId = "POS_ID", Q = "1234567", Limit = 20 });
+
+await foreach (var invoice in invoices)
+{
+    Console.WriteLine($"{invoice.Id} {invoice.Status}");
+}
+```
+
+```ruby title="Ruby"
+require "supay"
+
+supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+supay.invoices.list(pos_id: "POS_ID", q: "1234567", limit: 20).each do |invoice|
+  puts "#{invoice.id} #{invoice.status}"
+end
+```
+
+```php title="PHP"
+<?php
+
+use Supay\Invoices\Requests\ListInvoicesRequest;
+use Supay\Supay;
+
+$supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+foreach ($supay->invoices->list(
+    new ListInvoicesRequest([
+        'posId' => 'POS_ID',
+        'q' => '1234567',
+        'limit' => 20,
+    ]),
+) as $invoice) {
+    echo $invoice->getId(), ' ', $invoice->getStatus(), PHP_EOL;
+}
+```
+
+</CodeBlocks>
+{/* </snippet> */}
+
+3. Solo si no aparece, emite de nuevo.
+
+## Filtrar el listado
+
+`invoices.list` (`GET /v1/invoices`) acepta estos filtros, todos opcionales. Los SDKs recorren las páginas por ti:
+
+| Filtro | Para qué sirve | Ejemplo |
+| --- | --- | --- |
+| `posId` | Solo un punto de venta. | `posId=5226da47-…` |
+| `status` | Uno o varios estados, separados por coma. | `status=PENDING,OFFLINE` |
+| `q` | Busca por número, CUF, nombre o documento del cliente. | `q=1234567` |
+| `from`, `to` | Rango de fechas (formato RFC3339). | `from=2026-12-01T00:00:00-04:00` |
+| `limit`, `offset` | Paginación. `limit` vale 50 por defecto, máximo 200. | `limit=20&offset=40` |
+
+Por ejemplo, las facturas que todavía no terminaron:
+
+{/* <snippet list-invoices> */}
+<CodeBlocks>
+
+```bash title="cURL"
+curl -G https://api.supay.dev/v1/invoices \
+  -H "X-API-Key: $SUPAY_API_KEY" \
+  -d posId=POS_ID \
+  -d status=PENDING,OFFLINE \
+  -d limit=20
+```
+
+```typescript title="TypeScript"
+import { Supay } from "supay";
+
+const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+const invoices = await supay.invoices.list({ posId: "POS_ID", status: "PENDING,OFFLINE", limit: 20 });
+
+for await (const invoice of invoices) {
+  console.log(invoice.id, invoice.status);
+}
+```
+
+```python title="Python"
+import os
+
+from supay import Supay
+
+supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
+
+for invoice in supay.invoices.list(pos_id="POS_ID", status="PENDING,OFFLINE", limit=20):
+    print(invoice.id, invoice.status)
+```
+
+```go title="Go"
+import (
+	"context"
+	"fmt"
+	"log"
+	"os"
+
+	supay "github.com/supay8/supay-go"
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
+
+ctx := context.Background()
+client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+page, err := client.Invoices.List(ctx, &supay.ListInvoicesRequest{
+	PosID:  supay.String("POS_ID"),
+	Status: supay.String("PENDING,OFFLINE"),
+	Limit:  supay.Int(20),
+})
+if err != nil {
+	log.Fatal(err)
+}
+
+iter := page.Iterator()
+for iter.Next(ctx) {
+	invoice := iter.Current()
+	fmt.Println(invoice.ID, invoice.Status)
+}
+if err := iter.Err(); err != nil {
+	log.Fatal(err)
+}
+```
+
+```java title="Java"
+import dev.supay.Supay;
+import dev.supay.resources.invoices.requests.ListInvoicesRequest;
+import dev.supay.types.Invoice;
+
+Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+for (Invoice invoice : supay.invoices().list(
+    ListInvoicesRequest.builder()
+        .posId("POS_ID")
+        .status("PENDING,OFFLINE")
+        .limit(20)
+        .build()
+)) {
+    System.out.println(invoice.getId() + " " + invoice.getStatus());
+}
+```
+
+```csharp title=".NET"
+using SupaySdk;
+
+var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+var invoices = await supay.Invoices.ListAsync(new ListInvoicesRequest
+{
+    PosId = "POS_ID",
+    Status = "PENDING,OFFLINE",
+    Limit = 20,
+});
+
+await foreach (var invoice in invoices)
+{
+    Console.WriteLine($"{invoice.Id} {invoice.Status}");
+}
+```
+
+```ruby title="Ruby"
+require "supay"
+
+supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+supay.invoices.list(pos_id: "POS_ID", status: "PENDING,OFFLINE", limit: 20).each do |invoice|
+  puts "#{invoice.id} #{invoice.status}"
+end
+```
+
+```php title="PHP"
+<?php
+
+use Supay\Invoices\Requests\ListInvoicesRequest;
+use Supay\Supay;
+
+$supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+foreach ($supay->invoices->list(
+    new ListInvoicesRequest([
+        'posId' => 'POS_ID',
+        'status' => 'PENDING,OFFLINE',
+        'limit' => 20,
+    ]),
+) as $invoice) {
+    echo $invoice->getId(), ' ', $invoice->getStatus(), PHP_EOL;
+}
+```
+
+</CodeBlocks>
+{/* </snippet> */}
+
+Sigue con [Anular una factura](/docs/facturacion/anulacion-venta) o [Errores y soluciones](/docs/referencia/errores).

@@ -1,0 +1,293 @@
+---
+title: "Usar Supay desde Go"
+subtitle: "Instala el SDK, emite una factura y maneja el resultado."
+description: "Guía del SDK de Supay para Go: instalación, emisión, consultas, paginación, errores y opciones."
+---
+
+El SDK funciona con Go 1.21 o superior. Cada método recibe un `context.Context` y una estructura con los datos de la petición.
+
+## Instalación
+
+{/* <snippet install lang=go> */}
+```go
+go get github.com/supay8/supay-go
+```
+{/* </snippet> */}
+
+<Callout intent="info">
+  El paquete aún no está publicado. Mientras tanto, usa el código de `sdks/go` del repositorio de la documentación.
+</Callout>
+
+## Configura el cliente
+
+Guarda tu clave en la variable de entorno `SUPAY_API_KEY` de tu **servidor** (nunca en el frontend ni en el código) y pásala al crear el cliente. Si usas tu propio servidor, agrega también su URL:
+
+{/* <snippet client lang=go> */}
+```go
+import (
+	"os"
+
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
+
+client := client.New(
+	option.WithAPIKey(os.Getenv("SUPAY_API_KEY")),
+	// Solo si usas tu propio servidor (por defecto, Supay Cloud):
+	option.WithBaseURL("http://localhost:8081"),
+)
+```
+{/* </snippet> */}
+
+La URL elige el **servidor** de Supay. El ambiente SIAT (`PILOTO` o `PRODUCCION`) lo define tu empresa, no la URL.
+
+## Emite una factura
+
+{/* <snippet emit-basic lang=go> */}
+```go
+import (
+	"context"
+	"fmt"
+	"log"
+	"os"
+
+	supay "github.com/supay8/supay-go"
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
+
+ctx := context.Background()
+client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+invoice, err := client.Invoices.Emit(ctx, &supay.EmitInvoiceRequest{
+	PosID:  "POS_ID",
+	Sector: supay.String("1"),
+	Customer: &supay.CustomerInput{
+		DocumentType:   supay.DocumentTypeCi.Ptr(),
+		DocumentNumber: "1234567",
+		Name:           "Cliente de prueba",
+	},
+	Items: []*supay.InvoiceItemInput{
+		{
+			Sku:               "PRODUCTO-001",
+			Description:       "Producto de prueba",
+			CodigoActividad:   supay.String("101010"),
+			CodigoProductoSin: 5113100,
+			UnidadMedida:      58,
+			Quantity:          1,
+			Price:             150,
+		},
+	},
+})
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(invoice.ID, invoice.Status)
+```
+{/* </snippet> */}
+
+<Callout intent="warning">
+  `Invoices.Emit` **nunca se reintenta automáticamente**, porque cada llamada crea una factura nueva. Si no recibes respuesta, busca la factura con `Invoices.List` antes de repetir.
+</Callout>
+
+Los campos de cada sector están en [Emitir una factura](/docs/facturacion/emitir-factura) y en la [guía de tu sector](/sectores).
+
+## Consulta y descarga
+
+{/* <snippet status-switch lang=go> */}
+```go
+import (
+	"context"
+	"log"
+	"os"
+
+	supay "github.com/supay8/supay-go"
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
+
+ctx := context.Background()
+client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+invoice, err := client.Invoices.Get(ctx, &supay.GetInvoicesRequest{ID: "INVOICE_ID"})
+if err != nil {
+	log.Fatal(err)
+}
+
+switch invoice.Status {
+case supay.InvoiceStatusAccepted:
+	// Lista: guarda id y cuf.
+case supay.InvoiceStatusObserved, supay.InvoiceStatusRejected:
+	// Muestra los mensajes al usuario.
+case supay.InvoiceStatusOffline:
+	// Contingencia: se enviará en un paquete.
+case supay.InvoiceStatusPending, supay.InvoiceStatusSending, supay.InvoiceStatusSent:
+	// Todavía no: vuelve a consultar más tarde.
+case supay.InvoiceStatusCancelled:
+	// Anulada.
+}
+```
+{/* </snippet> */}
+
+Qué significa cada estado: [Consultar y descargar](/docs/facturacion/consultar-descargar#estados-de-una-factura). Para guardar el PDF:
+
+{/* <snippet download-pdf lang=go> */}
+```go
+import (
+	"context"
+	"io"
+	"log"
+	"os"
+
+	supay "github.com/supay8/supay-go"
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
+
+ctx := context.Background()
+client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+file, err := client.Invoices.DownloadPdf(ctx, &supay.DownloadPdfInvoicesRequest{ID: "INVOICE_ID"})
+if err != nil {
+	log.Fatal(err)
+}
+out, err := os.Create("factura.pdf")
+if err != nil {
+	log.Fatal(err)
+}
+defer out.Close()
+if _, err := io.Copy(out, file); err != nil {
+	log.Fatal(err)
+}
+```
+{/* </snippet> */}
+
+## Lista facturas
+
+`Invoices.List` recorre todas las páginas por ti:
+
+{/* <snippet list-invoices lang=go> */}
+```go
+import (
+	"context"
+	"fmt"
+	"log"
+	"os"
+
+	supay "github.com/supay8/supay-go"
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
+
+ctx := context.Background()
+client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+page, err := client.Invoices.List(ctx, &supay.ListInvoicesRequest{
+	PosID:  supay.String("POS_ID"),
+	Status: supay.String("PENDING,OFFLINE"),
+	Limit:  supay.Int(20),
+})
+if err != nil {
+	log.Fatal(err)
+}
+
+iter := page.Iterator()
+for iter.Next(ctx) {
+	invoice := iter.Current()
+	fmt.Println(invoice.ID, invoice.Status)
+}
+if err := iter.Err(); err != nil {
+	log.Fatal(err)
+}
+```
+{/* </snippet> */}
+
+## Maneja los errores
+
+Los errores de la API son `*core.APIError`. Recupéralo con `errors.As` para leer `StatusCode`. Este ejemplo consulta un ID que no existe, así que responde `404`:
+
+{/* <snippet handle-errors lang=go> */}
+```go
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log"
+	"os"
+
+	supay "github.com/supay8/supay-go"
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+	"github.com/supay8/supay-go/core"
+)
+
+ctx := context.Background()
+client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+invoice, err := client.Invoices.Get(ctx, &supay.GetInvoicesRequest{ID: "ID_QUE_NO_EXISTE"})
+if err != nil {
+	var apiErr *core.APIError
+	if errors.As(err, &apiErr) {
+		fmt.Println(apiErr.StatusCode, err) // 404 y el mensaje
+		return
+	}
+	log.Fatal(err)
+}
+fmt.Println(invoice.Status)
+```
+{/* </snippet> */}
+
+Dentro del cuerpo, decide con `error.code`. Si viene `error.invoiceId`, la factura ya existe: consúltala en lugar de emitir otra. [Ver todos los errores](/docs/referencia/errores).
+
+## Opciones por llamada
+
+El tiempo de espera se controla con el `context` de cada llamada. Los reintentos, con `option.WithMaxAttempts`, que también puedes pasar a `client.New`.
+
+{/* <snippet call-options lang=go> */}
+```go
+import (
+	"context"
+	"fmt"
+	"log"
+	"os"
+	"time"
+
+	supay "github.com/supay8/supay-go"
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
+
+ctx := context.Background()
+client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+defer cancel()
+
+invoice, err := client.Invoices.Get(ctx, &supay.GetInvoicesRequest{ID: "INVOICE_ID"}, option.WithMaxAttempts(3))
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(invoice.Status)
+```
+{/* </snippet> */}
+
+Las lecturas se reintentan solas ante fallos temporales. Las operaciones que crean o cambian documentos fiscales (`emit`, `annul`, paquetes…) nunca se reintentan.
+
+## Campos opcionales
+
+En Go, los campos opcionales son punteros. El paquete trae ayudas para crearlos sin variables intermedias: `supay.String("1")`, `supay.Int(20)`, `supay.Float64(15)` y `supay.Bool(true)`. Para los valores fijos usa las constantes, por ejemplo `supay.DocumentTypeCi.Ptr()`.
+
+## Métodos disponibles
+
+{/* <snippet methods lang=go> */}
+| Recurso | Métodos |
+| --- | --- |
+| `client.Invoices` | `Create`, `List`, `Emit`, `ListSectors`, `EmitDraft`, `Get`, `GetSiatStatus`, `Annul`, `RevertAnnul`, `DownloadXML`, `DownloadPdf` |
+| `client.Siat` | `Setup`, `RequestCuis`, `RequestCufd`, `SyncCatalogs`, `RegisterEvent`, `SendPackage`, `ValidatePackage`, `SendBulk`, `ValidateBulk`, `ListCatalogs`, `GetCatalog` |
+| `client.Catalogs` | `GetReadiness`, `SearchProducts`, `GetEmissionBootstrap` |
+| `client.Pos` | `Create`, `List`, `Get`, `Update`, `Delete` |
+| `client.Branches` | `Create`, `List`, `Get`, `Update`, `Delete` |
+| `client.System` | `Health` |
+{/* </snippet> */}
+
+La referencia completa de cada método, con todos sus parámetros, está en `sdks/go/reference.md`.

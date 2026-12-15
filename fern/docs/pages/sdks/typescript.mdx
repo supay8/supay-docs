@@ -1,76 +1,209 @@
 ---
 title: "Usar Supay desde TypeScript"
-subtitle: "Configura el cliente, envía una factura y conserva su resultado."
-description: "Configura el cliente, envía una factura y conserva su resultado."
+subtitle: "Instala el SDK, emite una factura y maneja el resultado."
+description: "Guía del SDK de Supay para TypeScript: instalación, emisión, consultas, paginación, errores y opciones."
 ---
 
-## Estado de la instalación
+El SDK `supay` funciona en Node.js 18 o superior, Bun, Deno y Cloudflare Workers. Incluye tipos para cada campo, autocompletado y paginación automática.
 
-El código del SDK está en `sdks/typescript` dentro de este repositorio. Todavía no incluye el manifiesto de un paquete instalable ni una distribución publicada en npm. Antes de usar `import { Supay } from "@supay/sdk"`, tu equipo debe preparar y configurar ese paquete en la aplicación.
+## Instalación
 
-Para seguir la documentación sin ese paso, usa los ejemplos de la pestaña **API REST** en [cada sector](/sectores) o [Tu primera factura](/docs/empezar/quickstart).
+{/* <snippet install lang=ts> */}
+```typescript
+npm install supay
+```
+{/* </snippet> */}
+
+<Callout intent="info">
+  El paquete aún no está publicado. Mientras tanto, usa el código de `sdks/typescript` del repositorio de la documentación.
+</Callout>
 
 ## Configura el cliente
 
-Una vez que tu equipo haya preparado `@supay/sdk`, configura estas variables en el servidor:
+Guarda tu clave en la variable de entorno `SUPAY_API_KEY` de tu **servidor** (nunca en el frontend ni en el código) y pásala al crear el cliente. Si usas tu propio servidor, agrega también su URL:
 
-- `SUPAY_BASE_URL`: opcional; dirección de la API sin `/v1` al final. Si se omite, el SDK usa `https://api.supay.dev`.
-- `SUPAY_API_KEY`: clave de acceso de la empresa.
-- `SUPAY_POS_ID`: ID del punto de venta configurado.
-
+{/* <snippet client lang=ts> */}
 ```typescript
-import { Supay } from "@supay/sdk";
+import { Supay } from "supay";
 
 const supay = new Supay({
-  baseUrl: process.env.SUPAY_BASE_URL!,
-  apiKey: process.env.SUPAY_API_KEY!,
+  apiKey: process.env.SUPAY_API_KEY,
+  // Solo si usas tu propio servidor (por defecto, Supay Cloud):
+  baseUrl: "http://localhost:8081",
 });
-
-await supay.system.healthCheck();
 ```
+{/* </snippet> */}
 
-Para probar, confirma que la empresa esté en [PILOTO](/sandbox). La URL del cliente no selecciona el ambiente SIAT por sí sola.
+La URL elige el **servidor** de Supay. El ambiente SIAT (`PILOTO` o `PRODUCCION`) lo define tu empresa, no la URL.
 
-## Envía una factura
+## Emite una factura
 
-Reemplaza cliente y códigos por los de tu empresa. El ejemplo usa Compra-Venta, sector `1`.
-
+{/* <snippet emit-basic lang=ts> */}
 ```typescript
-const factura = await supay.invoices.emit({
-  posId: process.env.SUPAY_POS_ID!,
+import { Supay } from "supay";
+
+const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+const invoice = await supay.invoices.emit({
+  posId: "POS_ID",
   sector: "1",
   customer: {
-    documentType: "ci",
+    documentType: "CI",
     documentNumber: "1234567",
     name: "Cliente de prueba",
   },
-  items: [{
-    sku: "PRODUCTO-001",
-    description: "Producto de prueba",
-    codigoActividad: "101010",
-    codigoProductoSin: 5113100,
-    unidadMedida: 58,
-    quantity: 1,
-    price: 150,
-  }],
-}, { maxRetries: 0 });
-
-console.log(factura.id, factura.status, factura.cuf);
+  items: [
+    {
+      sku: "PRODUCTO-001",
+      description: "Producto de prueba",
+      codigoActividad: "101010",
+      codigoProductoSin: 5113100,
+      unidadMedida: 58,
+      quantity: 1,
+      price: 150,
+    },
+  ],
+});
+console.log(invoice.id, invoice.status);
 ```
+{/* </snippet> */}
 
-El ejemplo desactiva los reintentos automáticos de la emisión con `maxRetries: 0`. Cada emisión crea un documento nuevo. Conserva el ID y comprueba la factura existente si no recibes un resultado claro.
+<Callout intent="warning">
+  `invoices.emit` **nunca se reintenta automáticamente**, porque cada llamada crea una factura nueva. Si no recibes respuesta, busca la factura con `invoices.list` antes de repetir.
+</Callout>
 
-## Consulta el documento existente
+Los campos de cada sector están en [Emitir una factura](/docs/facturacion/emitir-factura) y en la [guía de tu sector](/sectores).
+
+## Consulta y descarga
+
+{/* <snippet status-switch lang=ts> */}
+```typescript
+import { Supay } from "supay";
+
+const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+const invoice = await supay.invoices.get({ id: "INVOICE_ID" });
+
+switch (invoice.status) {
+  case "ACCEPTED":
+    // Lista: guarda id y cuf.
+    break;
+  case "OBSERVED":
+  case "REJECTED":
+    // Muestra los mensajes al usuario.
+    break;
+  case "OFFLINE":
+    // Contingencia: se enviará en un paquete.
+    break;
+  case "PENDING":
+  case "SENDING":
+  case "SENT":
+    // Todavía no: vuelve a consultar más tarde.
+    break;
+  case "CANCELLED":
+    // Anulada.
+    break;
+}
+```
+{/* </snippet> */}
+
+Qué significa cada estado: [Consultar y descargar](/docs/facturacion/consultar-descargar#estados-de-una-factura). Para guardar el PDF:
+
+{/* <snippet download-pdf lang=ts> */}
+```typescript
+import { Supay } from "supay";
+import { writeFile } from "node:fs/promises";
+
+const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+const file = await supay.invoices.downloadPdf({ id: "INVOICE_ID" });
+await writeFile("factura.pdf", Buffer.from(await file.arrayBuffer()));
+```
+{/* </snippet> */}
+
+## Lista facturas
+
+`invoices.list` recorre todas las páginas por ti:
+
+{/* <snippet list-invoices lang=ts> */}
+```typescript
+import { Supay } from "supay";
+
+const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+const invoices = await supay.invoices.list({ posId: "POS_ID", status: "PENDING,OFFLINE", limit: 20 });
+
+for await (const invoice of invoices) {
+  console.log(invoice.id, invoice.status);
+}
+```
+{/* </snippet> */}
+
+## Maneja los errores
+
+Todos los errores de la API son `SupayError`, con `statusCode` y `body`. Este ejemplo consulta un ID que no existe, así que responde `404`:
+
+{/* <snippet handle-errors lang=ts> */}
+```typescript
+import { Supay, SupayError } from "supay";
+
+const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+try {
+  const invoice = await supay.invoices.get({ id: "ID_QUE_NO_EXISTE" });
+  console.log(invoice.status);
+} catch (err) {
+  if (err instanceof SupayError) {
+    console.log(err.statusCode, err.body); // 404 { error: { code, message, ... } }
+  } else {
+    throw err;
+  }
+}
+```
+{/* </snippet> */}
+
+Dentro del cuerpo, decide con `error.code`. Si viene `error.invoiceId`, la factura ya existe: consúltala en lugar de emitir otra. [Ver todos los errores](/docs/referencia/errores).
+
+## Opciones por llamada
+
+Cada método acepta opciones como segundo argumento: `timeoutInSeconds` (60 por defecto), `maxRetries` y `abortSignal`.
+
+{/* <snippet call-options lang=ts> */}
+```typescript
+import { Supay } from "supay";
+
+const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+const invoice = await supay.invoices.get({ id: "INVOICE_ID" }, { timeoutInSeconds: 30, maxRetries: 2 });
+console.log(invoice.status);
+```
+{/* </snippet> */}
+
+Las lecturas se reintentan solas ante fallos temporales. Las operaciones que crean o cambian documentos fiscales (`emit`, `annul`, paquetes…) nunca se reintentan.
+
+## Tipos
+
+Todos los tipos de la API están en el namespace `SupayApi`, por si quieres declarar tus propias funciones con ellos:
 
 ```typescript
-const actual = await supay.invoices.get({ id: factura.id });
-console.log(actual.status);
+import type { SupayApi } from "supay";
+
+function totalDeLineas(items: SupayApi.InvoiceItemInput[]): number {
+  return items.reduce((suma, item) => suma + item.quantity * item.price, 0);
+}
 ```
 
-Consulta el significado de los estados en [Consultar y descargar](/docs/facturacion/consultar-descargar).
+## Métodos disponibles
 
-## Manejo de errores
+{/* <snippet methods lang=ts> */}
+| Recurso | Métodos |
+| --- | --- |
+| `supay.invoices` | `create`, `list`, `emit`, `listSectors`, `emitDraft`, `get`, `getSiatStatus`, `annul`, `revertAnnul`, `downloadXml`, `downloadPdf` |
+| `supay.siat` | `setup`, `requestCuis`, `requestCufd`, `syncCatalogs`, `registerEvent`, `sendPackage`, `validatePackage`, `sendBulk`, `validateBulk`, `listCatalogs`, `getCatalog` |
+| `supay.catalogs` | `getReadiness`, `searchProducts`, `getEmissionBootstrap` |
+| `supay.pos` | `create`, `list`, `get`, `update`, `delete` |
+| `supay.branches` | `create`, `list`, `get`, `update`, `delete` |
+| `supay.system` | `health` |
+{/* </snippet> */}
 
-`SupayError` expone `statusCode`, `body` y `requestId`. Lee el código de la API dentro de `body.error` cuando el cuerpo tenga ese formato. No existe una propiedad directa `err.code` en esta clase.
-
-Si se trata de un error de validación, corrige el campo indicado. Si la respuesta de emisión es incierta, consulta los documentos existentes antes de repetir. [Ver errores y soluciones](/docs/referencia/errores).
+La referencia completa de cada método, con todos sus parámetros, está en `sdks/typescript/reference.md`.

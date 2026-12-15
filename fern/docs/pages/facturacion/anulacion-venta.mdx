@@ -4,27 +4,212 @@ subtitle: "Registra la anulación con un motivo válido y comprueba el resultado
 description: "Registra la anulación con un motivo válido y comprueba el resultado."
 ---
 
-Necesitas el ID de la factura y un motivo del catálogo SIAT de tu empresa. La operación se realiza sobre el documento existente.
+**En simple:** anular invalida una factura ya emitida (por ejemplo, si te equivocaste de cliente). Necesitas el `id` de la factura y un **motivo** de anulación.
 
-Los ejemplos usan `BASE`, `KEY` y `CID` de [Configurar tu empresa](/docs/empezar/onboarding). Define `ID` con la factura que necesitas anular.
+¿Solo quieres corregir un monto o registrar una devolución? Usa una [nota de crédito-débito](/sectores/notas) en lugar de anular.
+
+En los ejemplos, reemplaza `INVOICE_ID` por el `id` de la factura que quieres anular.
 
 <Steps>
   <Step title="Consulta los motivos disponibles">
-    ```bash
-    curl --fail-with-body "$BASE/v1/companies/$CID/catalogs/motivos-anulacion" \
-      -H "X-API-Key: $KEY"
+    {/* <snippet motivos-anulacion> */}
+    <CodeBlocks>
+
+    ```bash title="cURL"
+    curl https://api.supay.dev/v1/siat/catalogs/motivoAnulacion \
+      -H "X-API-Key: $SUPAY_API_KEY"
     ```
 
-    Elige el código que corresponda a la operación. El `1` del ejemplo es ilustrativo.
+    ```typescript title="TypeScript"
+    import { Supay } from "supay";
+
+    const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+    const motivos = await supay.siat.getCatalog({ tipo: "motivoAnulacion" });
+    console.log(motivos);
+    ```
+
+    ```python title="Python"
+    import os
+
+    from supay import Supay
+
+    supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
+
+    motivos = supay.siat.get_catalog(tipo="motivoAnulacion")
+    print(motivos)
+    ```
+
+    ```go title="Go"
+    import (
+    	"context"
+    	"fmt"
+    	"log"
+    	"os"
+
+    	supay "github.com/supay8/supay-go"
+    	"github.com/supay8/supay-go/client"
+    	"github.com/supay8/supay-go/option"
+    )
+
+    ctx := context.Background()
+    client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+    motivos, err := client.Siat.GetCatalog(ctx, &supay.GetCatalogSiatRequest{Tipo: "motivoAnulacion"})
+    if err != nil {
+    	log.Fatal(err)
+    }
+    fmt.Println(motivos)
+    ```
+
+    ```java title="Java"
+    import dev.supay.Supay;
+    import dev.supay.types.SiatCatalogResult;
+
+    Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+    SiatCatalogResult motivos = supay.siat().getCatalog("motivoAnulacion");
+    System.out.println(motivos);
+    ```
+
+    ```csharp title=".NET"
+    using SupaySdk;
+
+    var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+    var motivos = await supay.Siat.GetCatalogAsync(new GetCatalogSiatRequest { Tipo = "motivoAnulacion" });
+    Console.WriteLine(motivos);
+    ```
+
+    ```ruby title="Ruby"
+    require "supay"
+
+    supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+    motivos = supay.siat.get_catalog(tipo: "motivoAnulacion")
+    puts motivos.to_h
+    ```
+
+    ```php title="PHP"
+    <?php
+
+    use Supay\Supay;
+
+    $supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+    $motivos = $supay->siat->getCatalog('motivoAnulacion');
+    echo $motivos, PHP_EOL;
+    ```
+
+    </CodeBlocks>
+    {/* </snippet> */}
+
+    La respuesta es la lista de motivos, cada uno con su código. Elige el que corresponda; el `1` del siguiente paso es ilustrativo.
   </Step>
   <Step title="Solicita la anulación">
-    ```bash
-    export ID="<ID_DE_LA_FACTURA>"
-    curl --fail-with-body -X POST "$BASE/v1/invoices/$ID/annul" \
-      -H "X-API-Key: $KEY" \
+    {/* <snippet annul> */}
+    <CodeBlocks>
+
+    ```bash title="cURL"
+    curl https://api.supay.dev/v1/invoices/INVOICE_ID/annul \
+      -H "X-API-Key: $SUPAY_API_KEY" \
       -H "Content-Type: application/json" \
-      -d '{"codigoMotivo":1}'
+      -d '{
+        "codigoMotivo": 1
+      }'
     ```
+
+    ```typescript title="TypeScript"
+    import { Supay } from "supay";
+
+    const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+    const invoice = await supay.invoices.annul({ id: "INVOICE_ID", codigoMotivo: 1 });
+    console.log(invoice.id, invoice.status);
+    ```
+
+    ```python title="Python"
+    import os
+
+    from supay import Supay
+
+    supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
+
+    invoice = supay.invoices.annul(id="INVOICE_ID", codigo_motivo=1)
+    print(invoice.id, invoice.status)
+    ```
+
+    ```go title="Go"
+    import (
+    	"context"
+    	"fmt"
+    	"log"
+    	"os"
+
+    	supay "github.com/supay8/supay-go"
+    	"github.com/supay8/supay-go/client"
+    	"github.com/supay8/supay-go/option"
+    )
+
+    ctx := context.Background()
+    client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+    invoice, err := client.Invoices.Annul(ctx, &supay.AnnulRequest{ID: "INVOICE_ID", CodigoMotivo: supay.Int(1)})
+    if err != nil {
+    	log.Fatal(err)
+    }
+    fmt.Println(invoice.ID, invoice.Status)
+    ```
+
+    ```java title="Java"
+    import dev.supay.Supay;
+    import dev.supay.resources.invoices.requests.AnnulRequest;
+    import dev.supay.types.Invoice;
+
+    Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+    Invoice invoice = supay.invoices().annul(
+        "INVOICE_ID",
+        AnnulRequest.builder().codigoMotivo(1).build()
+    );
+    System.out.println(invoice.getId() + " " + invoice.getStatus());
+    ```
+
+    ```csharp title=".NET"
+    using SupaySdk;
+
+    var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+    var invoice = await supay.Invoices.AnnulAsync(new AnnulRequest { Id = "INVOICE_ID", CodigoMotivo = 1 });
+    Console.WriteLine($"{invoice.Id} {invoice.Status}");
+    ```
+
+    ```ruby title="Ruby"
+    require "supay"
+
+    supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+    invoice = supay.invoices.annul(id: "INVOICE_ID", codigo_motivo: 1)
+    puts "#{invoice.id} #{invoice.status}"
+    ```
+
+    ```php title="PHP"
+    <?php
+
+    use Supay\Invoices\Requests\AnnulRequest;
+    use Supay\Supay;
+
+    $supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+    $invoice = $supay->invoices->annul(
+        'INVOICE_ID',
+        new AnnulRequest(['codigoMotivo' => 1]),
+    );
+    echo $invoice->getId(), ' ', $invoice->getStatus(), PHP_EOL;
+    ```
+
+    </CodeBlocks>
+    {/* </snippet> */}
 
     El nombre del campo es `codigoMotivo`. Revisa la respuesta y confirma que `status` sea `CANCELLED`.
   </Step>
@@ -37,11 +222,96 @@ Los ejemplos usan `BASE`, `KEY` y `CID` de [Configurar tu empresa](/docs/empezar
 
 Para solicitar la reversión utiliza el mismo ID y revisa la respuesta:
 
-```bash
-curl --fail-with-body -X POST "$BASE/v1/invoices/$ID/annul/revert" \
-  -H "X-API-Key: $KEY" \
-  -H "Content-Type: application/json" \
-  -d '{}'
+{/* <snippet revert-annul> */}
+<CodeBlocks>
+
+```bash title="cURL"
+curl -X POST https://api.supay.dev/v1/invoices/INVOICE_ID/annul/revert \
+  -H "X-API-Key: $SUPAY_API_KEY"
 ```
+
+```typescript title="TypeScript"
+import { Supay } from "supay";
+
+const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+const invoice = await supay.invoices.revertAnnul({ id: "INVOICE_ID" });
+console.log(invoice.id, invoice.status);
+```
+
+```python title="Python"
+import os
+
+from supay import Supay
+
+supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
+
+invoice = supay.invoices.revert_annul(id="INVOICE_ID")
+print(invoice.id, invoice.status)
+```
+
+```go title="Go"
+import (
+	"context"
+	"fmt"
+	"log"
+	"os"
+
+	supay "github.com/supay8/supay-go"
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
+
+ctx := context.Background()
+client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+invoice, err := client.Invoices.RevertAnnul(ctx, &supay.RevertAnnulInvoicesRequest{ID: "INVOICE_ID"})
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(invoice.ID, invoice.Status)
+```
+
+```java title="Java"
+import dev.supay.Supay;
+import dev.supay.types.Invoice;
+
+Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+Invoice invoice = supay.invoices().revertAnnul("INVOICE_ID");
+System.out.println(invoice.getId() + " " + invoice.getStatus());
+```
+
+```csharp title=".NET"
+using SupaySdk;
+
+var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+var invoice = await supay.Invoices.RevertAnnulAsync(new RevertAnnulInvoicesRequest { Id = "INVOICE_ID" });
+Console.WriteLine($"{invoice.Id} {invoice.Status}");
+```
+
+```ruby title="Ruby"
+require "supay"
+
+supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+invoice = supay.invoices.revert_annul(id: "INVOICE_ID")
+puts "#{invoice.id} #{invoice.status}"
+```
+
+```php title="PHP"
+<?php
+
+use Supay\Supay;
+
+$supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+$invoice = $supay->invoices->revertAnnul('INVOICE_ID');
+echo $invoice->getId(), ' ', $invoice->getStatus(), PHP_EOL;
+```
+
+</CodeBlocks>
+{/* </snippet> */}
 
 Si necesitas documentar un ajuste sobre una factura original, consulta las [Notas de Crédito-Débito](/sectores/notas). Ante errores de acceso, motivo o estado, abre [Errores y soluciones](/docs/referencia/errores).

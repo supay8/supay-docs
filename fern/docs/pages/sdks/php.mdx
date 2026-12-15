@@ -1,0 +1,220 @@
+---
+title: "Usar Supay desde PHP"
+subtitle: "Instala el SDK, emite una factura y maneja el resultado."
+description: "Guía del SDK de Supay para PHP: instalación, emisión, consultas, paginación, errores y opciones."
+---
+
+El SDK `supay/supay` funciona con PHP 8.1 o superior. Necesita un cliente HTTP compatible con PSR-18; el más común es Guzzle, por eso se instala junto al SDK.
+
+## Instalación
+
+{/* <snippet install lang=php> */}
+```php
+composer require supay/supay guzzlehttp/guzzle
+```
+{/* </snippet> */}
+
+<Callout intent="info">
+  El paquete aún no está publicado. Mientras tanto, usa el código de `sdks/php` del repositorio de la documentación.
+</Callout>
+
+## Configura el cliente
+
+Guarda tu clave en la variable de entorno `SUPAY_API_KEY` de tu **servidor** (nunca en el frontend ni en el código) y pásala al crear el cliente. Si usas tu propio servidor, agrega también su URL:
+
+{/* <snippet client lang=php> */}
+```php
+<?php
+
+use Supay\Supay;
+
+$supay = new Supay(
+    apiKey: getenv('SUPAY_API_KEY'),
+    // Solo si usas tu propio servidor (por defecto, Supay Cloud):
+    options: ['baseUrl' => 'http://localhost:8081'],
+);
+```
+{/* </snippet> */}
+
+La URL elige el **servidor** de Supay. El ambiente SIAT (`PILOTO` o `PRODUCCION`) lo define tu empresa, no la URL.
+
+## Emite una factura
+
+{/* <snippet emit-basic lang=php> */}
+```php
+<?php
+
+use Supay\Supay;
+use Supay\Types\CustomerInput;
+use Supay\Types\EmitInvoiceRequest;
+use Supay\Types\InvoiceItemInput;
+
+$supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+$invoice = $supay->invoices->emit(
+    new EmitInvoiceRequest([
+        'posId' => 'POS_ID',
+        'sector' => '1',
+        'customer' => new CustomerInput([
+            'documentType' => 'CI',
+            'documentNumber' => '1234567',
+            'name' => 'Cliente de prueba',
+        ]),
+        'items' => [
+            new InvoiceItemInput([
+                'sku' => 'PRODUCTO-001',
+                'description' => 'Producto de prueba',
+                'codigoActividad' => '101010',
+                'codigoProductoSin' => 5113100,
+                'unidadMedida' => 58,
+                'quantity' => 1,
+                'price' => 150,
+            ]),
+        ],
+    ]),
+);
+echo $invoice->getId(), ' ', $invoice->getStatus(), PHP_EOL;
+```
+{/* </snippet> */}
+
+<Callout intent="warning">
+  `invoices->emit` **nunca se reintenta automáticamente**, porque cada llamada crea una factura nueva. Si no recibes respuesta, busca la factura con `invoices->list` antes de repetir.
+</Callout>
+
+Los campos de cada sector están en [Emitir una factura](/docs/facturacion/emitir-factura) y en la [guía de tu sector](/sectores).
+
+## Consulta y descarga
+
+{/* <snippet status-switch lang=php> */}
+```php
+<?php
+
+use Supay\Supay;
+
+$supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+$invoice = $supay->invoices->get('INVOICE_ID');
+
+switch ($invoice->getStatus()) {
+    case 'ACCEPTED':
+        // Lista: guarda id y cuf.
+        break;
+    case 'OBSERVED':
+    case 'REJECTED':
+        // Muestra los mensajes al usuario.
+        break;
+    case 'OFFLINE':
+        // Contingencia: se enviará en un paquete.
+        break;
+    case 'PENDING':
+    case 'SENDING':
+    case 'SENT':
+        // Todavía no: vuelve a consultar más tarde.
+        break;
+    case 'CANCELLED':
+        // Anulada.
+        break;
+}
+```
+{/* </snippet> */}
+
+Qué significa cada estado: [Consultar y descargar](/docs/facturacion/consultar-descargar#estados-de-una-factura). Para guardar el PDF:
+
+{/* <snippet download-pdf lang=php> */}
+```php
+<?php
+
+use Supay\Supay;
+
+$supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+file_put_contents('factura.pdf', $supay->invoices->downloadPdf('INVOICE_ID'));
+```
+{/* </snippet> */}
+
+## Lista facturas
+
+`invoices->list` recorre todas las páginas por ti:
+
+{/* <snippet list-invoices lang=php> */}
+```php
+<?php
+
+use Supay\Invoices\Requests\ListInvoicesRequest;
+use Supay\Supay;
+
+$supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+foreach ($supay->invoices->list(
+    new ListInvoicesRequest([
+        'posId' => 'POS_ID',
+        'status' => 'PENDING,OFFLINE',
+        'limit' => 20,
+    ]),
+) as $invoice) {
+    echo $invoice->getId(), ' ', $invoice->getStatus(), PHP_EOL;
+}
+```
+{/* </snippet> */}
+
+## Maneja los errores
+
+Los errores de la API son `SupayApiException`, con `getCode()` y `getBody()`. Este ejemplo consulta un ID que no existe, así que responde `404`:
+
+{/* <snippet handle-errors lang=php> */}
+```php
+<?php
+
+use Supay\Exceptions\SupayApiException;
+use Supay\Supay;
+
+$supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+try {
+    $invoice = $supay->invoices->get('ID_QUE_NO_EXISTE');
+    echo $invoice->getStatus(), PHP_EOL;
+} catch (SupayApiException $e) {
+    echo $e->getCode(), ' ', json_encode($e->getBody()), PHP_EOL; // 404 y el cuerpo del error
+}
+```
+{/* </snippet> */}
+
+Dentro del cuerpo, decide con `error.code`. Si viene `error.invoiceId`, la factura ya existe: consúltala en lugar de emitir otra. [Ver todos los errores](/docs/referencia/errores).
+
+## Opciones por llamada
+
+Pasa `options:` como último argumento: `timeout` en segundos y `maxRetries`. Sin `timeout`, se usa el del cliente HTTP.
+
+{/* <snippet call-options lang=php> */}
+```php
+<?php
+
+use Supay\Supay;
+
+$supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+$invoice = $supay->invoices->get('INVOICE_ID', options: ['timeout' => 30.0, 'maxRetries' => 2]);
+echo $invoice->getStatus(), PHP_EOL;
+```
+{/* </snippet> */}
+
+Las lecturas se reintentan solas ante fallos temporales. Las operaciones que crean o cambian documentos fiscales (`emit`, `annul`, paquetes…) nunca se reintentan.
+
+## Leer la respuesta
+
+Las respuestas son objetos con getters: `$invoice->getId()`, `$invoice->getStatus()`, `$invoice->getCuf()`. Si necesitas el JSON, usa `$invoice->toJson()`.
+
+## Métodos disponibles
+
+{/* <snippet methods lang=php> */}
+| Recurso | Métodos |
+| --- | --- |
+| `$supay->invoices` | `create`, `list`, `emit`, `listSectors`, `emitDraft`, `get`, `getSiatStatus`, `annul`, `revertAnnul`, `downloadXml`, `downloadPdf` |
+| `$supay->siat` | `setup`, `requestCuis`, `requestCufd`, `syncCatalogs`, `registerEvent`, `sendPackage`, `validatePackage`, `sendBulk`, `validateBulk`, `listCatalogs`, `getCatalog` |
+| `$supay->catalogs` | `getReadiness`, `searchProducts`, `getEmissionBootstrap` |
+| `$supay->pos` | `create`, `list`, `get`, `update`, `delete` |
+| `$supay->branches` | `create`, `list`, `get`, `update`, `delete` |
+| `$supay->system` | `health` |
+{/* </snippet> */}
+
+La referencia completa de cada método, con todos sus parámetros, está en `sdks/php/reference.md`.

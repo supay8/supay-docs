@@ -1,117 +1,499 @@
 ---
 title: "Configurar tu empresa"
-subtitle: "Prepara la empresa, la sucursal y el punto de venta antes de enviar una factura."
-description: "Prepara la empresa, la sucursal y el punto de venta antes de enviar una factura."
+subtitle: "Obtén tu API key y tu punto de venta. Se hace una sola vez."
+description: "Obtén tu API key y tu punto de venta. Se hace una sola vez."
 ---
 
-Esta configuración se hace al iniciar la integración. Si alguien ya la completó, pídele la **URL de la API**, tu **API key** y el **ID del punto de venta** y continúa con [Tu primera factura](/docs/empezar/quickstart).
+Al terminar esta guía tendrás los dos valores que usa tu código para facturar: la **API key** y el **ID del punto de venta**. Si alguien de tu equipo ya hizo esta configuración, pídeselos y ve directo a [Tu primera factura](/docs/empezar/quickstart).
+
+<Callout intent="info">
+  Si tu instancia de Supay tiene panel web, puedes hacer todos estos pasos desde ahí con clics. Esta guía muestra lo mismo con la API, para que sepas qué ocurre en cada paso.
+</Callout>
+
+## Lo que vas a obtener
+
+Cada paso te devuelve un valor que usa el siguiente:
+
+| Valor | Qué es | Se obtiene en |
+| --- | --- | --- |
+| `TOKEN` | Tu sesión de usuario. Solo sirve para administrar. | Paso 1 |
+| `COMPANY_ID` | ID de tu empresa. | Paso 2 |
+| `SUPAY_API_KEY` | API key: la clave que usa tu código para facturar. | Paso 3 |
+| `BRANCH_ID` | ID de la sucursal. | Paso 4 |
+| `POS_ID` | ID del punto de venta (la caja que factura). | Paso 4 |
+
+Los pasos 1 a 3 son de administración (usan tu sesión, no la API key), así que solo se muestran con cURL. Desde el paso 4 puedes usar cURL o cualquier SDK.
 
 ## Antes de comenzar
 
-Reúne el NIT y la razón social de tu empresa, el acceso a Supay y las credenciales SIAT de pruebas. Según la modalidad configurada, también necesitarás el certificado digital correspondiente.
+- Una terminal con `curl` (o Postman, si prefieres).
+- El **NIT** y la **razón social** de tu empresa.
+- Las **credenciales SIAT de pruebas** y, si tu modalidad lo pide, el **certificado digital** (`.p12` o `.pfx`).
 
-Los comandos de esta guía usan una terminal con `curl`. Define `BASE` con la URL de tu API, sin `/v1` al final:
-
-```bash
-export BASE="<URL_DE_TU_API_SUPAY>"
-```
+Los ejemplos apuntan a Supay Cloud (`https://api.supay.dev`). Si usas tu propio servidor, cambia esa URL por la tuya.
 
 <Steps>
   <Step title="Inicia sesión">
-    Obtén el token de tu sesión con el mecanismo habilitado en tu instancia. En una instalación propia con autenticación local, `POST /v1/auth/login` recibe tu `email` y `password`; `POST /v1/auth/signup` crea una cuenta con `name`, `email` y `password`.
-
-    Guarda el `accessToken` de la respuesta para los pasos de administración:
+    **Qué hace:** te identifica como persona para poder crear la empresa y sus claves.
 
     ```bash
-    export TOKEN="<ACCESS_TOKEN_DE_TU_SESION>"
+    curl https://api.supay.dev/v1/auth/login \
+      -H "Content-Type: application/json" \
+      -d '{
+        "email": "TU_EMAIL",
+        "password": "TU_CONTRASEÑA"
+      }'
     ```
 
-    Si tu instalación usa una sesión de la plataforma, utiliza el acceso configurado por su administrador. [Conoce las claves de acceso](/docs/empezar/autenticacion).
+    ¿No tienes cuenta? Usa `POST /v1/auth/signup` con `name`, `email` y `password`. Las dos rutas devuelven un `accessToken`. Guárdalo:
+
+    ```bash
+    export TOKEN="ACCESS_TOKEN_RECIBIDO"
+    ```
+
+    Si tu instancia usa otro inicio de sesión (por ejemplo, en la nube), usa el acceso que te indique su administrador. [Más sobre accesos](/docs/empezar/autenticacion).
   </Step>
   <Step title="Crea la empresa en PILOTO">
+    **Qué hace:** registra tu negocio. `PILOTO` significa que todo será de prueba.
+
     ```bash
-    curl --fail-with-body -X POST "$BASE/v1/auth/companies" \
+    curl https://api.supay.dev/v1/auth/companies \
       -H "Authorization: Bearer $TOKEN" \
       -H "Content-Type: application/json" \
       -d '{
-        "nit": "<NIT_DE_TU_EMPRESA>",
+        "nit": "NIT_DE_TU_EMPRESA",
         "businessName": "Mi Empresa SRL",
         "ambiente": "PILOTO"
       }'
     ```
 
-    Copia el `id` de la respuesta. Si tu empresa ya existe, consúltala con `GET /v1/auth/companies` y revisa su ambiente en lugar de crearla otra vez.
+    Copia el `id` de la respuesta: es tu `COMPANY_ID`.
+
+    ¿La empresa ya existe? No la crees otra vez: búscala con `GET /v1/auth/companies`.
+  </Step>
+  <Step title="Crea tu API key">
+    **Qué hace:** genera la clave que tu código enviará en cada factura. Reemplaza `COMPANY_ID`:
 
     ```bash
-    export CID="<ID_DE_LA_EMPRESA>"
-    ```
-  </Step>
-  <Step title="Crea la clave para tu integración">
-    ```bash
-    curl --fail-with-body -X POST "$BASE/v1/companies/$CID/api-keys" \
+    curl https://api.supay.dev/v1/companies/COMPANY_ID/api-keys \
       -H "Authorization: Bearer $TOKEN" \
       -H "Content-Type: application/json" \
-      -d '{"name":"integracion-piloto"}'
+      -d '{
+        "name": "integracion-piloto"
+      }'
     ```
 
-    Guarda `apiKey`: se muestra una sola vez. La usarás como `X-API-Key` en las operaciones de tu empresa.
+    Guarda el `apiKey` de la respuesta en la variable que leen todos los SDKs y los ejemplos:
 
     ```bash
-    export KEY="<API_KEY_RECIBIDA>"
+    export SUPAY_API_KEY="sup_live_..."
     ```
+
+    <Callout intent="warning">
+      El valor `apiKey` **se muestra una sola vez**. Guárdalo ahora en un lugar seguro (por ejemplo, el archivo `.env` de tu servidor). Nunca lo pongas en el frontend ni lo subas a un repositorio.
+    </Callout>
   </Step>
   <Step title="Crea la sucursal y el punto de venta">
-    Primero, crea la sucursal. El código `0` identifica la casa matriz; utiliza el código que corresponda a tu registro.
+    **Qué hace:** crea el local (sucursal) y la caja (punto de venta) desde donde facturas. Desde aquí ya usas tu API key.
 
-    ```bash
-    curl --fail-with-body -X POST "$BASE/v1/branches" \
-      -H "X-API-Key: $KEY" \
+    Primero la sucursal. El código `0` es la casa matriz. Reemplaza `COMPANY_ID`:
+
+    {/* <snippet create-branch> */}
+    <CodeBlocks>
+
+    ```bash title="cURL"
+    curl https://api.supay.dev/v1/branches \
+      -H "X-API-Key: $SUPAY_API_KEY" \
       -H "Content-Type: application/json" \
-      -d "{\"companyId\":\"$CID\",\"name\":\"Casa matriz\",\"codigoSucursal\":0}"
+      -d '{
+        "companyId": "COMPANY_ID",
+        "name": "Casa matriz",
+        "codigoSucursal": 0
+      }'
     ```
 
-    Copia su `id` y úsalo como `branchId` para crear el punto de venta:
+    ```typescript title="TypeScript"
+    import { Supay } from "supay";
 
-    ```bash
-    export BRANCH="<ID_DE_LA_SUCURSAL>"
-    curl --fail-with-body -X POST "$BASE/v1/pos" \
-      -H "X-API-Key: $KEY" \
-      -H "Content-Type: application/json" \
-      -d "{\"branchId\":\"$BRANCH\",\"name\":\"Caja de pruebas\",\"description\":\"Integracion en PILOTO\"}"
-    export POS="<ID_DEL_PUNTO_DE_VENTA_RECIBIDO>"
+    const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+    const branch = await supay.branches.create({ companyId: "COMPANY_ID", name: "Casa matriz", codigoSucursal: 0 });
+    console.log(branch);
     ```
 
-    `POS` es un identificador de Supay; no es el código numérico de punto de venta del SIAT.
+    ```python title="Python"
+    import os
+
+    from supay import Supay
+
+    supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
+
+    branch = supay.branches.create(
+        company_id="COMPANY_ID",
+        name="Casa matriz",
+        codigo_sucursal=0,
+    )
+    print(branch)
+    ```
+
+    ```go title="Go"
+    import (
+    	"context"
+    	"fmt"
+    	"log"
+    	"os"
+
+    	supay "github.com/supay8/supay-go"
+    	"github.com/supay8/supay-go/client"
+    	"github.com/supay8/supay-go/option"
+    )
+
+    ctx := context.Background()
+    client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+    branch, err := client.Branches.Create(ctx, &supay.CreateBranchRequest{
+    	CompanyID:      "COMPANY_ID",
+    	Name:           "Casa matriz",
+    	CodigoSucursal: supay.Int(0),
+    })
+    if err != nil {
+    	log.Fatal(err)
+    }
+    fmt.Println(branch)
+    ```
+
+    ```java title="Java"
+    import dev.supay.Supay;
+    import dev.supay.resources.branches.requests.CreateBranchRequest;
+    import dev.supay.types.Branch;
+
+    Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+    Branch branch = supay.branches().create(
+        CreateBranchRequest.builder()
+            .companyId("COMPANY_ID")
+            .name("Casa matriz")
+            .codigoSucursal(0)
+            .build()
+    );
+    System.out.println(branch);
+    ```
+
+    ```csharp title=".NET"
+    using SupaySdk;
+
+    var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+    var branch = await supay.Branches.CreateAsync(new CreateBranchRequest
+    {
+        CompanyId = "COMPANY_ID",
+        Name = "Casa matriz",
+        CodigoSucursal = 0,
+    });
+    Console.WriteLine(branch);
+    ```
+
+    ```ruby title="Ruby"
+    require "supay"
+
+    supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+    branch = supay.branches.create(
+      company_id: "COMPANY_ID",
+      name: "Casa matriz",
+      codigo_sucursal: 0,
+    )
+    puts branch.to_h
+    ```
+
+    ```php title="PHP"
+    <?php
+
+    use Supay\Branches\Requests\CreateBranchRequest;
+    use Supay\Supay;
+
+    $supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+    $branch = $supay->branches->create(
+        new CreateBranchRequest([
+            'companyId' => 'COMPANY_ID',
+            'name' => 'Casa matriz',
+            'codigoSucursal' => 0,
+        ]),
+    );
+    echo $branch, PHP_EOL;
+    ```
+
+    </CodeBlocks>
+    {/* </snippet> */}
+
+    El `id` de la respuesta es tu `BRANCH_ID`. Luego crea el punto de venta dentro de esa sucursal:
+
+    {/* <snippet create-pos> */}
+    <CodeBlocks>
+
+    ```bash title="cURL"
+    curl https://api.supay.dev/v1/pos \
+      -H "X-API-Key: $SUPAY_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "branchId": "BRANCH_ID",
+        "name": "Caja de pruebas",
+        "description": "Integración en PILOTO"
+      }'
+    ```
+
+    ```typescript title="TypeScript"
+    import { Supay } from "supay";
+
+    const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+    const pointOfSale = await supay.pos.create({
+      branchId: "BRANCH_ID",
+      name: "Caja de pruebas",
+      description: "Integración en PILOTO",
+    });
+    console.log(pointOfSale);
+    ```
+
+    ```python title="Python"
+    import os
+
+    from supay import Supay
+
+    supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
+
+    point_of_sale = supay.pos.create(
+        branch_id="BRANCH_ID",
+        name="Caja de pruebas",
+        description="Integración en PILOTO",
+    )
+    print(point_of_sale)
+    ```
+
+    ```go title="Go"
+    import (
+    	"context"
+    	"fmt"
+    	"log"
+    	"os"
+
+    	supay "github.com/supay8/supay-go"
+    	"github.com/supay8/supay-go/client"
+    	"github.com/supay8/supay-go/option"
+    )
+
+    ctx := context.Background()
+    client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+    pointOfSale, err := client.Pos.Create(ctx, &supay.CreatePosRequest{
+    	BranchID:    "BRANCH_ID",
+    	Name:        "Caja de pruebas",
+    	Description: "Integración en PILOTO",
+    })
+    if err != nil {
+    	log.Fatal(err)
+    }
+    fmt.Println(pointOfSale)
+    ```
+
+    ```java title="Java"
+    import dev.supay.Supay;
+    import dev.supay.resources.pos.requests.CreatePosRequest;
+    import dev.supay.types.PointOfSale;
+
+    Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+    PointOfSale pointOfSale = supay.pos().create(
+        CreatePosRequest.builder()
+            .branchId("BRANCH_ID")
+            .name("Caja de pruebas")
+            .description("Integración en PILOTO")
+            .build()
+    );
+    System.out.println(pointOfSale);
+    ```
+
+    ```csharp title=".NET"
+    using SupaySdk;
+
+    var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+    var pointOfSale = await supay.Pos.CreateAsync(new CreatePosRequest
+    {
+        BranchId = "BRANCH_ID",
+        Name = "Caja de pruebas",
+        Description = "Integración en PILOTO",
+    });
+    Console.WriteLine(pointOfSale);
+    ```
+
+    ```ruby title="Ruby"
+    require "supay"
+
+    supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+    point_of_sale = supay.pos.create(
+      branch_id: "BRANCH_ID",
+      name: "Caja de pruebas",
+      description: "Integración en PILOTO",
+    )
+    puts point_of_sale.to_h
+    ```
+
+    ```php title="PHP"
+    <?php
+
+    use Supay\Pos\Requests\CreatePosRequest;
+    use Supay\Supay;
+
+    $supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+    $pointOfSale = $supay->pos->create(
+        new CreatePosRequest([
+            'branchId' => 'BRANCH_ID',
+            'name' => 'Caja de pruebas',
+            'description' => 'Integración en PILOTO',
+        ]),
+    );
+    echo $pointOfSale, PHP_EOL;
+    ```
+
+    </CodeBlocks>
+    {/* </snippet> */}
+
+    El `id` de la respuesta es tu `POS_ID`: un UUID de Supay, no el código numérico del punto de venta en el SIAT.
   </Step>
-  <Step title="Completa las credenciales SIAT y el certificado">
-    Quien administra la instancia debe configurar el acceso SIAT de la empresa para PILOTO. Un NIT y una API key por sí solos no completan ese acceso.
+  <Step title="Conecta la empresa con el SIAT">
+    **Qué hace:** le da a Supay permiso para facturar en nombre de tu empresa.
 
-    Si tu modalidad requiere firma digital, sube el archivo `.p12` o `.pfx` de la empresa:
+    Quien administra la instancia configura las credenciales SIAT de la empresa. Si tu modalidad requiere firma digital, sube el certificado (se hace una vez, así que solo se muestra con cURL):
 
     ```bash
-    curl --fail-with-body -X POST "$BASE/v1/companies/$CID/certificates" \
-      -H "X-API-Key: $KEY" \
+    curl https://api.supay.dev/v1/companies/COMPANY_ID/certificates \
+      -H "X-API-Key: $SUPAY_API_KEY" \
       -F "p12_file=@/ruta/a/certificado.p12" \
-      -F "p12Password=<CLAVE_DEL_CERTIFICADO>" \
+      -F "p12Password=CLAVE_DEL_CERTIFICADO" \
       -F "name=Certificado de pruebas"
     ```
 
-    Usa las credenciales y el certificado correspondientes a tu configuración; no hay una credencial de prueba universal incluida en la documentación.
+    No existe una credencial SIAT de prueba universal: usa las de tu empresa.
   </Step>
-  <Step title="Prepara el punto de venta">
-    El setup solicita los códigos CUIS y CUFD y sincroniza catálogos.
+  <Step title="Prepara el punto de venta (setup)">
+    **Qué hace:** en una sola llamada pide al SIAT los códigos CUIS y CUFD y descarga los catálogos de códigos. Sin esto no se puede facturar.
 
-    ```bash
-    curl --fail-with-body -X POST "$BASE/v1/setup" \
-      -H "X-API-Key: $KEY" \
+    {/* <snippet setup> */}
+    <CodeBlocks>
+
+    ```bash title="cURL"
+    curl https://api.supay.dev/v1/setup \
+      -H "X-API-Key: $SUPAY_API_KEY" \
       -H "Content-Type: application/json" \
-      -d "{\"posId\":\"$POS\"}"
+      -d '{
+        "posId": "POS_ID"
+      }'
     ```
 
-    Revisa `errors` y `readiness`. Si `readiness.ready` es `false`, consulta `missing` y resuelve la configuración o los [catálogos pendientes](/docs/operaciones-siat/sincronizacion-catalogos).
+    ```typescript title="TypeScript"
+    import { Supay } from "supay";
+
+    const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+    const setup = await supay.siat.setup({ posId: "POS_ID" });
+    console.log(setup);
+    ```
+
+    ```python title="Python"
+    import os
+
+    from supay import Supay
+
+    supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
+
+    setup = supay.siat.setup(pos_id="POS_ID")
+    print(setup)
+    ```
+
+    ```go title="Go"
+    import (
+    	"context"
+    	"fmt"
+    	"log"
+    	"os"
+
+    	supay "github.com/supay8/supay-go"
+    	"github.com/supay8/supay-go/client"
+    	"github.com/supay8/supay-go/option"
+    )
+
+    ctx := context.Background()
+    client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+    setup, err := client.Siat.Setup(ctx, &supay.SetupRequest{PosID: "POS_ID"})
+    if err != nil {
+    	log.Fatal(err)
+    }
+    fmt.Println(setup)
+    ```
+
+    ```java title="Java"
+    import dev.supay.Supay;
+    import dev.supay.resources.siat.requests.SetupRequest;
+    import dev.supay.types.SetupResult;
+
+    Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+    SetupResult setup = supay.siat().setup(SetupRequest.builder().posId("POS_ID").build());
+    System.out.println(setup);
+    ```
+
+    ```csharp title=".NET"
+    using SupaySdk;
+
+    var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+    var setup = await supay.Siat.SetupAsync(new SetupRequest { PosId = "POS_ID" });
+    Console.WriteLine(setup);
+    ```
+
+    ```ruby title="Ruby"
+    require "supay"
+
+    supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+    setup = supay.siat.setup(pos_id: "POS_ID")
+    puts setup.to_h
+    ```
+
+    ```php title="PHP"
+    <?php
+
+    use Supay\Siat\Requests\SetupRequest;
+    use Supay\Supay;
+
+    $supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+    $setup = $supay->siat->setup(new SetupRequest(['posId' => 'POS_ID']));
+    echo $setup, PHP_EOL;
+    ```
+
+    </CodeBlocks>
+    {/* </snippet> */}
+
+    Busca en la respuesta `readiness.ready`:
+
+    - `true`: listo para facturar.
+    - `false`: mira la lista `missing` y los `errors` para saber qué falta. [Ver CUIS y CUFD](/docs/operaciones-siat/cuis-cufd).
+
+    Un HTTP `200` no garantiza que todo salió bien: revisa siempre `readiness` y `errors`.
   </Step>
 </Steps>
 
-## Listo para la primera prueba
+## Listo
 
-Conserva `BASE`, `KEY`, `CID` y `POS` para los ejemplos. Continúa con [Tu primera factura](/docs/empezar/quickstart) o con la [guía de tu sector](/sectores).
+Ya tienes tu `SUPAY_API_KEY` y tu `POS_ID`. Son los únicos dos valores que tu código necesita para facturar.
+
+<CardGroup cols={2}>
+  <Card title="Emitir mi primera factura" icon="arrow-right" href="/docs/empezar/quickstart">Usa tus valores y envía una factura de prueba.</Card>
+  <Card title="Ver mi sector" icon="grid-2" href="/sectores">Encuentra el ejemplo para tu tipo de negocio.</Card>
+</CardGroup>

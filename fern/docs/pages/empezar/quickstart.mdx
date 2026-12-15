@@ -1,89 +1,598 @@
 ---
 title: "Tu primera factura"
-subtitle: "Una guía de principio a fin: prepara tus datos, envía una factura de prueba y entiende el resultado."
-description: "Una guía de principio a fin: prepara tus datos, envía una factura de prueba y entiende el resultado."
+subtitle: "Copia, pega y ejecuta. En unos minutos tendrás una factura de prueba emitida."
+description: "Copia, pega y ejecuta. En unos minutos tendrás una factura de prueba emitida."
 ---
 
-Vas a enviar una factura de **Compra-Venta** en el ambiente de pruebas. Luego podrás adaptar el ejemplo al documento de tu sector.
+Vas a emitir una factura de **Compra-Venta** (la más simple: vendes un producto) en el ambiente de pruebas.
 
 ## Antes de empezar
 
-Necesitas la dirección de tu API, una clave de acceso y el identificador de un punto de venta configurado en **PILOTO**. Si todavía no los tienes, sigue [Configurar tu empresa](/docs/empezar/onboarding).
+Necesitas dos valores. Si no los tienes, sigue primero [Configurar tu empresa](/docs/empezar/onboarding).
+
+- [ ] **API key** de tu empresa (empieza con `sup_test_` o `sup_live_`)
+- [ ] **ID del punto de venta** con el setup completo
 
 <Steps>
-  <Step title="Prepara tu conexión">
-    En los ejemplos usamos tres nombres: `BASE` es la dirección de tu API, `KEY` tu clave y `POS` tu punto de venta. Sustituye los textos entre `<...>` por tus valores.
+  <Step title="Instala el SDK">
+    Elige tu lenguaje. Con cURL no necesitas instalar nada.
 
-    ```bash
-    export BASE="<URL_DE_TU_API_SUPAY>"
-    export KEY="<TU_API_KEY>"
-    export POS="<ID_DEL_PUNTO_DE_VENTA>"
+    {/* <snippet install> */}
+    <CodeBlocks>
+
+    ```bash title="cURL"
+    # cURL ya viene instalado en macOS, Linux y Windows 10 o superior.
+    curl --version
     ```
 
-    Si ejecutas Supay en tu equipo, la dirección del contrato local es `http://localhost:8081`. La dirección de la API y el ambiente SIAT son configuraciones distintas: comprueba que la empresa esté en `PILOTO`.
+    ```typescript title="TypeScript"
+    npm install supay
+    ```
+
+    ```python title="Python"
+    pip install supay
+    ```
+
+    ```go title="Go"
+    go get github.com/supay8/supay-go
+    ```
+
+    ```java title="Java"
+    // build.gradle
+    implementation("dev.supay:supay:0.1.0")
+    ```
+
+    ```csharp title=".NET"
+    dotnet add package Supay
+    ```
+
+    ```ruby title="Ruby"
+    bundle add supay
+    ```
+
+    ```php title="PHP"
+    composer require supay/supay guzzlehttp/guzzle
+    ```
+
+    </CodeBlocks>
+    {/* </snippet> */}
+  </Step>
+  <Step title="Guarda tu API key">
+    Todos los SDKs y los ejemplos de cURL la leen de la variable `SUPAY_API_KEY`:
+
+    ```bash
+    export SUPAY_API_KEY="sup_test_..."
+    ```
+
+    En Windows (PowerShell): `$env:SUPAY_API_KEY="sup_test_..."`. No la escribas dentro del código: [por qué](/docs/empezar/autenticacion).
   </Step>
   <Step title="Comprueba que la API responde">
-    ```bash
-    curl --fail-with-body "$BASE/v1/health"
+    {/* <snippet health> */}
+    <CodeBlocks>
+
+    ```bash title="cURL"
+    curl https://api.supay.dev/v1/health
     ```
 
-    Una respuesta HTTP `200` indica que la API está disponible. Todavía no confirma que tu empresa esté lista para emitir.
+    ```typescript title="TypeScript"
+    import { Supay } from "supay";
+
+    const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+    const health = await supay.system.health();
+    console.log(health);
+    ```
+
+    ```python title="Python"
+    import os
+
+    from supay import Supay
+
+    supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
+
+    health = supay.system.health()
+    print(health)
+    ```
+
+    ```go title="Go"
+    import (
+    	"context"
+    	"fmt"
+    	"log"
+    	"os"
+
+    	"github.com/supay8/supay-go/client"
+    	"github.com/supay8/supay-go/option"
+    )
+
+    ctx := context.Background()
+    client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+    health, err := client.System.Health(ctx)
+    if err != nil {
+    	log.Fatal(err)
+    }
+    fmt.Println(health)
+    ```
+
+    ```java title="Java"
+    import dev.supay.Supay;
+    import dev.supay.types.HealthStatus;
+
+    Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+    HealthStatus health = supay.system().health();
+    System.out.println(health);
+    ```
+
+    ```csharp title=".NET"
+    using SupaySdk;
+
+    var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+    var health = await supay.System.HealthAsync();
+    Console.WriteLine(health);
+    ```
+
+    ```ruby title="Ruby"
+    require "supay"
+
+    supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+    health = supay.system.health
+    puts health.to_h
+    ```
+
+    ```php title="PHP"
+    <?php
+
+    use Supay\Supay;
+
+    $supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+    $health = $supay->system->health();
+    echo $health, PHP_EOL;
+    ```
+
+    </CodeBlocks>
+    {/* </snippet> */}
+
+    Si responde, la API está encendida. (Todavía no confirma que tu empresa esté lista para facturar.)
   </Step>
-  <Step title="Reúne los datos de tu factura">
-    Guarda el siguiente contenido en un archivo llamado `factura.json`. Cambia `posId` y los datos del cliente. Los códigos de actividad, producto y unidad son ilustrativos: usa los de los [catálogos de tu empresa](/docs/operaciones-siat/sincronizacion-catalogos).
+  <Step title="Emite la factura">
+    Reemplaza `POS_ID` por el ID de tu punto de venta y ejecuta:
+
+    {/* <snippet emit-basic> */}
+    <CodeBlocks>
+
+    ```bash title="cURL"
+    curl https://api.supay.dev/v1/invoices/emit \
+      -H "X-API-Key: $SUPAY_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "posId": "POS_ID",
+        "sector": "1",
+        "customer": {
+          "documentType": "CI",
+          "documentNumber": "1234567",
+          "name": "Cliente de prueba"
+        },
+        "items": [
+          {
+            "sku": "PRODUCTO-001",
+            "description": "Producto de prueba",
+            "codigoActividad": "101010",
+            "codigoProductoSin": 5113100,
+            "unidadMedida": 58,
+            "quantity": 1,
+            "price": 150
+          }
+        ]
+      }'
+    ```
+
+    ```typescript title="TypeScript"
+    import { Supay } from "supay";
+
+    const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+    const invoice = await supay.invoices.emit({
+      posId: "POS_ID",
+      sector: "1",
+      customer: {
+        documentType: "CI",
+        documentNumber: "1234567",
+        name: "Cliente de prueba",
+      },
+      items: [
+        {
+          sku: "PRODUCTO-001",
+          description: "Producto de prueba",
+          codigoActividad: "101010",
+          codigoProductoSin: 5113100,
+          unidadMedida: 58,
+          quantity: 1,
+          price: 150,
+        },
+      ],
+    });
+    console.log(invoice.id, invoice.status);
+    ```
+
+    ```python title="Python"
+    import os
+
+    from supay import Supay, CustomerInput, InvoiceItemInput
+
+    supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
+
+    invoice = supay.invoices.emit(
+        pos_id="POS_ID",
+        sector="1",
+        customer=CustomerInput(
+            document_type="CI",
+            document_number="1234567",
+            name="Cliente de prueba",
+        ),
+        items=[
+            InvoiceItemInput(
+                sku="PRODUCTO-001",
+                description="Producto de prueba",
+                codigo_actividad="101010",
+                codigo_producto_sin=5113100,
+                unidad_medida=58,
+                quantity=1,
+                price=150,
+            ),
+        ],
+    )
+    print(invoice.id, invoice.status)
+    ```
+
+    ```go title="Go"
+    import (
+    	"context"
+    	"fmt"
+    	"log"
+    	"os"
+
+    	supay "github.com/supay8/supay-go"
+    	"github.com/supay8/supay-go/client"
+    	"github.com/supay8/supay-go/option"
+    )
+
+    ctx := context.Background()
+    client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+    invoice, err := client.Invoices.Emit(ctx, &supay.EmitInvoiceRequest{
+    	PosID:  "POS_ID",
+    	Sector: supay.String("1"),
+    	Customer: &supay.CustomerInput{
+    		DocumentType:   supay.DocumentTypeCi.Ptr(),
+    		DocumentNumber: "1234567",
+    		Name:           "Cliente de prueba",
+    	},
+    	Items: []*supay.InvoiceItemInput{
+    		{
+    			Sku:               "PRODUCTO-001",
+    			Description:       "Producto de prueba",
+    			CodigoActividad:   supay.String("101010"),
+    			CodigoProductoSin: 5113100,
+    			UnidadMedida:      58,
+    			Quantity:          1,
+    			Price:             150,
+    		},
+    	},
+    })
+    if err != nil {
+    	log.Fatal(err)
+    }
+    fmt.Println(invoice.ID, invoice.Status)
+    ```
+
+    ```java title="Java"
+    import dev.supay.Supay;
+    import dev.supay.types.CustomerInput;
+    import dev.supay.types.DocumentType;
+    import dev.supay.types.EmitInvoiceRequest;
+    import dev.supay.types.Invoice;
+    import dev.supay.types.InvoiceItemInput;
+    import java.util.List;
+
+    Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+    Invoice invoice = supay.invoices().emit(
+        EmitInvoiceRequest.builder()
+            .posId("POS_ID")
+            .customer(CustomerInput.builder()
+                .documentNumber("1234567")
+                .name("Cliente de prueba")
+                .documentType(DocumentType.CI)
+                .build())
+            .sector("1")
+            .items(List.of(
+                InvoiceItemInput.builder()
+                    .sku("PRODUCTO-001")
+                    .description("Producto de prueba")
+                    .codigoProductoSin(5113100L)
+                    .unidadMedida(58)
+                    .quantity(1.0)
+                    .price(150.0)
+                    .codigoActividad("101010")
+                    .build()
+            ))
+            .build()
+    );
+    System.out.println(invoice.getId() + " " + invoice.getStatus());
+    ```
+
+    ```csharp title=".NET"
+    using SupaySdk;
+
+    var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+    var invoice = await supay.Invoices.EmitAsync(new EmitInvoiceRequest
+    {
+        PosId = "POS_ID",
+        Sector = "1",
+        Customer = new CustomerInput
+        {
+            DocumentType = DocumentType.Ci,
+            DocumentNumber = "1234567",
+            Name = "Cliente de prueba",
+        },
+        Items = new List<InvoiceItemInput>
+        {
+            new InvoiceItemInput
+            {
+                Sku = "PRODUCTO-001",
+                Description = "Producto de prueba",
+                CodigoActividad = "101010",
+                CodigoProductoSin = 5113100,
+                UnidadMedida = 58,
+                Quantity = 1,
+                Price = 150,
+            },
+        },
+    });
+    Console.WriteLine($"{invoice.Id} {invoice.Status}");
+    ```
+
+    ```ruby title="Ruby"
+    require "supay"
+
+    supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+    invoice = supay.invoices.emit(
+      pos_id: "POS_ID",
+      sector: "1",
+      customer: {
+        document_type: "CI",
+        document_number: "1234567",
+        name: "Cliente de prueba",
+      },
+      items: [
+        {
+          sku: "PRODUCTO-001",
+          description: "Producto de prueba",
+          codigo_actividad: "101010",
+          codigo_producto_sin: 5113100,
+          unidad_medida: 58,
+          quantity: 1,
+          price: 150,
+        },
+      ],
+    )
+    puts "#{invoice.id} #{invoice.status}"
+    ```
+
+    ```php title="PHP"
+    <?php
+
+    use Supay\Supay;
+    use Supay\Types\CustomerInput;
+    use Supay\Types\EmitInvoiceRequest;
+    use Supay\Types\InvoiceItemInput;
+
+    $supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+    $invoice = $supay->invoices->emit(
+        new EmitInvoiceRequest([
+            'posId' => 'POS_ID',
+            'sector' => '1',
+            'customer' => new CustomerInput([
+                'documentType' => 'CI',
+                'documentNumber' => '1234567',
+                'name' => 'Cliente de prueba',
+            ]),
+            'items' => [
+                new InvoiceItemInput([
+                    'sku' => 'PRODUCTO-001',
+                    'description' => 'Producto de prueba',
+                    'codigoActividad' => '101010',
+                    'codigoProductoSin' => 5113100,
+                    'unidadMedida' => 58,
+                    'quantity' => 1,
+                    'price' => 150,
+                ]),
+            ],
+        ]),
+    );
+    echo $invoice->getId(), ' ', $invoice->getStatus(), PHP_EOL;
+    ```
+
+    </CodeBlocks>
+    {/* </snippet> */}
+
+    **En simple:** le vendes 1 producto de Bs 150 a un cliente con carnet `1234567`.
+
+    | Campo | Qué es |
+    | --- | --- |
+    | `posId` | La caja que emite la factura. |
+    | `sector` | El tipo de factura. `"1"` es Compra-Venta. |
+    | `customer` | A quién le facturas: tipo de documento, número y nombre. |
+    | `items` | Lo que vendes. Es una lista: puedes poner varios productos. |
+    | `sku` | Tu propio código del producto. |
+    | `codigoActividad`, `codigoProductoSin`, `unidadMedida` | Códigos del SIAT. Los de este ejemplo son ilustrativos: luego usarás los de [tus catálogos](/docs/operaciones-siat/sincronizacion-catalogos). |
+    | `quantity`, `price` | Cantidad y precio unitario en bolivianos. |
+
+    En Python y Ruby los mismos campos se escriben en `snake_case` (`pos_id`, `document_number`); en Go y .NET, en `PascalCase` (`PosID`, `DocumentNumber`).
+
+    No necesitas calcular totales, número de factura ni el código CUF: Supay los completa.
+  </Step>
+  <Step title="Lee la respuesta">
+    La respuesta es la factura. Resumida, se ve así:
 
     ```json
     {
-      "posId": "<ID_DEL_PUNTO_DE_VENTA>",
-      "sector": "1",
-      "customer": {
-        "documentType": "ci",
-        "documentNumber": "1234567",
-        "name": "Cliente de prueba"
-      },
-      "items": [{
-        "sku": "PRODUCTO-001",
-        "description": "Producto de prueba",
-        "codigoActividad": "101010",
-        "codigoProductoSin": 5113100,
-        "unidadMedida": 58,
-        "quantity": 1,
-        "price": 150
-      }]
+      "id": "0f8c2a6e-…",
+      "invoiceNumber": 1,
+      "status": "ACCEPTED",
+      "cuf": "46A1…",
+      "total": 150
     }
     ```
 
-    `customer` contiene los datos del cliente. `items` es la lista de productos o servicios. En este ejemplo, vendes una unidad a Bs 150.
+    Fíjate en tres campos:
+
+    - **`id`**: guárdalo siempre. Con él consultas la factura y descargas el PDF.
+    - **`status`**: el resultado. `ACCEPTED` significa aceptada. [Ver todos los estados](/docs/facturacion/consultar-descargar#estados-de-una-factura).
+    - **`cuf`**: el código fiscal de la factura, asignado por el SIAT.
   </Step>
-  <Step title="Envía tu primera factura">
-    ```bash
-    curl --fail-with-body -X POST "$BASE/v1/invoices/emit" \
-      -H "X-API-Key: $KEY" \
-      -H "Content-Type: application/json" \
-      --data-binary @factura.json
+  <Step title="Descarga el PDF">
+    Reemplaza `INVOICE_ID` por el `id` de la respuesta:
+
+    {/* <snippet download-pdf> */}
+    <CodeBlocks>
+
+    ```bash title="cURL"
+    curl https://api.supay.dev/v1/invoices/INVOICE_ID/pdf \
+      -H "X-API-Key: $SUPAY_API_KEY" \
+      -o factura.pdf
     ```
 
-    Puedes hacer la misma solicitud desde un cliente HTTP como Postman: método `POST`, la misma dirección y cabeceras, y el contenido de `factura.json` como cuerpo JSON.
-  </Step>
-  <Step title="Revisa y guarda el resultado">
-    Busca `id` (identificador de la factura), `status` (resultado) y `cuf` (código de la factura, cuando esté disponible).
+    ```typescript title="TypeScript"
+    import { Supay } from "supay";
+    import { writeFile } from "node:fs/promises";
 
-    - `ACCEPTED`: aceptada en el ambiente configurado. En PILOTO sigue siendo una prueba.
-    - `OBSERVED` o `REJECTED`: revisa las observaciones antes de continuar.
-    - `OFFLINE`: hay una contingencia; conserva el ID y sigue la [guía de conexión](/docs/facturacion/contingencia).
-    - `PENDING`, `SENDING` o `SENT`: el resultado aún no es definitivo; consulta el mismo ID.
+    const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
-    Sigue con [Consultar y descargar](/docs/facturacion/consultar-descargar) para recuperar el resultado y los archivos.
+    const file = await supay.invoices.downloadPdf({ id: "INVOICE_ID" });
+    await writeFile("factura.pdf", Buffer.from(await file.arrayBuffer()));
+    ```
+
+    ```python title="Python"
+    import os
+
+    from supay import Supay
+
+    supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
+
+    with open("factura.pdf", "wb") as f:
+        for chunk in supay.invoices.download_pdf(id="INVOICE_ID"):
+            f.write(chunk)
+    ```
+
+    ```go title="Go"
+    import (
+    	"context"
+    	"io"
+    	"log"
+    	"os"
+
+    	supay "github.com/supay8/supay-go"
+    	"github.com/supay8/supay-go/client"
+    	"github.com/supay8/supay-go/option"
+    )
+
+    ctx := context.Background()
+    client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+    file, err := client.Invoices.DownloadPdf(ctx, &supay.DownloadPdfInvoicesRequest{ID: "INVOICE_ID"})
+    if err != nil {
+    	log.Fatal(err)
+    }
+    out, err := os.Create("factura.pdf")
+    if err != nil {
+    	log.Fatal(err)
+    }
+    defer out.Close()
+    if _, err := io.Copy(out, file); err != nil {
+    	log.Fatal(err)
+    }
+    ```
+
+    ```java title="Java"
+    import dev.supay.Supay;
+    import java.io.InputStream;
+    import java.nio.file.Files;
+    import java.nio.file.Paths;
+    import java.nio.file.StandardCopyOption;
+
+    Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+    try (InputStream file = supay.invoices().downloadPdf("INVOICE_ID")) {
+        Files.copy(file, Paths.get("factura.pdf"), StandardCopyOption.REPLACE_EXISTING);
+    }
+    ```
+
+    ```csharp title=".NET"
+    using SupaySdk;
+
+    var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+    await using var file = await supay.Invoices.DownloadPdfAsync(new DownloadPdfInvoicesRequest { Id = "INVOICE_ID" });
+    await using var output = File.Create("factura.pdf");
+    await file.CopyToAsync(output);
+    ```
+
+    ```ruby title="Ruby"
+    require "supay"
+
+    supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+    File.binwrite("factura.pdf", supay.invoices.download_pdf(id: "INVOICE_ID"))
+    ```
+
+    ```php title="PHP"
+    <?php
+
+    use Supay\Supay;
+
+    $supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+    file_put_contents('factura.pdf', $supay->invoices->downloadPdf('INVOICE_ID'));
+    ```
+
+    </CodeBlocks>
+    {/* </snippet> */}
+
+    🎉 Listo: emitiste tu primera factura de prueba.
   </Step>
 </Steps>
 
-<Callout intent="warning">
-  Cada llamada a `emit` crea una factura nueva. Si la conexión se interrumpe, verifica si la factura se creó antes de volver a enviarla.
+<Callout intent="info">
+  **¿Usas Supay en tu propio servidor?** Los ejemplos apuntan a Supay Cloud (`https://api.supay.dev`). En cURL cambia esa URL por la tuya; en los SDKs pasa la URL al crear el cliente, por ejemplo `new Supay({ baseUrl: "http://localhost:8081" })`. [Cómo hacerlo en cada lenguaje](/docs/empezar/autenticacion#en-tu-código).
 </Callout>
 
-## Continúa con tu caso
+<Callout intent="warning">
+  **La regla más importante:** cada llamada a `emit` crea una factura **nueva**. Si la conexión se corta o no recibes respuesta, no vuelvas a enviarla: primero busca si se creó. [Cómo hacerlo](/docs/facturacion/consultar-descargar#si-no-recibiste-respuesta).
+</Callout>
+
+## ¿Algo salió mal?
+
+| Respuesta | Causa más común |
+| --- | --- |
+| `401` | Falta la API key o está mal copiada. |
+| `400` | Un campo falta o está mal escrito. Lee `error.field`: te dice cuál. |
+| `409` | El punto de venta no está listo. Repite el [setup](/docs/operaciones-siat/cuis-cufd). |
+| `status: "REJECTED"` | El SIAT no aceptó los datos, casi siempre por los códigos. Revisa tus [catálogos](/docs/operaciones-siat/sincronizacion-catalogos). |
+
+Más casos en [Errores y soluciones](/docs/referencia/errores).
+
+## Siguiente paso
 
 <CardGroup cols={2}>
-  <Card title="Elegir mi sector" icon="grid-2" href="/sectores">Adapta los datos al documento que necesitas emitir.</Card>
-  <Card title="Completar mis pruebas" icon="list-check" href="/sandbox/pruebas">Revisa acceso, emisión, estados y descargas.</Card>
+  <Card title="Elegir mi sector" icon="grid-2" href="/sectores">Adapta el ejemplo al tipo de factura de tu negocio.</Card>
+  <Card title="Todos los campos" icon="file-invoice" href="/docs/facturacion/emitir-factura">Cliente, pagos, descuentos y opciones de la emisión.</Card>
 </CardGroup>

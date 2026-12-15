@@ -1,0 +1,211 @@
+---
+title: "Usar Supay desde .NET"
+subtitle: "Instala el SDK, emite una factura y maneja el resultado."
+description: "Guía del SDK de Supay para .NET: instalación, emisión, consultas, paginación, errores y opciones."
+---
+
+El paquete `Supay` funciona en .NET 8 y 9, .NET Standard 2.0 y .NET Framework 4.6.2. Todos los métodos son asíncronos y terminan en `Async`.
+
+## Instalación
+
+{/* <snippet install lang=cs> */}
+```csharp
+dotnet add package Supay
+```
+{/* </snippet> */}
+
+<Callout intent="info">
+  El paquete aún no está publicado. Mientras tanto, usa el código de `sdks/dotnet` del repositorio de la documentación.
+</Callout>
+
+## Configura el cliente
+
+Guarda tu clave en la variable de entorno `SUPAY_API_KEY` de tu **servidor** (nunca en el frontend ni en el código) y pásala al crear el cliente. Si usas tu propio servidor, agrega también su URL:
+
+{/* <snippet client lang=cs> */}
+```csharp
+using SupaySdk;
+
+var supay = new Supay(
+    Environment.GetEnvironmentVariable("SUPAY_API_KEY"),
+    // Solo si usas tu propio servidor (por defecto, Supay Cloud):
+    new ClientOptions { BaseUrl = "http://localhost:8081" }
+);
+```
+{/* </snippet> */}
+
+La URL elige el **servidor** de Supay. El ambiente SIAT (`PILOTO` o `PRODUCCION`) lo define tu empresa, no la URL.
+
+## Emite una factura
+
+{/* <snippet emit-basic lang=cs> */}
+```csharp
+using SupaySdk;
+
+var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+var invoice = await supay.Invoices.EmitAsync(new EmitInvoiceRequest
+{
+    PosId = "POS_ID",
+    Sector = "1",
+    Customer = new CustomerInput
+    {
+        DocumentType = DocumentType.Ci,
+        DocumentNumber = "1234567",
+        Name = "Cliente de prueba",
+    },
+    Items = new List<InvoiceItemInput>
+    {
+        new InvoiceItemInput
+        {
+            Sku = "PRODUCTO-001",
+            Description = "Producto de prueba",
+            CodigoActividad = "101010",
+            CodigoProductoSin = 5113100,
+            UnidadMedida = 58,
+            Quantity = 1,
+            Price = 150,
+        },
+    },
+});
+Console.WriteLine($"{invoice.Id} {invoice.Status}");
+```
+{/* </snippet> */}
+
+<Callout intent="warning">
+  `Invoices.EmitAsync` **nunca se reintenta automáticamente**, porque cada llamada crea una factura nueva. Si no recibes respuesta, busca la factura con `Invoices.ListAsync` antes de repetir.
+</Callout>
+
+Los campos de cada sector están en [Emitir una factura](/docs/facturacion/emitir-factura) y en la [guía de tu sector](/sectores).
+
+## Consulta y descarga
+
+{/* <snippet status-switch lang=cs> */}
+```csharp
+using SupaySdk;
+
+var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+var invoice = await supay.Invoices.GetAsync(new GetInvoicesRequest { Id = "INVOICE_ID" });
+
+switch (invoice.Status.Value)
+{
+    case InvoiceStatus.Values.Accepted:
+        // Lista: guarda id y cuf.
+        break;
+    case InvoiceStatus.Values.Observed:
+    case InvoiceStatus.Values.Rejected:
+        // Muestra los mensajes al usuario.
+        break;
+    case InvoiceStatus.Values.Offline:
+        // Contingencia: se enviará en un paquete.
+        break;
+    case InvoiceStatus.Values.Pending:
+    case InvoiceStatus.Values.Sending:
+    case InvoiceStatus.Values.Sent:
+        // Todavía no: vuelve a consultar más tarde.
+        break;
+    case InvoiceStatus.Values.Cancelled:
+        // Anulada.
+        break;
+}
+```
+{/* </snippet> */}
+
+Qué significa cada estado: [Consultar y descargar](/docs/facturacion/consultar-descargar#estados-de-una-factura). Para guardar el PDF:
+
+{/* <snippet download-pdf lang=cs> */}
+```csharp
+using SupaySdk;
+
+var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+await using var file = await supay.Invoices.DownloadPdfAsync(new DownloadPdfInvoicesRequest { Id = "INVOICE_ID" });
+await using var output = File.Create("factura.pdf");
+await file.CopyToAsync(output);
+```
+{/* </snippet> */}
+
+## Lista facturas
+
+`Invoices.ListAsync` recorre todas las páginas por ti:
+
+{/* <snippet list-invoices lang=cs> */}
+```csharp
+using SupaySdk;
+
+var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+var invoices = await supay.Invoices.ListAsync(new ListInvoicesRequest
+{
+    PosId = "POS_ID",
+    Status = "PENDING,OFFLINE",
+    Limit = 20,
+});
+
+await foreach (var invoice in invoices)
+{
+    Console.WriteLine($"{invoice.Id} {invoice.Status}");
+}
+```
+{/* </snippet> */}
+
+## Maneja los errores
+
+Los errores de la API son `SupayApiException`, con `StatusCode` y `Body`. Este ejemplo consulta un ID que no existe, así que responde `404`:
+
+{/* <snippet handle-errors lang=cs> */}
+```csharp
+using SupaySdk;
+
+var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+try
+{
+    var invoice = await supay.Invoices.GetAsync(new GetInvoicesRequest { Id = "ID_QUE_NO_EXISTE" });
+    Console.WriteLine(invoice.Status);
+}
+catch (SupayApiException e)
+{
+    Console.WriteLine($"{e.StatusCode} {e.Body}"); // 404 y el cuerpo del error
+}
+```
+{/* </snippet> */}
+
+Dentro del cuerpo, decide con `error.code`. Si viene `error.invoiceId`, la factura ya existe: consúltala en lugar de emitir otra. [Ver todos los errores](/docs/referencia/errores).
+
+## Opciones por llamada
+
+Pasa `RequestOptions` como último argumento: `Timeout` (30 segundos por defecto) y `MaxRetries`.
+
+{/* <snippet call-options lang=cs> */}
+```csharp
+using SupaySdk;
+
+var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+var invoice = await supay.Invoices.GetAsync(new GetInvoicesRequest { Id = "INVOICE_ID" }, new RequestOptions { Timeout = TimeSpan.FromSeconds(30), MaxRetries = 2 });
+Console.WriteLine(invoice.Status);
+```
+{/* </snippet> */}
+
+Las lecturas se reintentan solas ante fallos temporales. Las operaciones que crean o cambian documentos fiscales (`emit`, `annul`, paquetes…) nunca se reintentan.
+
+## El espacio de nombres
+
+Las clases están en `SupaySdk`, no en `Supay`. Si el espacio de nombres se llamara igual que el cliente, C# no podría distinguir `new Supay()`. Con `using SupaySdk;` escribes simplemente `new Supay()`.
+
+## Métodos disponibles
+
+{/* <snippet methods lang=cs> */}
+| Recurso | Métodos |
+| --- | --- |
+| `supay.Invoices` | `CreateAsync`, `ListAsync`, `EmitAsync`, `ListSectorsAsync`, `EmitDraftAsync`, `GetAsync`, `GetSiatStatusAsync`, `AnnulAsync`, `RevertAnnulAsync`, `DownloadXmlAsync`, `DownloadPdfAsync` |
+| `supay.Siat` | `SetupAsync`, `RequestCuisAsync`, `RequestCufdAsync`, `SyncCatalogsAsync`, `RegisterEventAsync`, `SendPackageAsync`, `ValidatePackageAsync`, `SendBulkAsync`, `ValidateBulkAsync`, `ListCatalogsAsync`, `GetCatalogAsync` |
+| `supay.Catalogs` | `GetReadinessAsync`, `SearchProductsAsync`, `GetEmissionBootstrapAsync` |
+| `supay.Pos` | `CreateAsync`, `ListAsync`, `GetAsync`, `UpdateAsync`, `DeleteAsync` |
+| `supay.Branches` | `CreateAsync`, `ListAsync`, `GetAsync`, `UpdateAsync`, `DeleteAsync` |
+| `supay.System` | `HealthAsync` |
+{/* </snippet> */}
+
+La referencia completa de cada método, con todos sus parámetros, está en `sdks/dotnet/reference.md`.

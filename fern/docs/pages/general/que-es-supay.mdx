@@ -1,41 +1,62 @@
 ---
 title: "Qué es Supay"
-subtitle: "Conoce lo esencial antes de empezar. No necesitas saber qué es un CUIS o un CUFD para leer esta guía."
-description: "Conoce lo esencial antes de empezar. No necesitas saber qué es un CUIS o un CUFD para leer esta guía."
+subtitle: "Lo esencial en 2 minutos. No necesitas saber nada de impuestos ni del SIAT para leer esta guía."
+description: "Lo esencial en 2 minutos. No necesitas saber nada de impuestos ni del SIAT para leer esta guía."
 ---
 
-Supay conecta tu sistema de ventas con el **SIAT**, el sistema de Impuestos Nacionales de Bolivia. Tu aplicación envía los datos de una venta y Supay prepara el documento y gestiona su envío.
+Supay es una **API para emitir facturas electrónicas en Bolivia**. Tu aplicación le envía los datos de una venta en JSON y Supay se encarga de lo difícil: arma el XML, lo firma, lo envía al **SIAT** (el sistema de Impuestos Nacionales) y te devuelve el resultado.
+
+Sin Supay tendrías que lidiar con SOAP, XML por sector, firmas digitales, códigos CUIS/CUFD y cortes de conexión. Con Supay es **una sola llamada**:
+
+```bash
+POST /v1/invoices/emit
+```
 
 ## Cómo funciona
 
 <Steps>
   <Step title="Tu sistema envía la venta">
-    Indica el cliente, los productos o servicios, sus precios y el punto de venta que emite.
+    Un JSON con el cliente, los productos y sus precios, y el punto de venta (la caja) que factura.
   </Step>
-  <Step title="Supay prepara el documento">
-    Valida los datos y utiliza la configuración de tu empresa para generar la factura.
+  <Step title="Supay prepara y envía la factura">
+    Valida los datos, completa los datos fiscales (número, código CUF, totales), firma y envía al SIAT.
   </Step>
-  <Step title="Revisas el resultado">
-    Recibes un identificador y un estado. Con ellos puedes consultar la factura y descargar sus archivos disponibles.
+  <Step title="Recibes el resultado">
+    Un `id` para volver a consultar la factura y un `status` que te dice si fue aceptada. Con el `id` descargas el PDF y el XML.
   </Step>
 </Steps>
 
-## Qué necesitas
+## Las 3 cosas que necesitas
 
-- **Acceso a una instancia de Supay:** la dirección de la API que utilizará tu sistema.
-- **Tu empresa configurada:** empresa, sucursal y punto de venta.
-- **Una clave de acceso (API key):** identifica a tu empresa en cada solicitud.
-- **La configuración SIAT:** credenciales, certificado cuando corresponda y catálogos listos.
+Para emitir, tu código solo necesita tres valores:
 
-La configuración inicial normalmente la realiza la persona que administra la empresa o la integración. Después puedes seguir los ejemplos de tu sector.
+| Valor | Qué es | Ejemplo |
+| --- | --- | --- |
+| **URL de la API** | La dirección del servidor de Supay. | `http://localhost:8081` |
+| **API key** | La contraseña de tu integración. Va en la cabecera `X-API-Key`. | `sup_test_…` |
+| **posId** | El ID de la caja (punto de venta) que factura. | `5226da47-…` |
+
+Si alguien de tu equipo ya configuró Supay, pídele esos tres valores y salta directo a [Tu primera factura](/docs/empezar/quickstart). Si no, la [configuración](/docs/empezar/onboarding) te guía para obtenerlos.
+
+¿Quieres correr Supay en tu propio servidor en vez de usar Supay Cloud? Sigue [Instalar Supay en tu servidor](/docs/self-hosted/instalar) y usa tu URL como **URL de la API**.
 
 <Callout intent="info">
-  Empieza por [Sandbox](/sandbox). Esta documentación utiliza el ambiente **PILOTO** para las pruebas. Que un documento sea aceptado en PILOTO no lo convierte en una factura de producción.
+  Prueba siempre primero en el ambiente de pruebas (**PILOTO** o el [sandbox](/sandbox)). Una factura aceptada ahí es de prueba: no tiene validez fiscal.
 </Callout>
 
-## Encuentra tu siguiente paso
+## Tu ruta recomendada
 
-<CardGroup cols={2}>
-  <Card title="Estoy empezando" icon="route" href="/docs/empezar/quickstart">Sigue la ruta para crear tu primera factura de prueba.</Card>
-  <Card title="Ya tengo acceso" icon="grid-2" href="/sectores">Elige uno de los nueve grupos de documentos de esta guía.</Card>
-</CardGroup>
+<Steps>
+  <Step title="Entiende cómo se organiza tu empresa">
+    Empresa → sucursal → punto de venta. [Ver en 1 minuto](/docs/empezar/modelo).
+  </Step>
+  <Step title="Configura tu empresa">
+    Crea la empresa, tu API key y tu punto de venta. [Configurar](/docs/empezar/onboarding).
+  </Step>
+  <Step title="Emite tu primera factura">
+    Copia, pega y ejecuta. [Tu primera factura](/docs/empezar/quickstart).
+  </Step>
+  <Step title="Adapta el ejemplo a tu negocio">
+    Elige tu [sector](/sectores): tienda, hotel, colegio, alquiler, etc.
+  </Step>
+</Steps>

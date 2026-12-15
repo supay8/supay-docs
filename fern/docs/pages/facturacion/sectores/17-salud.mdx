@@ -43,10 +43,109 @@ El **código del sector es `17`**. Envíalo como texto en `sector: "17"`. Los no
 
 El perfil describe los campos aceptados y cuáles son obligatorios en tu instalación. Consulta `GET /v1/invoices/sectors` y busca el código de esta guía. Revisa `camposDatosSector`, `camposDatosSectorDetalle` y la propiedad `requerido` de cada campo; para la nota 24, verifica también `layout`.
 
-```bash
-curl --fail-with-body "$BASE/v1/invoices/sectors" \
-  -H "X-API-Key: $KEY"
+{/* <snippet list-sectors> */}
+<CodeBlocks>
+
+```bash title="cURL"
+curl https://api.supay.dev/v1/invoices/sectors \
+  -H "X-API-Key: $SUPAY_API_KEY"
 ```
+
+```typescript title="TypeScript"
+import { Supay } from "supay";
+
+const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+const sectors = await supay.invoices.listSectors();
+
+for (const sector of sectors) {
+  console.log(sector.codigo, sector.nombre);
+}
+```
+
+```python title="Python"
+import os
+
+from supay import Supay
+
+supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
+
+for sector in supay.invoices.list_sectors():
+    print(sector.codigo, sector.nombre)
+```
+
+```go title="Go"
+import (
+	"context"
+	"fmt"
+	"log"
+	"os"
+
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
+
+ctx := context.Background()
+client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+sectors, err := client.Invoices.ListSectors(ctx)
+if err != nil {
+	log.Fatal(err)
+}
+
+for _, sector := range sectors {
+	fmt.Println(sector.Codigo, sector.Nombre)
+}
+```
+
+```java title="Java"
+import dev.supay.Supay;
+import dev.supay.types.SectorProfile;
+
+Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+for (SectorProfile sector : supay.invoices().listSectors()) {
+    System.out.println(sector.getCodigo() + " " + sector.getNombre());
+}
+```
+
+```csharp title=".NET"
+using SupaySdk;
+
+var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+var sectors = await supay.Invoices.ListSectorsAsync();
+
+foreach (var sector in sectors)
+{
+    Console.WriteLine($"{sector.Codigo} {sector.Nombre}");
+}
+```
+
+```ruby title="Ruby"
+require "supay"
+
+supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+supay.invoices.list_sectors.each do |sector|
+  puts "#{sector["codigo"]} #{sector["nombre"]}"
+end
+```
+
+```php title="PHP"
+<?php
+
+use Supay\Supay;
+
+$supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+foreach ($supay->invoices->listSectors() as $sector) {
+    echo $sector->getCodigo(), ' ', $sector->getNombre(), PHP_EOL;
+}
+```
+
+</CodeBlocks>
+{/* </snippet> */}
 
 No agregues campos que no aparecen en el perfil. Si falta uno requerido, complétalo antes de emitir.
 
@@ -54,74 +153,58 @@ No agregues campos que no aparecen en el perfil. Si falta uno requerido, complé
 
 ## Ejemplo explicado
 
-Usa los ejemplos como plantilla. Sustituye el punto de venta, el cliente y los códigos de actividad, producto y unidad por los de tus [catálogos](/docs/operaciones-siat/sincronizacion-catalogos). Los códigos e importes que aparecen aquí son ilustrativos, no una configuración fiscal universal.
+Usa el ejemplo como plantilla en tu lenguaje. Sustituye el punto de venta (`POS_ID`), el cliente y los códigos de actividad, producto y unidad por los de tus [catálogos](/docs/operaciones-siat/sincronizacion-catalogos). Los códigos e importes que aparecen aquí son ilustrativos, no una configuración fiscal universal.
 
-<Tabs>
-  <Tab title="API REST">
+{/* <snippet emit-sector-17> */}
+<CodeBlocks>
 
-Guarda este contenido como `factura.json`:
-
-```json
-{
-  "posId": "<ID_DEL_PUNTO_DE_VENTA>",
-  "sector": "17",
-  "customer": {
-    "documentType": "ci",
-    "documentNumber": "1234567",
-    "name": "Cliente de prueba"
-  },
-  "items": [
-    {
-      "sku": "CONS-CARD",
-      "description": "Consulta de cardiología",
-      "codigoActividad": "101010",
-      "codigoProductoSin": 5113100,
-      "unidadMedida": 58,
-      "quantity": 1,
-      "price": 350,
-      "data": {
-        "nombre_apellido_medico": "Dra. de prueba",
-        "nit_documento_medico": "1234567",
-        "nro_matricula_medico": "M-1234",
-        "especialidad": "Cardiología"
-      }
-    }
-  ],
-  "data": {
-    "modalidad_servicio": "Ambulatorio"
-  }
-}
-```
-
-Envíalo usando `BASE` y `KEY` de [Tu primera factura](/docs/empezar/quickstart):
-
-```bash
-curl --fail-with-body -X POST "$BASE/v1/invoices/emit" \
-  -H "X-API-Key: $KEY" \
+```bash title="cURL"
+curl https://api.supay.dev/v1/invoices/emit \
+  -H "X-API-Key: $SUPAY_API_KEY" \
   -H "Content-Type: application/json" \
-  --data-binary @factura.json
+  -d '{
+    "posId": "POS_ID",
+    "sector": "17",
+    "customer": {
+      "documentType": "CI",
+      "documentNumber": "1234567",
+      "name": "Cliente de prueba"
+    },
+    "items": [
+      {
+        "sku": "CONS-CARD",
+        "description": "Consulta de cardiología",
+        "codigoActividad": "101010",
+        "codigoProductoSin": 5113100,
+        "unidadMedida": 58,
+        "quantity": 1,
+        "price": 350,
+        "data": {
+          "nombre_apellido_medico": "Dra. de prueba",
+          "nit_documento_medico": "1234567",
+          "nro_matricula_medico": "M-1234",
+          "especialidad": "Cardiología"
+        }
+      }
+    ],
+    "data": {
+      "modalidad_servicio": "Ambulatorio"
+    }
+  }'
 ```
 
-  </Tab>
-  <Tab title="TypeScript">
+```typescript title="TypeScript"
+import { Supay } from "supay";
 
-Primero [prepara el SDK](/sdk/typescript) y configura `SUPAY_BASE_URL`, `SUPAY_API_KEY` y `SUPAY_POS_ID` en el servidor de tu aplicación.
+const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
 
-```typescript
-import { Supay } from "@supay/sdk";
-
-const supay = new Supay({
-  baseUrl: process.env.SUPAY_BASE_URL!,
-  apiKey: process.env.SUPAY_API_KEY!,
-});
-
-const factura = await supay.invoices.emit({
-  posId: process.env.SUPAY_POS_ID!,
+const invoice = await supay.invoices.emit({
+  posId: "POS_ID",
   sector: "17",
   customer: {
-    documentType: "ci",
+    documentType: "CI",
     documentNumber: "1234567",
-    name: "Cliente de prueba"
+    name: "Cliente de prueba",
   },
   items: [
     {
@@ -136,20 +219,266 @@ const factura = await supay.invoices.emit({
         nombre_apellido_medico: "Dra. de prueba",
         nit_documento_medico: "1234567",
         nro_matricula_medico: "M-1234",
-        especialidad: "Cardiología"
-      }
-    }
+        especialidad: "Cardiología",
+      },
+    },
   ],
-  data: {
-    modalidad_servicio: "Ambulatorio"
-  }
-}, { maxRetries: 0 });
-
-console.log(factura.id, factura.status, factura.cuf);
+  data: { modalidad_servicio: "Ambulatorio" },
+});
+console.log(invoice.id, invoice.status);
 ```
 
-  </Tab>
-</Tabs>
+```python title="Python"
+import os
+
+from supay import Supay, CustomerInput, InvoiceItemInput
+
+supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
+
+invoice = supay.invoices.emit(
+    pos_id="POS_ID",
+    sector="17",
+    customer=CustomerInput(
+        document_type="CI",
+        document_number="1234567",
+        name="Cliente de prueba",
+    ),
+    items=[
+        InvoiceItemInput(
+            sku="CONS-CARD",
+            description="Consulta de cardiología",
+            codigo_actividad="101010",
+            codigo_producto_sin=5113100,
+            unidad_medida=58,
+            quantity=1,
+            price=350,
+            data={
+                "nombre_apellido_medico": "Dra. de prueba",
+                "nit_documento_medico": "1234567",
+                "nro_matricula_medico": "M-1234",
+                "especialidad": "Cardiología",
+            },
+        ),
+    ],
+    data={"modalidad_servicio": "Ambulatorio"},
+)
+print(invoice.id, invoice.status)
+```
+
+```go title="Go"
+import (
+	"context"
+	"fmt"
+	"log"
+	"os"
+
+	supay "github.com/supay8/supay-go"
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
+
+ctx := context.Background()
+client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+invoice, err := client.Invoices.Emit(ctx, &supay.EmitInvoiceRequest{
+	PosID:  "POS_ID",
+	Sector: supay.String("17"),
+	Customer: &supay.CustomerInput{
+		DocumentType:   supay.DocumentTypeCi.Ptr(),
+		DocumentNumber: "1234567",
+		Name:           "Cliente de prueba",
+	},
+	Items: []*supay.InvoiceItemInput{
+		{
+			Sku:               "CONS-CARD",
+			Description:       "Consulta de cardiología",
+			CodigoActividad:   supay.String("101010"),
+			CodigoProductoSin: 5113100,
+			UnidadMedida:      58,
+			Quantity:          1,
+			Price:             350,
+			Data: map[string]any{
+				"nombre_apellido_medico": "Dra. de prueba",
+				"nit_documento_medico":   "1234567",
+				"nro_matricula_medico":   "M-1234",
+				"especialidad":           "Cardiología",
+			},
+		},
+	},
+	Data: map[string]any{"modalidad_servicio": "Ambulatorio"},
+})
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(invoice.ID, invoice.Status)
+```
+
+```java title="Java"
+import dev.supay.Supay;
+import dev.supay.types.CustomerInput;
+import dev.supay.types.DocumentType;
+import dev.supay.types.EmitInvoiceRequest;
+import dev.supay.types.Invoice;
+import dev.supay.types.InvoiceItemInput;
+import java.util.List;
+import java.util.Map;
+
+Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+Invoice invoice = supay.invoices().emit(
+    EmitInvoiceRequest.builder()
+        .posId("POS_ID")
+        .customer(CustomerInput.builder()
+            .documentNumber("1234567")
+            .name("Cliente de prueba")
+            .documentType(DocumentType.CI)
+            .build())
+        .sector("17")
+        .items(List.of(
+            InvoiceItemInput.builder()
+                .sku("CONS-CARD")
+                .description("Consulta de cardiología")
+                .codigoProductoSin(5113100L)
+                .unidadMedida(58)
+                .quantity(1.0)
+                .price(350.0)
+                .codigoActividad("101010")
+                .data(Map.of(
+                    "nombre_apellido_medico", "Dra. de prueba",
+                    "nit_documento_medico", "1234567",
+                    "nro_matricula_medico", "M-1234",
+                    "especialidad", "Cardiología"
+                ))
+                .build()
+        ))
+        .data(Map.of("modalidad_servicio", "Ambulatorio"))
+        .build()
+);
+System.out.println(invoice.getId() + " " + invoice.getStatus());
+```
+
+```csharp title=".NET"
+using SupaySdk;
+
+var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+var invoice = await supay.Invoices.EmitAsync(new EmitInvoiceRequest
+{
+    PosId = "POS_ID",
+    Sector = "17",
+    Customer = new CustomerInput
+    {
+        DocumentType = DocumentType.Ci,
+        DocumentNumber = "1234567",
+        Name = "Cliente de prueba",
+    },
+    Items = new List<InvoiceItemInput>
+    {
+        new InvoiceItemInput
+        {
+            Sku = "CONS-CARD",
+            Description = "Consulta de cardiología",
+            CodigoActividad = "101010",
+            CodigoProductoSin = 5113100,
+            UnidadMedida = 58,
+            Quantity = 1,
+            Price = 350,
+            Data = new Dictionary<string, object?>
+            {
+                ["nombre_apellido_medico"] = "Dra. de prueba",
+                ["nit_documento_medico"] = "1234567",
+                ["nro_matricula_medico"] = "M-1234",
+                ["especialidad"] = "Cardiología",
+            },
+        },
+    },
+    Data = new Dictionary<string, object?>
+    {
+        ["modalidad_servicio"] = "Ambulatorio",
+    },
+});
+Console.WriteLine($"{invoice.Id} {invoice.Status}");
+```
+
+```ruby title="Ruby"
+require "supay"
+
+supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+invoice = supay.invoices.emit(
+  pos_id: "POS_ID",
+  sector: "17",
+  customer: {
+    document_type: "CI",
+    document_number: "1234567",
+    name: "Cliente de prueba",
+  },
+  items: [
+    {
+      sku: "CONS-CARD",
+      description: "Consulta de cardiología",
+      codigo_actividad: "101010",
+      codigo_producto_sin: 5113100,
+      unidad_medida: 58,
+      quantity: 1,
+      price: 350,
+      data: {
+        "nombre_apellido_medico" => "Dra. de prueba",
+        "nit_documento_medico" => "1234567",
+        "nro_matricula_medico" => "M-1234",
+        "especialidad" => "Cardiología",
+      },
+    },
+  ],
+  data: { "modalidad_servicio" => "Ambulatorio" },
+)
+puts "#{invoice.id} #{invoice.status}"
+```
+
+```php title="PHP"
+<?php
+
+use Supay\Supay;
+use Supay\Types\CustomerInput;
+use Supay\Types\EmitInvoiceRequest;
+use Supay\Types\InvoiceItemInput;
+
+$supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+$invoice = $supay->invoices->emit(
+    new EmitInvoiceRequest([
+        'posId' => 'POS_ID',
+        'sector' => '17',
+        'customer' => new CustomerInput([
+            'documentType' => 'CI',
+            'documentNumber' => '1234567',
+            'name' => 'Cliente de prueba',
+        ]),
+        'items' => [
+            new InvoiceItemInput([
+                'sku' => 'CONS-CARD',
+                'description' => 'Consulta de cardiología',
+                'codigoActividad' => '101010',
+                'codigoProductoSin' => 5113100,
+                'unidadMedida' => 58,
+                'quantity' => 1,
+                'price' => 350,
+                'data' => [
+                    'nombre_apellido_medico' => 'Dra. de prueba',
+                    'nit_documento_medico' => '1234567',
+                    'nro_matricula_medico' => 'M-1234',
+                    'especialidad' => 'Cardiología',
+                ],
+            ]),
+        ],
+        'data' => ['modalidad_servicio' => 'Ambulatorio'],
+    ]),
+);
+echo $invoice->getId(), ' ', $invoice->getStatus(), PHP_EOL;
+```
+
+</CodeBlocks>
+{/* </snippet> */}
 
 ## Qué revisar al recibir la respuesta
 

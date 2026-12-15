@@ -1,26 +1,343 @@
 ---
-title: "SDK TypeScript"
-subtitle: "Una opción para equipos que integran Supay desde TypeScript."
-description: "Una opción para equipos que integran Supay desde TypeScript."
+title: "SDKs oficiales"
+subtitle: "Emite facturas desde tu lenguaje favorito, con tipos, autocompletado y errores claros."
+description: "SDKs oficiales de Supay para TypeScript, Python, Go, Java, .NET, Ruby y PHP."
 hide-toc: true
 ---
 
-El SDK es un cliente que permite llamar a la API desde TypeScript con métodos como `supay.invoices.emit(...)`. Utiliza los mismos campos de los ejemplos REST.
+Los SDKs hacen lo mismo que la API REST, pero con menos código: tipos para cada campo, autocompletado en tu editor, paginación automática y errores con un formato claro. **En todos los lenguajes el cliente se llama `Supay`.**
 
 <Callout intent="info">
-  Este repositorio contiene el código generado del SDK, pero todavía no incluye un paquete listo para instalar desde npm. Para comenzar ahora, utiliza la [guía con API REST](/docs/empezar/quickstart). Los ejemplos de `@supay/sdk` suponen que tu equipo ya preparó el paquete.
+  Los paquetes aún no están publicados en npm, PyPI y los demás registros. Mientras tanto, el código de cada SDK está en la carpeta `sdks/` del repositorio de la documentación, listo para compilar. Si prefieres no depender de un SDK, usa la [API REST](/docs/empezar/quickstart).
 </Callout>
 
-<CardGroup cols={2}>
-  <Card title="Uso desde TypeScript" icon="code" href="/sdk/typescript">Estado de instalación, configuración del cliente y emisión.</Card>
-  <Card title="Empezar con API REST" icon="arrow-right" href="/docs/empezar/quickstart">Un ejemplo completo sin depender de la instalación del SDK.</Card>
+## Lo que comparten todos
+
+- **Un solo nombre:** el cliente siempre es `Supay`.
+- **API key desde el entorno:** si no pasas la clave, se lee de `SUPAY_API_KEY`.
+- **Sin facturas duplicadas:** `emit`, `annul` y el resto de operaciones fiscales **nunca se reintentan solas**. Las lecturas sí se reintentan ante fallos temporales.
+- **Mismos nombres que la API:** `invoices.emit`, `invoices.get`, `siat.setup`... adaptados al estilo de cada lenguaje (`download_pdf` en Python, `EmitAsync` en .NET).
+
+## Instala el SDK
+
+{/* <snippet install> */}
+<CodeBlocks>
+
+```bash title="cURL"
+# cURL ya viene instalado en macOS, Linux y Windows 10 o superior.
+curl --version
+```
+
+```typescript title="TypeScript"
+npm install supay
+```
+
+```python title="Python"
+pip install supay
+```
+
+```go title="Go"
+go get github.com/supay8/supay-go
+```
+
+```java title="Java"
+// build.gradle
+implementation("dev.supay:supay:0.1.0")
+```
+
+```csharp title=".NET"
+dotnet add package Supay
+```
+
+```ruby title="Ruby"
+bundle add supay
+```
+
+```php title="PHP"
+composer require supay/supay guzzlehttp/guzzle
+```
+
+</CodeBlocks>
+{/* </snippet> */}
+
+## Emite tu primera factura
+
+Con `SUPAY_API_KEY` en tu entorno, reemplaza `POS_ID` por tu punto de venta y ejecuta:
+
+{/* <snippet emit-basic> */}
+<CodeBlocks>
+
+```bash title="cURL"
+curl https://api.supay.dev/v1/invoices/emit \
+  -H "X-API-Key: $SUPAY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "posId": "POS_ID",
+    "sector": "1",
+    "customer": {
+      "documentType": "CI",
+      "documentNumber": "1234567",
+      "name": "Cliente de prueba"
+    },
+    "items": [
+      {
+        "sku": "PRODUCTO-001",
+        "description": "Producto de prueba",
+        "codigoActividad": "101010",
+        "codigoProductoSin": 5113100,
+        "unidadMedida": 58,
+        "quantity": 1,
+        "price": 150
+      }
+    ]
+  }'
+```
+
+```typescript title="TypeScript"
+import { Supay } from "supay";
+
+const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+const invoice = await supay.invoices.emit({
+  posId: "POS_ID",
+  sector: "1",
+  customer: {
+    documentType: "CI",
+    documentNumber: "1234567",
+    name: "Cliente de prueba",
+  },
+  items: [
+    {
+      sku: "PRODUCTO-001",
+      description: "Producto de prueba",
+      codigoActividad: "101010",
+      codigoProductoSin: 5113100,
+      unidadMedida: 58,
+      quantity: 1,
+      price: 150,
+    },
+  ],
+});
+console.log(invoice.id, invoice.status);
+```
+
+```python title="Python"
+import os
+
+from supay import Supay, CustomerInput, InvoiceItemInput
+
+supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
+
+invoice = supay.invoices.emit(
+    pos_id="POS_ID",
+    sector="1",
+    customer=CustomerInput(
+        document_type="CI",
+        document_number="1234567",
+        name="Cliente de prueba",
+    ),
+    items=[
+        InvoiceItemInput(
+            sku="PRODUCTO-001",
+            description="Producto de prueba",
+            codigo_actividad="101010",
+            codigo_producto_sin=5113100,
+            unidad_medida=58,
+            quantity=1,
+            price=150,
+        ),
+    ],
+)
+print(invoice.id, invoice.status)
+```
+
+```go title="Go"
+import (
+	"context"
+	"fmt"
+	"log"
+	"os"
+
+	supay "github.com/supay8/supay-go"
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
+
+ctx := context.Background()
+client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+invoice, err := client.Invoices.Emit(ctx, &supay.EmitInvoiceRequest{
+	PosID:  "POS_ID",
+	Sector: supay.String("1"),
+	Customer: &supay.CustomerInput{
+		DocumentType:   supay.DocumentTypeCi.Ptr(),
+		DocumentNumber: "1234567",
+		Name:           "Cliente de prueba",
+	},
+	Items: []*supay.InvoiceItemInput{
+		{
+			Sku:               "PRODUCTO-001",
+			Description:       "Producto de prueba",
+			CodigoActividad:   supay.String("101010"),
+			CodigoProductoSin: 5113100,
+			UnidadMedida:      58,
+			Quantity:          1,
+			Price:             150,
+		},
+	},
+})
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(invoice.ID, invoice.Status)
+```
+
+```java title="Java"
+import dev.supay.Supay;
+import dev.supay.types.CustomerInput;
+import dev.supay.types.DocumentType;
+import dev.supay.types.EmitInvoiceRequest;
+import dev.supay.types.Invoice;
+import dev.supay.types.InvoiceItemInput;
+import java.util.List;
+
+Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+Invoice invoice = supay.invoices().emit(
+    EmitInvoiceRequest.builder()
+        .posId("POS_ID")
+        .customer(CustomerInput.builder()
+            .documentNumber("1234567")
+            .name("Cliente de prueba")
+            .documentType(DocumentType.CI)
+            .build())
+        .sector("1")
+        .items(List.of(
+            InvoiceItemInput.builder()
+                .sku("PRODUCTO-001")
+                .description("Producto de prueba")
+                .codigoProductoSin(5113100L)
+                .unidadMedida(58)
+                .quantity(1.0)
+                .price(150.0)
+                .codigoActividad("101010")
+                .build()
+        ))
+        .build()
+);
+System.out.println(invoice.getId() + " " + invoice.getStatus());
+```
+
+```csharp title=".NET"
+using SupaySdk;
+
+var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+var invoice = await supay.Invoices.EmitAsync(new EmitInvoiceRequest
+{
+    PosId = "POS_ID",
+    Sector = "1",
+    Customer = new CustomerInput
+    {
+        DocumentType = DocumentType.Ci,
+        DocumentNumber = "1234567",
+        Name = "Cliente de prueba",
+    },
+    Items = new List<InvoiceItemInput>
+    {
+        new InvoiceItemInput
+        {
+            Sku = "PRODUCTO-001",
+            Description = "Producto de prueba",
+            CodigoActividad = "101010",
+            CodigoProductoSin = 5113100,
+            UnidadMedida = 58,
+            Quantity = 1,
+            Price = 150,
+        },
+    },
+});
+Console.WriteLine($"{invoice.Id} {invoice.Status}");
+```
+
+```ruby title="Ruby"
+require "supay"
+
+supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+invoice = supay.invoices.emit(
+  pos_id: "POS_ID",
+  sector: "1",
+  customer: {
+    document_type: "CI",
+    document_number: "1234567",
+    name: "Cliente de prueba",
+  },
+  items: [
+    {
+      sku: "PRODUCTO-001",
+      description: "Producto de prueba",
+      codigo_actividad: "101010",
+      codigo_producto_sin: 5113100,
+      unidad_medida: 58,
+      quantity: 1,
+      price: 150,
+    },
+  ],
+)
+puts "#{invoice.id} #{invoice.status}"
+```
+
+```php title="PHP"
+<?php
+
+use Supay\Supay;
+use Supay\Types\CustomerInput;
+use Supay\Types\EmitInvoiceRequest;
+use Supay\Types\InvoiceItemInput;
+
+$supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+$invoice = $supay->invoices->emit(
+    new EmitInvoiceRequest([
+        'posId' => 'POS_ID',
+        'sector' => '1',
+        'customer' => new CustomerInput([
+            'documentType' => 'CI',
+            'documentNumber' => '1234567',
+            'name' => 'Cliente de prueba',
+        ]),
+        'items' => [
+            new InvoiceItemInput([
+                'sku' => 'PRODUCTO-001',
+                'description' => 'Producto de prueba',
+                'codigoActividad' => '101010',
+                'codigoProductoSin' => 5113100,
+                'unidadMedida' => 58,
+                'quantity' => 1,
+                'price' => 150,
+            ]),
+        ],
+    ]),
+);
+echo $invoice->getId(), ' ', $invoice->getStatus(), PHP_EOL;
+```
+
+</CodeBlocks>
+{/* </snippet> */}
+
+Elige tu lenguaje una vez: todos los ejemplos de la documentación cambian a ese lenguaje.
+
+## Guía de cada lenguaje
+
+Instalación, cliente, consultas, paginación, errores, opciones y la lista completa de métodos:
+
+<CardGroup cols={3}>
+  <Card title="TypeScript" icon="fa-brands fa-js" href="/sdk/typescript">Node.js, Bun, Deno y Workers.</Card>
+  <Card title="Python" icon="fa-brands fa-python" href="/sdk/python">Síncrono y asíncrono.</Card>
+  <Card title="Go" icon="fa-brands fa-golang" href="/sdk/go">Con `context` y structs tipados.</Card>
+  <Card title="Java" icon="fa-brands fa-java" href="/sdk/java">Builders con campos obligatorios.</Card>
+  <Card title=".NET" icon="fa-brands fa-microsoft" href="/sdk/dotnet">C# asíncrono, .NET 8 y 9.</Card>
+  <Card title="Ruby" icon="fa-solid fa-gem" href="/sdk/ruby">Argumentos con nombre y hashes.</Card>
+  <Card title="PHP" icon="fa-brands fa-php" href="/sdk/php">PHP 8.1 con Guzzle.</Card>
 </CardGroup>
-
-## Qué comparte con la API
-
-- El acceso con `X-API-Key` de tu empresa.
-- Los datos de cada documento y los códigos de sector.
-- Los estados que devuelve la emisión.
-- La necesidad de conservar el ID y comprobar el resultado antes de repetir.
-
-Consulta [tu sector](/sectores) para ver ejemplos en API REST y TypeScript.

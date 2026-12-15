@@ -14,6 +14,12 @@ description: "Los términos de esta documentación, explicados sin dar conocimie
   <Accordion title="JSON, campo y cuerpo de la solicitud">
     **JSON** es el formato de los datos de los ejemplos. Un **campo** es un nombre y su valor, como `"quantity": 1`. El **cuerpo** es el conjunto de datos que envías para una operación.
   </Accordion>
+  <Accordion title="Tipos de API key: sup_test_ y sup_live_">
+    Una clave que empieza con `sup_test_` funciona solo en tu [sandbox personal](/sandbox), un simulador sin validez fiscal. Una que empieza con `sup_live_` funciona en una empresa real, esté en PILOTO o en PRODUCCION.
+  </Accordion>
+  <Accordion title="Estado o status">
+    El resultado de una factura: `ACCEPTED` (aceptada), `REJECTED` (rechazada), `OFFLINE` (sin conexión), etc. Un HTTP `200` no significa que la factura fue aceptada: mira `status`. [Ver todos los estados](/docs/facturacion/consultar-descargar#estados-de-una-factura).
+  </Accordion>
   <Accordion title="Empresa o tenant">
     Es el negocio al que pertenecen tus sucursales, puntos de venta, claves y facturas. En estas guías, **tenant** significa empresa.
   </Accordion>

@@ -4,7 +4,7 @@ subtitle: "Qué significa OFFLINE y cómo continuar sin duplicar una factura."
 description: "Qué significa OFFLINE y cómo continuar sin duplicar una factura."
 ---
 
-Una interrupción de comunicación con el SIAT puede dejar una factura con `status: "OFFLINE"`. Esto indica que la emisión entró en el flujo de contingencia; todavía debes completar su envío y conciliación.
+**En simple:** si el SIAT no responde cuando emites, Supay no pierde la venta. Crea la factura igual, la firma y la marca como `status: "OFFLINE"`. Cuando vuelve la conexión, esas facturas se envían juntas en un paquete.
 
 <Callout intent="warning">
   Una factura `REJECTED` no es una factura `OFFLINE`. Revisa sus mensajes: el rechazo y la pérdida de conexión requieren acciones distintas.
@@ -29,17 +29,166 @@ Una interrupción de comunicación con el SIAT puede dejar una factura con `stat
 
 ## Registrar el evento
 
-La ruta es `POST /v1/siat/events/{posId}`. Usa códigos del catálogo y fechas que correspondan al incidente. La siguiente estructura usa los nombres del contrato; sustituye los valores de ejemplo.
+Registra el evento con el motivo del catálogo, el CUFD que estaba vigente durante el corte y las fechas de inicio y fin. Los valores del ejemplo son ilustrativos:
 
-```json
-{
-  "codigoMotivoEvento": 1,
-  "descripcion": "Descripción de la interrupción",
-  "cufdEvento": "<CUFD_DEL_EVENTO>",
-  "fechaHoraInicioEvento": "2026-10-01T10:00:00-04:00",
-  "fechaHoraFinEvento": "2026-10-01T10:30:00-04:00"
-}
+{/* <snippet register-event> */}
+<CodeBlocks>
+
+```bash title="cURL"
+curl https://api.supay.dev/v1/siat/events/POS_ID \
+  -H "X-API-Key: $SUPAY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "codigoMotivoEvento": 1,
+    "descripcion": "Corte de internet en la sucursal",
+    "cufdEvento": "CUFD_DEL_EVENTO",
+    "fechaHoraInicioEvento": "2026-10-01T10:00:00-04:00",
+    "fechaHoraFinEvento": "2026-10-01T10:30:00-04:00"
+  }'
 ```
+
+```typescript title="TypeScript"
+import { Supay } from "supay";
+
+const supay = new Supay({ apiKey: process.env.SUPAY_API_KEY });
+
+const registeredEvent = await supay.siat.registerEvent({
+  posId: "POS_ID",
+  codigoMotivoEvento: 1,
+  descripcion: "Corte de internet en la sucursal",
+  cufdEvento: "CUFD_DEL_EVENTO",
+  fechaHoraInicioEvento: "2026-10-01T10:00:00-04:00",
+  fechaHoraFinEvento: "2026-10-01T10:30:00-04:00",
+});
+console.log(registeredEvent);
+```
+
+```python title="Python"
+import os
+from datetime import datetime
+
+from supay import Supay
+
+supay = Supay(api_key=os.environ["SUPAY_API_KEY"])
+
+registered_event = supay.siat.register_event(
+    pos_id="POS_ID",
+    codigo_motivo_evento=1,
+    descripcion="Corte de internet en la sucursal",
+    cufd_evento="CUFD_DEL_EVENTO",
+    fecha_hora_inicio_evento=datetime.fromisoformat("2026-10-01T10:00:00-04:00"),
+    fecha_hora_fin_evento=datetime.fromisoformat("2026-10-01T10:30:00-04:00"),
+)
+print(registered_event)
+```
+
+```go title="Go"
+import (
+	"context"
+	"fmt"
+	"log"
+	"os"
+
+	supay "github.com/supay8/supay-go"
+	"github.com/supay8/supay-go/client"
+	"github.com/supay8/supay-go/option"
+)
+
+ctx := context.Background()
+client := client.New(option.WithAPIKey(os.Getenv("SUPAY_API_KEY")))
+
+registeredEvent, err := client.Siat.RegisterEvent(ctx, &supay.SignificantEventRequest{
+	PosID:                 "POS_ID",
+	CodigoMotivoEvento:    1,
+	Descripcion:           "Corte de internet en la sucursal",
+	CufdEvento:            "CUFD_DEL_EVENTO",
+	FechaHoraInicioEvento: supay.MustParseDateTime("2026-10-01T10:00:00-04:00"),
+	FechaHoraFinEvento:    supay.MustParseDateTime("2026-10-01T10:30:00-04:00"),
+})
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(registeredEvent)
+```
+
+```java title="Java"
+import dev.supay.Supay;
+import dev.supay.resources.siat.requests.SignificantEventRequest;
+import dev.supay.types.SignificantEventResult;
+import java.time.OffsetDateTime;
+
+Supay supay = Supay.builder().apiKey(System.getenv("SUPAY_API_KEY")).build();
+
+SignificantEventResult registeredEvent = supay.siat().registerEvent(
+    "POS_ID",
+    SignificantEventRequest.builder()
+        .codigoMotivoEvento(1)
+        .descripcion("Corte de internet en la sucursal")
+        .cufdEvento("CUFD_DEL_EVENTO")
+        .fechaHoraInicioEvento(OffsetDateTime.parse("2026-10-01T10:00:00-04:00"))
+        .fechaHoraFinEvento(OffsetDateTime.parse("2026-10-01T10:30:00-04:00"))
+        .build()
+);
+System.out.println(registeredEvent);
+```
+
+```csharp title=".NET"
+using SupaySdk;
+
+var supay = new Supay(Environment.GetEnvironmentVariable("SUPAY_API_KEY"));
+
+var registeredEvent = await supay.Siat.RegisterEventAsync(new SignificantEventRequest
+{
+    PosId = "POS_ID",
+    CodigoMotivoEvento = 1,
+    Descripcion = "Corte de internet en la sucursal",
+    CufdEvento = "CUFD_DEL_EVENTO",
+    FechaHoraInicioEvento = DateTime.Parse("2026-10-01T10:00:00-04:00"),
+    FechaHoraFinEvento = DateTime.Parse("2026-10-01T10:30:00-04:00"),
+});
+Console.WriteLine(registeredEvent);
+```
+
+```ruby title="Ruby"
+require "supay"
+
+supay = Supay.new(api_key: ENV.fetch("SUPAY_API_KEY"))
+
+registered_event = supay.siat.register_event(
+  pos_id: "POS_ID",
+  codigo_motivo_evento: 1,
+  descripcion: "Corte de internet en la sucursal",
+  cufd_evento: "CUFD_DEL_EVENTO",
+  fecha_hora_inicio_evento: "2026-10-01T10:00:00-04:00",
+  fecha_hora_fin_evento: "2026-10-01T10:30:00-04:00",
+)
+puts registered_event.to_h
+```
+
+```php title="PHP"
+<?php
+
+use DateTime;
+use Supay\Siat\Requests\SignificantEventRequest;
+use Supay\Supay;
+
+$supay = new Supay(apiKey: getenv('SUPAY_API_KEY'));
+
+$registeredEvent = $supay->siat->registerEvent(
+    'POS_ID',
+    new SignificantEventRequest([
+        'codigoMotivoEvento' => 1,
+        'descripcion' => 'Corte de internet en la sucursal',
+        'cufdEvento' => 'CUFD_DEL_EVENTO',
+        'fechaHoraInicioEvento' => new DateTime('2026-10-01T10:00:00-04:00'),
+        'fechaHoraFinEvento' => new DateTime('2026-10-01T10:30:00-04:00'),
+    ]),
+);
+echo $registeredEvent, PHP_EOL;
+```
+
+</CodeBlocks>
+{/* </snippet> */}
 
 La configuración del punto de venta debe tener CUIS y CUFD válidos. Si no se cumplen las condiciones, revisa el [setup](/docs/operaciones-siat/cuis-cufd) y la respuesta del servicio.
 

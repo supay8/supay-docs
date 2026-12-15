@@ -1,60 +1,81 @@
 ---
 title: "Errores y soluciones"
-subtitle: "Encuentra qué ocurrió y qué revisar antes de volver a intentarlo."
-description: "Encuentra qué ocurrió y qué revisar antes de volver a intentarlo."
+subtitle: "Qué significa cada error, cómo leerlo y qué revisar antes de volver a intentar."
+description: "Qué significa cada error, cómo leerlo y qué revisar antes de volver a intentar."
 ---
 
-Cuando una solicitud falla, revisa el **estado HTTP** y los datos del error. Supay suele devolver un objeto `error` con un código y un mensaje; cuando puede identificar el dato, incluye `field`.
+Cuando algo falla, Supay no solo te dice **qué** pasó: también te dice **qué campo** revisar y **qué hacer**.
+
+## Cómo leer un error
 
 ```json
 {
   "error": {
     "code": "VALIDATION_ERROR",
-    "message": "items[0].description es obligatorio",
-    "field": "items[0].description"
+    "message": "el sku es obligatorio",
+    "field": "items[0].sku",
+    "accion": "Corrija el payload y vuelva a enviar la solicitud.",
+    "sugerencias": ["Revise el tipo, formato y valor del campo indicado."],
+    "requestId": "c1f0…"
   }
 }
 ```
 
-En este ejemplo falta la descripción del primer producto. `items[0]` significa «primer elemento de la lista».
+| Campo | Para qué sirve |
+| --- | --- |
+| `code` | El tipo de error. **Usa este campo en tu código** para decidir qué hacer. |
+| `message` | Explicación para personas. Puede cambiar: no lo compares en tu código. |
+| `field` | El dato que debes corregir. `items[0]` significa «el primer producto de la lista». |
+| `accion` | El siguiente paso recomendado. |
+| `sugerencias` | Cosas a revisar. |
+| `reason` | Motivo más específico, por ejemplo `CATALOG_NOT_READY`. |
+| `details` | Mensajes del SIAT cuando rechaza un documento (`code` y `message`). |
+| `invoiceId` | Si aparece, **la factura ya se creó**. Consulta ese ID en lugar de emitir otra. |
+| `retryable` | `true` si el problema es temporal (SIAT caído, demasiadas solicitudes). |
+| `requestId` | Referencia para pedir ayuda. Es la misma que la cabecera `X-Request-ID`. |
 
-## Busca el problema que recibiste
+No todos los campos aparecen siempre: solo los que aplican.
+
+## Busca tu error
 
 <AccordionGroup>
-  <Accordion title="400 · Los datos enviados necesitan una corrección">
-    Revisa `error.field` y `error.message`. Puede faltar `posId`, un dato del cliente o una descripción. También puede haber un nombre de campo mal escrito. Compara tu solicitud con el ejemplo de [tu sector](/sectores). Usa `VALIDATION_ERROR` para identificar este caso en tu código.
+  <Accordion title="400 · VALIDATION_ERROR · Un dato falta o está mal">
+    Mira `error.field`: te dice exactamente cuál. Causas comunes: falta `posId`, falta un dato del cliente, un campo mal escrito (`qty` en vez de `quantity`) o un campo que no existe. Compara tu JSON con el ejemplo de [tu sector](/sectores).
   </Accordion>
-  <Accordion title="401 · No se pudo validar el acceso">
-    Comprueba la cabecera `X-API-Key` y que la clave esté activa. Si usas una sesión de usuario, comprueba que el token siga vigente. Código habitual: `UNAUTHORIZED`.
+  <Accordion title="401 · UNAUTHORIZED · La clave no es válida">
+    Revisa que envías la cabecera `X-API-Key`, que la clave está completa y que sigue activa. Si usas sesión de usuario, el token puede haber expirado.
   </Accordion>
-  <Accordion title="403 · El acceso no corresponde a la empresa">
-    Revisa los permisos del usuario y la empresa seleccionada. Si usas Bearer en una ruta de negocio, revisa `X-Company-ID`. Código habitual: `FORBIDDEN`.
+  <Accordion title="403 · FORBIDDEN · No tienes acceso a esa empresa">
+    Tu usuario no pertenece a la empresa seleccionada. Si usas `Bearer`, revisa `X-Company-ID`.
   </Accordion>
-  <Accordion title="404 · No se encontró el recurso">
-    Comprueba el ID y que pertenezca a la empresa de tu clave. Un recurso de otra empresa puede responder como no encontrado. Si ocurre al descargar un PDF, revisa que el archivo ya esté disponible. Código habitual: `NOT_FOUND`.
+  <Accordion title="404 · NOT_FOUND · No existe">
+    Revisa el ID. Un recurso de **otra empresa** también responde 404: tu clave solo ve los datos de su empresa. Si pasa al descargar un PDF, puede que aún no esté generado.
   </Accordion>
-  <Accordion title="409 · Falta una condición para continuar">
-    Revisa el punto de venta, la vigencia de CUIS y CUFD y los catálogos. Ejecuta el [setup](/docs/operaciones-siat/cuis-cufd) cuando corresponda y comprueba la respuesta. Código habitual: `CONFLICT`.
+  <Accordion title="409 · CONFLICT · El punto de venta no está listo">
+    Faltan los códigos CUIS/CUFD o los catálogos no están sincronizados (`reason: CATALOG_NOT_READY`). Ejecuta el [setup](/docs/operaciones-siat/cuis-cufd) y revisa `readiness`.
   </Accordion>
-  <Accordion title="422 · El SIAT rechazó el documento">
-    Revisa `details` y los mensajes devueltos, además de los datos y códigos de la factura. Confirma el rechazo antes de corregir y crear un documento nuevo. Código habitual: `SIAT_REJECTED`.
+  <Accordion title="422 · SIAT_REJECTED · El SIAT rechazó la factura">
+    Lee `details`: ahí están los mensajes del SIAT. Casi siempre es un código de producto, actividad o unidad que no corresponde. Corrige y emite una factura nueva.
   </Accordion>
-  <Accordion title="429 · Se enviaron demasiadas solicitudes">
-    Reduce la frecuencia y respeta `Retry-After` si está presente. Código habitual: `RATE_LIMITED`. Si la solicitud era de emisión, verifica el resultado antes de repetirla.
+  <Accordion title="429 · RATE_LIMITED · Demasiadas solicitudes">
+    Espera y vuelve a intentar. Respeta la cabecera `Retry-After` si viene. Si era una emisión, verifica primero si se creó.
   </Accordion>
-  <Accordion title="500, 502 o 503 · Error del servicio o de conexión">
-    Conserva el ID de la factura si lo recibiste y consulta su estado antes de repetir una emisión. Revisa `X-Request-ID` si está disponible para comunicar el incidente. Los códigos pueden ser `INTERNAL` o `SIAT_UNAVAILABLE`. La emisión también puede devolver `OFFLINE`: sigue la [guía de contingencia](/docs/facturacion/contingencia).
+  <Accordion title="500, 502, 503, 504 · INTERNAL o SIAT_UNAVAILABLE · Falla del servicio">
+    Si recibiste un ID de factura, consúltalo antes de repetir. Guarda el `requestId` para reportar el problema. Si el SIAT está caído, la emisión puede devolver `status: "OFFLINE"`: sigue la [guía de contingencia](/docs/facturacion/contingencia).
   </Accordion>
 </AccordionGroup>
 
-## Para quien desarrolla la integración
+## Reglas para tu código
 
-Programa las acciones con **`error.code`**. El texto de `message` ayuda a la persona que revisa el problema y puede cambiar. No todas las respuestas tienen el mismo formato; contempla también el estado HTTP y cuerpos sin `error`.
+1. **Decide con `error.code`**, no con el texto de `message`.
+2. **Muestra `message` y `field` al usuario**: están escritos para entenderse.
+3. **Antes de repetir una emisión, verifica si se creó.** Un error de red no prueba que la factura no exista. Si hay `error.invoiceId`, consulta ese ID.
+4. **Prepárate para respuestas sin JSON** (por ejemplo, un proxy caído): usa el estado HTTP.
 
-Con el SDK, `SupayError` expone `statusCode`, `body` y `requestId`. Los datos del error de la API están dentro de `body`, no como propiedades directas `code` o `field` del objeto `SupayError`.
-
-<Callout intent="warning">
-  Repetir una emisión puede crear otra factura. Un error de red no confirma por sí solo que la factura no se creó. Consulta los documentos existentes antes de intentar nuevamente.
+<Callout intent="info">
+  Con el SDK de TypeScript, el error es un `SupayError` con `statusCode`, `body` y `requestId`. El `code` y el `field` de la API están en `err.body.error`, no directamente en `err`.
 </Callout>
 
-Sigue con [Consultar y descargar](/docs/facturacion/consultar-descargar) o [la lista de pruebas](/sandbox/pruebas).
+## Pedir ayuda
+
+Comparte: el método y la ruta, el estado HTTP, `error.code`, `error.field`, el `requestId` y el ID de la factura si lo tienes. **Oculta tu API key y los datos personales.**

@@ -87,6 +87,90 @@ settings:
   dark-mode-code: false
   language: es
 redirects:
+- source: /sectores/alquiler/42-alquiler-zf
+  destination: /sectores
+- source: /sectores/compra-y-venta/35-bonificaciones
+  destination: /sectores
+- source: /sectores/compra-y-venta/41-tasas
+  destination: /sectores
+- source: /sectores/documentos-de-ajuste/29-conciliacion
+  destination: /sectores
+- source: /sectores/documentos-de-ajuste/48-nota-ice
+  destination: /sectores
+- source: /sectores/exportacion/20-exportacion-minera
+  destination: /sectores
+- source: /sectores/exportacion/3-exportacion
+  destination: /sectores
+- source: /sectores/exportacion/43-exportacion-hidrocarburos
+  destination: /sectores
+- source: /sectores/exportacion/45-exportacion-precio-venta
+  destination: /sectores
+- source: /sectores/financiero-y-seguros/15-entidad-financiera
+  destination: /sectores
+- source: /sectores/hidrocarburos-y-energia/12-hidrocarburos
+  destination: /sectores
+- source: /sectores/hidrocarburos-y-energia/19-iehd
+  destination: /sectores
+- source: /sectores/hidrocarburos-y-energia/31-energia
+  destination: /sectores
+- source: /sectores/hidrocarburos-y-energia/37-gnv
+  destination: /sectores
+- source: /sectores/hidrocarburos-y-energia/38-no-alcanzada-iehd
+  destination: /sectores
+- source: /sectores/hidrocarburos-y-energia/39-gn-y-glp
+  destination: /sectores
+- source: /sectores/hidrocarburos-y-energia/44-lubricantes
+  destination: /sectores
+- source: /sectores/hoteles-y-turismo/6-turismo
+  destination: /sectores
+- source: /sectores/mineria/21-venta-de-minerales
+  destination: /sectores
+- source: /sectores/moneda-extranjera/9-moneda-extranjera
+  destination: /sectores
+- source: /sectores/salud-y-educacion/46-educativo-zf
+  destination: /sectores
+- source: /sectores/salud-y-educacion/50-salud-zf
+  destination: /sectores
+- source: /sectores/sectores-especiales/10-dutty-free
+  destination: /sectores
+- source: /sectores/sectores-especiales/18-juegos-de-azar
+  destination: /sectores
+- source: /sectores/sectores-especiales/23-prevalorada
+  destination: /sectores
+- source: /sectores/sectores-especiales/30-boleto-aereo
+  destination: /sectores
+- source: /sectores/sectores-especiales/33-tasa-cero-ley-1613
+  destination: /sectores
+- source: /sectores/sectores-especiales/36-prevalorada-sin-credito
+  destination: /sectores
+- source: /sectores/sectores-especiales/4-libre-consignacion
+  destination: /sectores
+- source: /sectores/sectores-especiales/7-seguridad-alimentaria
+  destination: /sectores
+- source: /sectores/sectores-especiales/8-tasa-cero
+  destination: /sectores
+- source: /sectores/sectores-experimentales/51-engarrafadoras
+  destination: /sectores
+- source: /sectores/sectores-experimentales/52-mineral-bcb
+  destination: /sectores
+- source: /sectores/sectores-experimentales/53-lubricantes-iehd
+  destination: /sectores
+- source: /sectores/sectores-experimentales/54-biodiesel
+  destination: /sectores
+- source: /sectores/sectores-experimentales/55-combustible
+  destination: /sectores
+- source: /sectores/servicios-basicos/40-servicios-basicos-zf
+  destination: /sectores
+- source: /sectores/telecomunicaciones/22-telecomunicaciones
+  destination: /sectores
+- source: /sectores/telecomunicaciones/49-telecom-zf
+  destination: /sectores
+- source: /sectores/zona-franca/5-zona-franca
+  destination: /sectores
+- source: /operaciones-siat/enviar-compras
+  destination: /docs/operaciones-siat/cuis-cufd
+- source: /operaciones-siat/firmar-xml
+  destination: /docs/facturacion/emitir-factura
 - source: /referencia/sdk-type-script
   destination: /sdk
 - source: /docs/general
@@ -199,6 +283,56 @@ redirects:
   destination: /sectores
 - source: /docs/sectores/sectores-experimentales/55-combustible
   destination: /sectores
+- source: /docs/general/modelo
+  destination: /docs/empezar/modelo
+- source: /docs/general/glosario
+  destination: /docs/referencia/glosario
+- source: /empezar/autenticacion
+  destination: /docs/empezar/autenticacion
+- source: /empezar/onboarding-del-tenant
+  destination: /docs/empezar/onboarding
+- source: /empezar/quickstart-5-min
+  destination: /docs/empezar/quickstart
+- source: /facturacion/anulacion-venta
+  destination: /docs/facturacion/anulacion-venta
+- source: /facturacion/contingencia-offline
+  destination: /docs/facturacion/contingencia
+- source: /facturacion/emitir-factura
+  destination: /docs/facturacion/emitir-factura
+- source: /facturacion/paquetes-y-masiva
+  destination: /docs/facturacion/paquetes-masiva
+- source: /informacion-general
+  destination: /docs/empezar/introduccion
+- source: /informacion-general/glosario-siat
+  destination: /docs/referencia/glosario
+- source: /informacion-general/modelo-de-datos
+  destination: /docs/empezar/modelo
+- source: /operaciones-siat/cuis-y-cufd
+  destination: /docs/operaciones-siat/cuis-cufd
+- source: /operaciones-siat/sincronizacion-de-catalogos
+  destination: /docs/operaciones-siat/sincronizacion-catalogos
+- source: /referencia/errores-accionables
+  destination: /docs/referencia/errores
+- source: /sectores/alquiler/2-alquiler
+  destination: /sectores/alquiler
+- source: /sectores/compra-y-venta/1-compra-y-venta
+  destination: /sectores/compra-venta
+- source: /sectores/documentos-de-ajuste/24-nota-credito-debito
+  destination: /sectores/notas/credito-debito
+- source: /sectores/documentos-de-ajuste/47-nota-descuentos
+  destination: /sectores/notas/descuentos
+- source: /sectores/exportacion/28-exportacion-servicios
+  destination: /sectores/exportacion-servicios
+- source: /sectores/financiero-y-seguros/34-seguros
+  destination: /sectores/seguros
+- source: /sectores/hoteles-y-turismo/16-hoteles
+  destination: /sectores/hoteles
+- source: /sectores/salud-y-educacion/11-educativo
+  destination: /sectores/educacion
+- source: /sectores/salud-y-educacion/17-salud
+  destination: /sectores/hospitales-clinicas
+- source: /sectores/servicios-basicos/13-servicios-basicos
+  destination: /sectores/servicios-basicos
 - source: /home
   destination: /
 - source: /home/bienvenido
@@ -217,7 +351,7 @@ tabs:
     display-name: Sandbox
     slug: sandbox
   sdk:
-    display-name: SDK
+    display-name: SDKs
     slug: sdk
   licencia:
     display-name: Licencia
@@ -237,15 +371,18 @@ navigation:
     - page: Qué es Supay
       path: ./docs/pages/general/que-es-supay.mdx
       slug: introduccion
-    - page: Tu primera factura
-      path: ./docs/pages/empezar/quickstart.mdx
-      slug: quickstart
+    - page: Cómo se organiza tu empresa
+      path: ./docs/pages/general/modelo.mdx
+      slug: modelo
     - page: Configurar tu empresa
       path: ./docs/pages/empezar/onboarding.mdx
       slug: onboarding
     - page: Claves de acceso
       path: ./docs/pages/empezar/autenticacion.mdx
       slug: autenticacion
+    - page: Tu primera factura
+      path: ./docs/pages/empezar/quickstart.mdx
+      slug: quickstart
   - section: Trabajar con facturas
     slug: facturacion
     contents:
@@ -264,30 +401,30 @@ navigation:
     - page: Enviar paquetes
       path: ./docs/pages/facturacion/paquetes-masiva.mdx
       slug: paquetes-masiva
-  - section: Configuración SIAT
+  - section: Preparar el punto de venta
     slug: operaciones-siat
     contents:
     - page: CUIS y CUFD
       path: ./docs/pages/operaciones-siat/cuis-cufd.mdx
       slug: cuis-cufd
-    - page: Catálogos de tu empresa
+    - page: Catálogos de códigos
       path: ./docs/pages/operaciones-siat/sincronizacion-catalogos.mdx
       slug: sincronizacion-catalogos
-  - section: Ayuda y conceptos
-    slug: general
+  - section: Tu propio servidor
+    slug: self-hosted
     contents:
-    - page: Cómo se organiza tu empresa
-      path: ./docs/pages/general/modelo.mdx
-      slug: modelo
-    - page: Glosario en palabras simples
-      path: ./docs/pages/general/glosario.mdx
-      slug: glosario
-  - section: Resolver problemas
+    - page: Instalar Supay en tu servidor
+      path: ./docs/pages/self-hosted/instalar.mdx
+      slug: instalar
+  - section: Ayuda
     slug: referencia
     contents:
     - page: Errores y soluciones
       path: ./docs/pages/referencia/errores.mdx
       slug: errores
+    - page: Glosario en palabras simples
+      path: ./docs/pages/general/glosario.mdx
+      slug: glosario
 - tab: sectores
   layout:
   - section: Sectores de facturación
@@ -339,13 +476,31 @@ navigation:
       slug: pruebas
 - tab: sdk
   layout:
-  - section: SDK TypeScript
+  - section: SDKs oficiales
     skip-slug: true
     path: ./docs/pages/sdks/index.mdx
     contents:
-    - page: Instalación y uso
+    - page: TypeScript
       path: ./docs/pages/sdks/typescript.mdx
       slug: typescript
+    - page: Python
+      path: ./docs/pages/sdks/python.mdx
+      slug: python
+    - page: Go
+      path: ./docs/pages/sdks/go.mdx
+      slug: go
+    - page: Java
+      path: ./docs/pages/sdks/java.mdx
+      slug: java
+    - page: .NET
+      path: ./docs/pages/sdks/dotnet.mdx
+      slug: dotnet
+    - page: Ruby
+      path: ./docs/pages/sdks/ruby.mdx
+      slug: ruby
+    - page: PHP
+      path: ./docs/pages/sdks/php.mdx
+      slug: php
 - tab: licencia
   layout:
   - section: Legal
